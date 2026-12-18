@@ -1,0 +1,380 @@
+/*
+ * The Christmas tree — generated as SVG so it stays crisp at any size.
+ * Envelopes and the secret ornament are real <button>s laid over it.
+ * Coordinates use the SVG's 400 × 600 viewBox.
+ */
+(function () {
+  "use strict";
+
+  const NS = "http://www.w3.org/2000/svg";
+  const CX = 200;
+
+  // tiers, top → bottom
+  const TIERS = [
+    { top: 58,  bottom: 150, hw: 60 },
+    { top: 96,  bottom: 215, hw: 96 },
+    { top: 146, bottom: 286, hw: 126 },
+    { top: 206, bottom: 362, hw: 154 },
+    { top: 270, bottom: 440, hw: 178 },
+    { top: 338, bottom: 506, hw: 194 }
+  ];
+
+  // where letters hang (x, y = hook point; len = thread length)
+  const HANG = [
+    { x: 158, y: 206, len: 14, sway: 5.6 },
+    { x: 266, y: 279, len: 12, sway: 6.4 },
+    { x: 118, y: 352, len: 16, sway: 5.1 },
+    { x: 292, y: 430, len: 10, sway: 6.9 },
+    { x: 178, y: 436, len: 20, sway: 5.9 },
+    { x: 232, y: 140, len: 10, sway: 6.2 }
+  ];
+  const SECRET = { x: 238, y: 205, len: 7 };
+
+  function el(name, attrs, parent) {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+  const f1 = (v) => Math.round(v * 10) / 10;
+
+  function hwAt(t, y) {
+    return t.hw * Math.max(0, (y - t.top) / (t.bottom - t.top));
+  }
+
+  function tierPath(t, rnd) {
+    const h = t.bottom - t.top;
+    let d = "M" + CX + " " + t.top;
+    // right side — gentle concave line with a few branch tips
+    const steps = 4;
+    for (let i = 1; i <= steps; i++) {
+      const y = t.top + (h * i) / steps;
+      const x = CX + t.hw * (i / steps);
+      const py = t.top + (h * (i - 0.5)) / steps;
+      const px = CX + t.hw * ((i - 0.5) / steps) - t.hw * 0.06;
+      d += " Q" + f1(px) + " " + f1(py) + " " + f1(x + 3) + " " + f1(y + (i === steps ? 2 : 3));
+      if (i < steps) d += " L" + f1(x - t.hw * 0.05) + " " + f1(y - 2);
+    }
+    // scalloped bottom: drooping tips with arches between
+    const n = Math.max(4, Math.round(t.hw / 20));
+    for (let i = n - 1; i >= 0; i--) {
+      const x = CX - t.hw + (2 * t.hw * i) / n;
+      const xm = CX - t.hw + (2 * t.hw * (i + 0.5)) / n;
+      const tipY = t.bottom + 2 + rnd() * 6;
+      d += " Q" + f1(xm) + " " + f1(t.bottom - 9 - rnd() * 4) + " " + f1(x) + " " + f1(tipY);
+    }
+    // left side back up
+    for (let i = steps - 1; i >= 0; i--) {
+      const y = t.top + (h * i) / steps;
+      const x = CX - t.hw * (i / steps);
+      const py = t.top + (h * (i + 0.5)) / steps;
+      const px = CX - t.hw * ((i + 0.5) / steps) + t.hw * 0.06;
+      d += " L" + f1(CX - t.hw * ((i + 1) / steps) + t.hw * 0.05) + " " + f1(t.top + (h * (i + 1)) / steps - 2);
+      d += " Q" + f1(px) + " " + f1(py) + " " + f1(i === 0 ? CX : x - 3) + " " + f1(i === 0 ? t.top : y + 3);
+    }
+    return d + "Z";
+  }
+
+  function buildDefs(svg) {
+    const defs = el("defs", {}, svg);
+    function lin(id, stops, x2, y2) {
+      const g = el("linearGradient", { id: id, x1: 0, y1: 0, x2: x2 == null ? 0 : x2, y2: y2 == null ? 1 : y2 }, defs);
+      stops.forEach((s) => el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] == null ? 1 : s[2] }, g));
+      return g;
+    }
+    function rad(id, stops, cx, cy, r) {
+      const g = el("radialGradient", { id: id, cx: cx || "50%", cy: cy || "50%", r: r || "50%" }, defs);
+      stops.forEach((s) => el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] == null ? 1 : s[2] }, g));
+      return g;
+    }
+    lin("tierFill", [[0, "#2C4C3B"], [0.55, "#1D3428"], [1, "#12211A"]]);
+    rad("glowWarm", [[0, "#FFE2AE", 0.9], [0.35, "#FFC98A", 0.35], [1, "#FFB070", 0]]);
+    rad("glowRose", [[0, "#FFD0C6", 0.85], [0.4, "#F3A3A0", 0.3], [1, "#F3A3A0", 0]]);
+    rad("starGlow", [[0, "#FFF1CF", 0.85], [0.3, "#F2D7A0", 0.35], [1, "#D9BE94", 0]]);
+    rad("bGold", [[0, "#FFF4D6"], [0.35, "#E2C487"], [0.8, "#9C7438"], [1, "#6E4E22"]], "35%", "30%", "75%");
+    rad("bRed", [[0, "#F1A1A8"], [0.3, "#B83A4C"], [0.8, "#6E1A2B"], [1, "#3F0E19"]], "35%", "30%", "75%");
+    rad("bIvory", [[0, "#FFFFFF"], [0.4, "#F4E8D8"], [0.85, "#C9B08F"], [1, "#9B8364"]], "35%", "30%", "75%");
+    rad("bHeart", [[0, "#FFD6DA"], [0.35, "#D9505F"], [1, "#6B1426"]], "38%", "30%", "80%");
+    lin("starFill", [[0, "#FFF6DC"], [0.5, "#E9CD92"], [1, "#B08A4C"]], 1, 1);
+    lin("trunk", [[0, "#4A2C1F"], [1, "#2A1710"]], 1, 0);
+    lin("giftCream", [[0, "#F8EFE5"], [1, "#E4D2BD"]]);
+    lin("giftWine", [[0, "#7A2638"], [1, "#4E1626"]]);
+    lin("giftGold", [[0, "#E9D4AE"], [1, "#C2A06C"]]);
+    const blur = el("filter", { id: "softShadow", x: "-20%", y: "-20%", width: "140%", height: "160%" }, defs);
+    el("feGaussianBlur", { stdDeviation: "5" }, blur);
+    const blur2 = el("filter", { id: "tinyBlur", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+    el("feGaussianBlur", { stdDeviation: "1.2" }, blur2);
+  }
+
+  function buildTree(svg) {
+    const rnd = window.Flowers.rand(1225);
+    buildDefs(svg);
+
+    // floor shadow
+    el("ellipse", { cx: 200, cy: 556, rx: 180, ry: 16, fill: "#1A0710", opacity: ".55", filter: "url(#softShadow)" }, svg);
+
+    // trunk
+    el("path", { d: "M186 488 L184 546 Q200 552 216 546 L214 488 Z", fill: "url(#trunk)" }, svg);
+
+    const foliage = el("g", { class: "tree-foliage" }, svg);
+    const COLORS = ["#0F1D16", "#1E3829", "#2F5340", "#4C7A5C", "#7FA68A"];
+
+    // bottom tier first, so upper tiers overlap lower ones
+    for (let ti = TIERS.length - 1; ti >= 0; ti--) {
+      const t = TIERS[ti];
+      const g = el("g", {}, foliage);
+      const d = tierPath(t, rnd);
+      // cast shadow on the tier below
+      if (ti < TIERS.length - 1) {
+        el("path", { d: d, transform: "translate(0 9)", fill: "#06100B", opacity: ".55", filter: "url(#softShadow)" }, g);
+      }
+      el("path", { d: d, fill: "url(#tierFill)" }, g);
+
+      // needle tufts, merged into one path per tone
+      const paths = COLORS.map(() => "");
+      const h = t.bottom - t.top;
+      const count = Math.round((t.hw * h) / 95);
+      function tuft(x, y, dirx, diry, len, tone) {
+        const n = 4 + Math.floor(rnd() * 3);
+        const base = Math.atan2(diry, dirx);
+        let s = "";
+        for (let k = 0; k < n; k++) {
+          const a = base + (k / (n - 1) - 0.5) * 1.0 + (rnd() - 0.5) * 0.2;
+          const l = len * (0.65 + rnd() * 0.45);
+          s += "M" + f1(x) + " " + f1(y) + "l" + f1(Math.cos(a) * l) + " " + f1(Math.sin(a) * l);
+        }
+        paths[tone] += s;
+      }
+      for (let i = 0; i < count; i++) {
+        const tt = Math.sqrt(rnd());
+        const y = t.top + h * tt * 0.97 + 4;
+        const half = hwAt(t, y) * 0.94;
+        const x = CX + (rnd() * 2 - 1) * half;
+        const side = (x - CX) / (t.hw || 1);
+        const dirx = side * 0.9 + (rnd() - 0.5) * 0.3;
+        const diry = 0.75;
+        // lighting: warm light from the upper left & front
+        let light = 0.5 - side * 0.32 + (1 - tt) * 0.25 + (rnd() - 0.5) * 0.55;
+        // deeper toward the inside of each tier
+        if (tt < 0.35) light -= 0.15;
+        const tone = light < 0.18 ? 0 : light < 0.42 ? 1 : light < 0.66 ? 2 : light < 0.86 ? 3 : 4;
+        tuft(x, y, dirx, diry, 7 + rnd() * 5, tone);
+      }
+      // edge tufts give the silhouette its feathered branch tips
+      const edgeN = Math.round(t.hw / 5);
+      for (let i = 0; i < edgeN; i++) {
+        const u = i / (edgeN - 1);
+        const x = CX - t.hw + u * 2 * t.hw;
+        const y = t.bottom - 3 + rnd() * 4;
+        const side = (x - CX) / t.hw;
+        tuft(x, y, side * 0.7, 1, 8 + rnd() * 5, rnd() < 0.5 ? 1 : 2);
+      }
+      for (let i = 0; i < 10; i++) {
+        const tt = 0.15 + (i / 10) * 0.85;
+        const y = t.top + h * tt;
+        const hx = hwAt(t, y);
+        tuft(CX + hx, y, 1, 0.8, 9, rnd() < 0.6 ? 1 : 0);
+        tuft(CX - hx, y, -1, 0.8, 9, rnd() < 0.7 ? 2 : 3);
+      }
+      const widths = [1.5, 1.4, 1.25, 1.05, 0.8];
+      const ops = [0.95, 0.95, 0.9, 0.8, 0.55];
+      paths.forEach(function (p, k) {
+        if (p) el("path", { d: p, stroke: COLORS[k], "stroke-width": widths[k], "stroke-linecap": "round", fill: "none", opacity: ops[k] }, g);
+      });
+    }
+
+    // ── satin ribbons ──
+    const deco = el("g", { class: "tree-deco" }, svg);
+    [2, 4].forEach(function (ti, n) {
+      const t = TIERS[ti];
+      const yL = t.top + (t.bottom - t.top) * 0.78;
+      const yR = yL + (n ? -14 : 14);
+      const xL = CX - hwAt(t, yL) * 0.97;
+      const xR = CX + hwAt(t, yR) * 0.97;
+      const d = "M" + f1(xL) + " " + f1(yL) + " Q" + CX + " " + f1(Math.max(yL, yR) + 26) + " " + f1(xR) + " " + f1(yR);
+      el("path", { d: d, stroke: "#3D0E1A", "stroke-width": 6.5, fill: "none", opacity: ".35", transform: "translate(0 3)", filter: "url(#tinyBlur)" }, deco);
+      el("path", { d: d, stroke: "#8F2638", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, deco);
+      el("path", { d: d, stroke: "#C9505F", "stroke-width": 1.3, fill: "none", opacity: ".75", transform: "translate(0 -1.3)" }, deco);
+    });
+
+    // ── baubles, tiny blossoms & stars, placed away from the letters ──
+    const taken = HANG.map((h) => ({ x: h.x, y: h.y + h.len + 12, r: 30 })).concat([{ x: SECRET.x, y: SECRET.y + 10, r: 22 }]);
+    function free(x, y, r) {
+      for (const p of taken) if (Math.hypot(p.x - x, p.y - y) < p.r + r) return false;
+      return true;
+    }
+    function spot(r, minTier) {
+      for (let tries = 0; tries < 200; tries++) {
+        const ti = minTier + Math.floor(rnd() * (TIERS.length - minTier));
+        const t = TIERS[ti];
+        const y = t.top + (t.bottom - t.top) * (0.55 + rnd() * 0.42);
+        const half = hwAt(t, y) * 0.82;
+        const x = CX + (rnd() * 2 - 1) * half;
+        if (free(x, y, r)) { taken.push({ x: x, y: y, r: r }); return { x: x, y: y }; }
+      }
+      return null;
+    }
+    const ornaments = el("g", { class: "tree-ornaments" }, svg);
+    for (let i = 0; i < 17; i++) {
+      const r = 4.6 + rnd() * 3;
+      const p = spot(r + 6, 1);
+      if (!p) continue;
+      const kind = i % 5 === 0 ? "bIvory" : i % 3 === 0 ? "bRed" : "bGold";
+      const g = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")" }, ornaments);
+      el("ellipse", { cx: 0.8, cy: r + 1.5, rx: r * 0.9, ry: r * 0.35, fill: "#06100B", opacity: ".35", filter: "url(#tinyBlur)" }, g);
+      el("rect", { x: -1.6, y: -r - 2.6, width: 3.2, height: 3, rx: 0.6, fill: "#C9A866" }, g);
+      el("circle", { r: r, fill: "url(#" + kind + ")" }, g);
+      el("ellipse", { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.28, ry: r * 0.18, fill: "#fff", opacity: ".55", transform: "rotate(-30 " + f1(-r * 0.35) + " " + f1(-r * 0.4) + ")" }, g);
+    }
+    for (let i = 0; i < 7; i++) {
+      const p = spot(9, 1);
+      if (!p) continue;
+      const g = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ") rotate(" + Math.round(rnd() * 70) + ")" }, ornaments);
+      for (let k = 0; k < 5; k++) {
+        el("ellipse", { rx: 2.6, ry: 4.4, transform: "rotate(" + k * 72 + ") translate(0 -3.8)", fill: k % 2 ? "#F8EFE5" : "#F1E2D2" }, g);
+      }
+      el("circle", { r: 1.7, fill: "#D9BE94" }, g);
+    }
+    for (let i = 0; i < 8; i++) {
+      const p = spot(5, 0);
+      if (!p) continue;
+      el("path", {
+        class: "tree-sparkle",
+        style: "--d:" + (rnd() * 4).toFixed(2) + "s",
+        d: "M0 -4.5 Q0.6 -0.6 4.5 0 Q0.6 0.6 0 4.5 Q-0.6 0.6 -4.5 0 Q-0.6 -0.6 0 -4.5Z",
+        transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")",
+        fill: "#F2DDAE"
+      }, ornaments);
+    }
+
+    // ── fairy lights ──
+    const lights = el("g", { class: "tree-lights" }, svg);
+    let li = 0;
+    [0, 1, 2, 3, 4, 5].forEach(function (ti) {
+      const t = TIERS[ti];
+      const yL = t.top + (t.bottom - t.top) * (ti === 0 ? 0.62 : 0.42);
+      const yR = yL + (ti % 2 ? -12 : 12);
+      const xL = CX - hwAt(t, yL) * 0.96;
+      const xR = CX + hwAt(t, yR) * 0.96;
+      const cy = Math.max(yL, yR) + 22 + ti * 2;
+      el("path", { d: "M" + f1(xL) + " " + f1(yL) + " Q" + CX + " " + f1(cy) + " " + f1(xR) + " " + f1(yR), stroke: "#1A120C", "stroke-width": 0.8, fill: "none", opacity: ".6" }, lights);
+      const len = Math.hypot(xR - xL, (cy - yL) * 1.3);
+      const n = Math.max(5, Math.round(len / 13));
+      for (let k = 0; k <= n; k++) {
+        const u = k / n;
+        const x = (1 - u) * (1 - u) * xL + 2 * (1 - u) * u * CX + u * u * xR;
+        const y = (1 - u) * (1 - u) * yL + 2 * (1 - u) * u * cy + u * u * yR + 2.5;
+        const rose = rnd() < 0.18;
+        const g = el("g", {
+          class: "tree-light",
+          style: "--i:" + li + ";--tw:" + (2.4 + rnd() * 3).toFixed(2) + "s;--td:" + (rnd() * 3).toFixed(2) + "s"
+        }, lights);
+        el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light__glow" }, g);
+        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#FFE1DA" : "#FFF3D6" }, g);
+        li++;
+      }
+    });
+
+    // ── star ──
+    const star = el("g", { class: "tree-star", transform: "translate(200 42)" }, svg);
+    el("circle", { r: 56, fill: "url(#starGlow)", class: "tree-star__glow" }, star);
+    const pts = [];
+    for (let i = 0; i < 10; i++) {
+      const a = -Math.PI / 2 + (i * Math.PI) / 5;
+      const r = i % 2 ? 9 : 21;
+      pts.push(f1(Math.cos(a) * r) + "," + f1(Math.sin(a) * r));
+    }
+    el("polygon", { points: pts.join(" "), fill: "url(#starFill)", stroke: "#9C7A42", "stroke-width": 0.8, "stroke-linejoin": "round" }, star);
+    el("polygon", { points: pts.join(" "), fill: "none", stroke: "#FFF7E4", "stroke-width": 0.6, opacity: ".6", transform: "scale(.6)" }, star);
+
+    // ── bow beneath the star ──
+    const bow = el("g", { transform: "translate(200 70)" }, svg);
+    el("path", { d: "M0 0 C-10 -9 -20 -6 -17 2 C-15 8 -6 5 0 0Z M0 0 C10 -9 20 -6 17 2 C15 8 6 5 0 0Z", fill: "#8F2638" }, bow);
+    el("path", { d: "M-1 1 L-9 18 L-5 16 L-3 20 Z M1 1 L9 18 L5 16 L3 20Z", fill: "#7A1F30" }, bow);
+    el("circle", { r: 3, fill: "#A8364A" }, bow);
+
+    // ── gifts ──
+    const gifts = el("g", { class: "tree-gifts" }, svg);
+    function gift(x, y, w, h, fill, ribbon, lid) {
+      const g = el("g", { transform: "translate(" + x + " " + y + ")" }, gifts);
+      el("rect", { x: 2, y: 4, width: w, height: h, fill: "#12040A", opacity: ".35", filter: "url(#tinyBlur)" }, g);
+      el("rect", { width: w, height: h, fill: fill }, g);
+      el("rect", { y: -4, x: -2, width: w + 4, height: 9, fill: lid }, g);
+      el("rect", { x: w / 2 - 3.5, y: -4, width: 7, height: h + 4, fill: ribbon }, g);
+      el("rect", { x: w * 0.62, width: w * 0.38, height: h, fill: "#000", opacity: ".12" }, g);
+      el("path", { d: "M" + w / 2 + " -4 C" + (w / 2 - 14) + " -18 " + (w / 2 - 18) + " -4 " + w / 2 + " -4 C" + (w / 2 + 14) + " -18 " + (w / 2 + 18) + " -4 " + w / 2 + " -4Z", fill: ribbon }, g);
+    }
+    gift(108, 516, 62, 40, "url(#giftCream)", "#8F2638", "#F4E7D6");
+    gift(236, 522, 58, 34, "url(#giftWine)", "#D9BE94", "#86293D");
+    gift(182, 534, 34, 22, "url(#giftGold)", "#8F2638", "#EAD7B2");
+
+    return { lightCount: li };
+  }
+
+  // ───────────── interactive layer ─────────────
+  function envelopeMarkup() {
+    return (
+      '<span class="hanger__thread"></span>' +
+      '<span class="hanger__env">' +
+        '<span class="hanger__flap"></span>' +
+        '<span class="hanger__seal"></span>' +
+      "</span>"
+    );
+  }
+
+  function build(opts) {
+    const svg = document.getElementById("treeSvg");
+    const layer = document.getElementById("treeHangers");
+    const content = window.GIFT_CONTENT;
+    buildTree(svg);
+
+    const letters = content.letters.slice(0, HANG.length);
+    const buttons = letters.map(function (letter, i) {
+      const h = HANG[i];
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "hanger";
+      b.style.left = (h.x / 400) * 100 + "%";
+      b.style.top = (h.y / 600) * 100 + "%";
+      b.style.setProperty("--len", h.len);
+      b.style.setProperty("--sway", h.sway + "s");
+      b.style.setProperty("--i", i);
+      b.setAttribute("aria-label", "Open letter " + (i + 1) + ": " + letter.label);
+      b.innerHTML = envelopeMarkup() + '<span class="hanger__tag">' + escapeHtml(letter.label) + "</span>";
+      b.addEventListener("click", function () { opts.onLetter(i, b); });
+      layer.appendChild(b);
+      return b;
+    });
+
+    const s = document.createElement("button");
+    s.type = "button";
+    s.className = "hanger hanger--secret";
+    s.style.left = (SECRET.x / 400) * 100 + "%";
+    s.style.top = (SECRET.y / 600) * 100 + "%";
+    s.style.setProperty("--len", SECRET.len);
+    s.style.setProperty("--sway", "4.8s");
+    s.setAttribute("aria-label", "A tiny heart ornament");
+    s.innerHTML =
+      '<span class="hanger__thread"></span>' +
+      '<svg class="secret-heart" viewBox="0 0 30 30" aria-hidden="true">' +
+        '<rect x="12.6" y="0" width="4.8" height="4" rx="1" fill="#D9BE94"/>' +
+        '<path d="M15 28S2 19.5 2 11a6.5 6.5 0 0 1 13-2.6A6.5 6.5 0 0 1 28 11c0 8.5-13 17-13 17z" fill="url(#bHeart)" stroke="#E9CD92" stroke-width=".9"/>' +
+        '<ellipse cx="9" cy="10" rx="2.4" ry="1.5" fill="#fff" opacity=".6" transform="rotate(-35 9 10)"/>' +
+        '<path class="secret-heart__glint" d="M21 6 Q21.4 8.6 24 9 Q21.4 9.4 21 12 Q20.6 9.4 18 9 Q20.6 8.6 21 6Z" fill="#FFF7E4"/>' +
+      "</svg>";
+    s.addEventListener("click", function () { opts.onSecret(s); });
+    layer.appendChild(s);
+
+    return {
+      buttons: buttons,
+      count: letters.length,
+      markRead: function (i) { buttons[i] && buttons[i].classList.add("is-read"); }
+    };
+  }
+
+  function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  }
+
+  window.Tree = { build: build, escapeHtml: escapeHtml };
+})();
