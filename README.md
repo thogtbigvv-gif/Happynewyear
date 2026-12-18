@@ -52,8 +52,7 @@ assets/memories/    placeholder photographs
 
 - Fonts: Cormorant Garamond (text), Bad Script (script lettering) and Caveat (handwriting). All three include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
 - The interface text that isn't in `content.js` (progress line, countdown, button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
-
 - Works on phones and desktops, in portrait and landscape.
 - Respects the visitor's *reduce motion* setting: the sequence becomes gentle fades.
 - Keyboard friendly: Tab to an envelope, Enter to open, Esc to fold the letter away.
-- "Skip ›" appears during the opening; "open the envelope again" in the footer replays it.
+- "алгасах ›" (skip) appears during the opening; "дугтуйг дахин нээх" in the footer replays it.
