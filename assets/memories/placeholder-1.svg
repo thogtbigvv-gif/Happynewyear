@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+  <!-- Placeholder: replace with your own photograph (see js/content.js). -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#3B1622"/><stop offset=".55" stop-color="#7A2E3B"/><stop offset="1" stop-color="#C98A6E"/></linearGradient>
+    <radialGradient id="b"><stop offset="0" stop-color="#FFD9A6" stop-opacity=".75"/><stop offset=".6" stop-color="#FFD9A6" stop-opacity=".18"/><stop offset="1" stop-color="#FFD9A6" stop-opacity="0"/></radialGradient>
+    <radialGradient id="leak" cx="1" cy="0" r="1"><stop offset="0" stop-color="#FFB27A" stop-opacity=".45"/><stop offset="1" stop-color="#FFB27A" stop-opacity="0"/></radialGradient>
+    <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 1  0 0 0 0 .9  0 0 0 0 .8  0 0 0 .12 0"/></filter>
+  </defs>
+  <rect width="400" height="500" fill="url(#g)"/>
+    <circle cx="90" cy="140" r="70" fill="url(#b)" opacity="0.35"/>
+    <circle cx="290" cy="110" r="46" fill="url(#b)" opacity="0.53"/>
+    <circle cx="230" cy="330" r="90" fill="url(#b)" opacity="0.71"/>
+    <circle cx="70" cy="400" r="40" fill="url(#b)" opacity="0.35"/>
+    <circle cx="330" cy="420" r="58" fill="url(#b)" opacity="0.53"/>
+  <rect width="400" height="500" fill="url(#leak)"/>
+  <rect width="400" height="500" filter="url(#grain)"/>
+</svg>

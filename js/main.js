@@ -9,10 +9,26 @@
 
   // ───────── personal text ─────────
   $("recipientName").textContent = C.recipient;
-  $("senderName").textContent = C.sender;
+  const sender = $("senderName");
+  sender.textContent = C.sender || "";
+  sender.hidden = !C.sender;
   $("yearPrev").textContent = C.year - 1;
-  $("wishYear").textContent = C.year;
+  $("yearNext").textContent = C.year;
   $("wishTitle").textContent = C.wish.title;
+
+  // 2026 → 2027: the shared digits stay, the last one rolls over
+  (function yearRoll() {
+    const a = String(C.year - 1), b = String(C.year);
+    let k = 0;
+    while (k < a.length - 1 && a[k] === b[k]) k++;
+    const roll = $("yearRoll");
+    roll.setAttribute("aria-label", a + " – " + b);
+    roll.innerHTML =
+      '<span class="yearroll__fixed">' + b.slice(0, k) + "</span>" +
+      '<span class="roll"><span class="roll__track">' +
+        "<span>" + a.slice(k) + "</span><span>" + b.slice(k) + "</span>" +
+      "</span></span>";
+  })();
 
   // ───────── tree, letters & secret ─────────
   const read = new Set();
@@ -32,31 +48,37 @@
     const n = read.size, total = tree.count;
     const p = $("treeProgress");
     if (n === 0) { p.textContent = ""; return; }
-    if (n < total) {
-      p.textContent = n + " захидал нээгдлээ, " + (total - n) + " нь чамайг хүлээж байна";
-    } else {
-      p.textContent = "Бүгдийг нь уншчихлаа. Гэхдээ гацуур дээр нэг бяцхан нууц үлдсэн байгаа…";
-      document.querySelector(".hanger--secret").classList.add("is-hinting");
+    $("treeHint").classList.add("is-faded");
+    p.textContent = n + " / " + total + " захидал нээгдлээ";
+    if (n >= total) {
+      const s = document.querySelector(".hanger--secret");
+      s && s.classList.add("is-hinting");
     }
   }
 
-  // ───────── memories ─────────
+  // ───────── memories: old prints on a table ─────────
   const track = $("memTrack");
-  C.memories.forEach(function (m, i) {
+  const memories = Array.isArray(C.memories) ? C.memories : [];
+  if (!memories.length) {
+    $("memories").hidden = true;
+    $("scrollCue").setAttribute("href", "#wish");
+  }
+  memories.forEach(function (m, i) {
     const esc = window.Tree.escapeHtml;
     const b = document.createElement("button");
     b.type = "button";
-    b.className = "polaroid";
-    b.style.setProperty("--tilt", [-4, 3, -2, 5, -3, 2][i % 6] + "deg");
-    b.setAttribute("aria-label", "Дурсамж: " + m.caption + ". Дарж ар талыг нь хараарай.");
+    b.className = "print";
+    b.style.setProperty("--tilt", [-5, 3.5, -2, 4.5, -3.5, 2][i % 6] + "deg");
+    b.style.setProperty("--lift", [6, -4, 10, -2, 4, 0][i % 6] + "px");
+    b.setAttribute("aria-label", "Дурсамж: " + (m.caption || "") + ". Дарж ар талыг нь хараарай.");
     b.innerHTML =
-      '<span class="polaroid__peg" aria-hidden="true"></span>' +
-      '<span class="polaroid__inner">' +
-        '<span class="polaroid__front">' +
-          '<span class="polaroid__photo"><img src="' + esc(m.src) + '" alt="" loading="lazy" decoding="async"></span>' +
-          '<span class="polaroid__caption">' + esc(m.caption) + "</span>" +
+      '<span class="print__inner">' +
+        '<span class="print__front">' +
+          '<span class="print__photo"><img src="' + esc(m.src) + '" alt="" loading="lazy" decoding="async"></span>' +
+          '<span class="print__caption">' + esc(m.caption || "") + "</span>" +
+          '<span class="print__curl" aria-hidden="true"></span>' +
         "</span>" +
-        '<span class="polaroid__back"><span>' + esc(m.note) + "</span></span>" +
+        '<span class="print__back"><span class="print__note">' + esc(m.note || "") + "</span></span>" +
       "</span>";
     b.addEventListener("click", () => b.classList.toggle("is-flipped"));
     track.appendChild(b);
@@ -107,7 +129,7 @@
       dpr = Math.min(window.devicePixelRatio || 1, 2);
       W = window.innerWidth; H = window.innerHeight;
       canvas.width = W * dpr; canvas.height = H * dpr;
-      const n = Math.round(Math.min(110, (W * H) / 11000));
+      const n = Math.round(Math.min(70, (W * H) / 16000));
       flakes = [];
       for (let i = 0; i < n; i++) flakes.push(make(true));
     }
@@ -116,10 +138,10 @@
       return {
         x: Math.random() * W,
         y: any ? Math.random() * H : -10,
-        r: 0.6 + z * 2.2,
-        v: 12 + z * 34,
+        r: 0.5 + z * 1.8,
+        v: 9 + z * 24,
         drift: Math.random() * Math.PI * 2,
-        a: 0.25 + z * 0.55
+        a: 0.15 + z * 0.3
       };
     }
     function frame(ts) {
@@ -162,7 +184,9 @@
     if (music.playing) music.pause(); else music.play();
     const on = music.playing;
     mbtn.setAttribute("aria-pressed", String(on));
-    mbtn.setAttribute("aria-label", on ? "Хөгжмийг зогсоох" : "Хөгжим тоглуулах");
+    const label = on ? "Хөгжмийг зогсоох" : "Хөгжим тоглуулах";
+    mbtn.setAttribute("aria-label", label);
+    mbtn.title = label;
     mbtn.classList.toggle("is-on", on);
   });
 
