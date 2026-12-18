@@ -1,111 +1,117 @@
 /*
  * ─────────────────────────────────────────────────────────────
- *  EVERYTHING PERSONAL LIVES IN THIS FILE.
- *  Edit the words below; the rest of the site adapts on its own.
+ *  ХУВИЙН БҮХ ҮГ ЭНЭ ФАЙЛД БАЙНА.
+ *  Доорх бичвэрүүдийг өөрийнхөөрөө засаарай — сайтын бусад хэсэг
+ *  өөрөө дагаад өөрчлөгдөнө.
+ *
+ *  All the personal text lives in this file. Edit the words below;
+ *  the rest of the site adapts on its own.
  * ─────────────────────────────────────────────────────────────
  *
- *  • Paragraphs are plain strings. Keep them as short or long as you like.
- *  • Up to 6 letters fit on the tree (positions are fixed in tree.js).
- *  • Memory photos: put your images in assets/memories/ and change `src`.
- *    Square-ish photos (about 4:5) look best.
+ *  • Догол мөр бүр нь энгийн мөр бичвэр ("...").
+ *  • Гацуур дээр хамгийн ихдээ 6 захидал багтана.
+ *  • Дурсамжийн зураг: өөрийн зургуудаа assets/memories/ хавтас руу
+ *    хуулаад `src`-ийг нь солиорой. 4:5 харьцаатай зураг хамгийн зохимжтой.
  */
 window.GIFT_CONTENT = {
-  recipient: "my love",          // used in "For ___" on the homepage
-  sender: "Yours, always",       // the closing line in the footer
-  year: 2027,                    // the year you are welcoming
+  // Нүүрний гарчиг бүтнээрээ. Хүний нэрээр солих бол «-д/-т» залгавартай
+  // бичээрэй, жишээ нь: "Сараадаа", "Хонгортоо".
+  recipient: "Хайртдаа",
+  sender: "Үргэлж чинийх",        // хамгийн доод талын гарын үсэг
+  year: 2027,                      // угтаж буй шинэ он
 
   opening: {
-    line: "A little something for you",
-    hint: "tap to open",
-    addressedTo: "for you"       // handwriting on the envelope
+    line: "Чамд зориулсан бяцхан бэлэг",
+    hint: "дарж нээгээрэй",
+    addressedTo: "Чамдаа"          // дугтуйн дээрх гар бичмэл
   },
 
   letters: [
     {
-      label: "A letter for you",
-      date: "December, 2026",
-      greeting: "My dearest,",
+      label: "Чамд бичсэн захидал",
+      date: "2026 оны өвөл",
+      greeting: "Хайрт минь,",
       body: [
-        "I wanted to give you something you could keep — not a thing wrapped in paper, but a few words folded carefully, the way people used to when they meant every line.",
-        "So here is a small tree, and on it, letters. Open them slowly. There is no right order, and there is no hurry. That is the whole point.",
-        "Whatever this winter brings, I hope you read these somewhere warm, and that you feel, even for a minute, exactly how loved you are."
+        "Цаасанд ороосон эд зүйл биш, нэг бүрийг нь бодож байж, нямбай нугалсан хэдэн үгийг чамдаа бэлэглэе гэж бодсон юм. Эрт дээр үеийнхэн шиг, мөр бүртээ сэтгэлээ шингээсэн захидал.",
+        "Тэгээд энэ бяцхан гацуурын мөчир бүрт нэг нэг захидал өлгөлөө. Яаралгүй, аажуухан нээгээрэй. Аль нь түрүүлэх нь хамаагүй — гол нь яарахгүй байх.",
+        "Энэ өвөл юу ч авчирсан, чи эдгээрийг дулаахан газар уншаасай. Тэгээд ганцхан хором ч болов өөрийгөө ямар их хайрлагддагийг мэдрээсэй."
       ],
-      signoff: "With all my heart,",
-      signature: "Me"
+      signoff: "Чин сэтгэлээсээ,",
+      signature: "Чинийх"
     },
     {
-      label: "Things I never said",
-      date: "Written late, by lamplight",
-      greeting: "Dear you,",
+      label: "Хэлж чадаагүй үгс",
+      date: "Шөнө орой, ширээний гэрлийн дор",
+      greeting: "Чамдаа,",
       body: [
-        "I never told you that I remember the exact sound of your laugh the first time it was meant for me.",
-        "I never told you that on the hard days, it is the thought of you that makes the evening feel like coming home.",
-        "And I never told you — not properly — that you make ordinary things feel like the beginning of a story I want to keep reading."
+        "Чиний инээд анх удаа надад зориулагдсан тэр мөчийг одоо ч яг тодхон санадгаа би чамд хэзээ ч хэлж байгаагүй.",
+        "Ядарсан, хүнд өдрүүдэд үдшийг минь гэр шиг дулаахан болгодог зүйл бол чиний тухай бодол гэдгийг ч бас хэлээгүй.",
+        "Тэгээд хамгийн чухлыг нь — чамтай хамт байхад энгийн өдөр ч гэсэн хэзээ ч дуусаасай гэж хүсэхгүй үлгэрийн эхлэл шиг санагддагийг — би одоо болтол зөв хэлж чадаагүй л явжээ."
       ],
-      signoff: "Now you know.",
-      signature: "Me"
+      signoff: "Харин одоо чи мэдлээ.",
+      signature: "Чинийх"
     },
     {
-      label: "My favourite memories",
-      date: "A short list, never finished",
-      greeting: "Do you remember…",
+      label: "Миний хайртай дурсамжууд",
+      date: "Хэзээ ч дуусахгүй жагсаалт",
+      greeting: "Чи санаж байна уу…",
       body: [
-        "The night we walked further than we meant to, just because neither of us wanted the conversation to end.",
-        "The way you looked at the city lights like they had been switched on for you. (Maybe they were.)",
-        "Cold hands, warm coffee, and the quiet, easy silence that only happens with the right person.",
-        "I keep these like pressed flowers. I take them out when I miss you."
+        "Яриа маань дуусаасай гэж хоёулаа ч хүсээгүй болохоор санаснаасаа хамаагүй хол алхсан тэр орой.",
+        "Хотын гэрлүүдийг яг л чамд зориулж асаасан юм шиг харж зогсож байсан чинь. (Магадгүй үнэхээр тийм байсан ч юм бил үү.)",
+        "Даарсан гар, халуун кофе, зөвхөн зөв хүнтэйгээ байхад л мэдрэгддэг тэр амар, тайван чимээгүй.",
+        "Эдгээрийг би хатаасан цэцэг шиг нандигнан хадгалдаг. Чамайг санах үедээ гаргаж ирээд хардаг юм."
       ],
-      signoff: "More to come,",
-      signature: "Me"
+      signoff: "Үргэлжлэл нь бий,",
+      signature: "Чинийх"
     },
     {
-      label: "A little wish for you",
-      date: "On the longest night",
-      greeting: "Little one,",
+      label: "Бяцхан ерөөл",
+      date: "Жилийн хамгийн урт шөнө",
+      greeting: "Хонгор минь,",
       body: [
-        "I wish you mornings that start slowly, and nights that end with someone saying your name gently.",
-        "I wish you the courage to want big things, and the peace to love the small ones.",
-        "And I wish — selfishly — that I get to be there for as many of them as you will let me."
+        "Чамд аажуухан эхэлдэг өглөө, хэн нэгэн нэрийг чинь зөөлөн дуудаж өндөрлөдөг үдшийг ерөөе.",
+        "Том зүйлсийг хүсэх зориг, жижиг зүйлсийг хайрлах амар амгаланг ерөөе.",
+        "Тэгээд жаахан хувиа хичээсэн хүсэл ч гэсэн — чи зөвшөөрөх л юм бол тэр бүх мөчид чинь хажууд чинь байх юмсан."
       ],
-      signoff: "Always wishing,",
-      signature: "Me"
+      signoff: "Үргэлж ерөөж явна,",
+      signature: "Чинийх"
     },
     {
-      label: "For the new year",
-      date: "Before midnight",
-      greeting: "To the year ahead,",
+      label: "Ирэх шинэ онд",
+      date: "Шинэ жил гарахын өмнөхөн",
+      greeting: "Ирж буй шинэ он оо,",
       body: [
-        "Be kind to this person. They carry more than they show, and they give more than they keep.",
-        "Bring them new places and old songs, long dinners and early flowers, good news delivered in person.",
-        "And when the clock turns, let it find us close — counting down together, and then not counting at all."
+        "Энэ хүнд эелдэг хандаарай. Тэр гаднаа харагдаж байгаагаасаа хамаагүй ихийг дотроо тээж явдаг, өөртөө үлдээснээсээ илүүг бусдад өгдөг хүн.",
+        "Түүнд шинэ газар нутаг, хуучны дуртай дуунууд, удаан үргэлжлэх оройн зоог, хаврын анхны цэцэг, нүүр тулан дуулгах сайхан мэдээ авчраарай.",
+        "Тэгээд цаг шөнө дунд хүрэхэд биднийг бие биедээ ойрхон байхад нь олоорой — хамтдаа секунд тоолж байгаад, дараа нь тоолохоо ч мартсан байхад."
       ],
-      signoff: "Happy New Year, my love.",
-      signature: "Me"
+      signoff: "Шинэ оны мэнд хүргэе, хайрт минь.",
+      signature: "Чинийх"
     }
   ],
 
-  // The tiny hidden ornament on the tree reveals this.
+  // Гацуур дээрх бяцхан зүрхэн чимэглэлд нуугдсан үг.
   secret: {
-    title: "You found it.",
-    text: "The smallest ornament on the tree, for the biggest thing I could say: I would choose you in every December, in every year, in every version of the story."
+    title: "Чи олчихлоо.",
+    text: "Гацуур дээрх хамгийн жижигхэн чимэглэлд хамгийн том үгээ нуусан минь: ямар ч өвөл, ямар ч жил, ямар ч түүхэнд би чамайг л сонгох байсан."
   },
 
   memories: [
-    { src: "assets/memories/first-snow.svg", caption: "first snow",      note: "You caught a snowflake and said it was the best present of the year. I agreed, but I wasn't looking at the snow." },
-    { src: "assets/memories/coffee.svg",     caption: "slow mornings",   note: "Two cups, one window, no plans. My favourite kind of Sunday." },
-    { src: "assets/memories/city.svg",       caption: "city lights",     note: "We missed the last train and it became the best night of the month." },
-    { src: "assets/memories/sea.svg",        caption: "by the sea",      note: "Salt in your hair, sun in your eyes. I still hear the waves when I think of that day." }
+    { src: "assets/memories/first-snow.svg", caption: "анхны цас",      note: "Чи цасан ширхэг барьж аваад, энэ бол оны хамгийн сайхан бэлэг гэсэн. Би зөвшөөрсөн ч цас руу харж байгаагүй юм." },
+    { src: "assets/memories/coffee.svg",     caption: "тайван өглөө",   note: "Хоёр аяга, нэг цонх, ямар ч төлөвлөгөөгүй. Миний хамгийн дуртай ням гараг." },
+    { src: "assets/memories/city.svg",       caption: "хотын гэрэл",    note: "Сүүлийн автобуснаас хоцорсон маань тэр сарын хамгийн сайхан шөнө болж хувирсан." },
+    { src: "assets/memories/sea.svg",        caption: "нуурын эрэгт",   note: "Үсэнд чинь салхи, нүдэнд чинь нар. Тэр өдрийг бодох бүрт долгионы чимээ чихэнд сонсогдсоор." }
   ],
 
   wish: {
-    title: "My wish for you",
+    title: "Чамд өргөх ерөөл",
     lines: [
-      "That this year is gentle with you.",
-      "That it brings you rooms full of warm light,",
-      "people who make you laugh until you cry,",
-      "and quiet moments that feel like home.",
-      "And that wherever it takes you —",
-      "you never once doubt that you are loved."
+      "Энэ жил чамд зөөлөн, эелдэг байгаасай.",
+      "Цонхондоо дулаан гэрэл асдаг өрөөнүүд,",
+      "нулимс гартал инээлгэдэг дотны хүмүүс,",
+      "сэтгэл амрах нам гүм мөчүүдийг авчраасай.",
+      "Тэгээд хаашаа ч хөтөлсөн бай —",
+      "хайрлагддаг гэдэгтээ хэзээ ч бүү эргэлз."
     ]
   }
 };

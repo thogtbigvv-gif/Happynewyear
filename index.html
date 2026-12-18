@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="mn">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <title>A Christmas Letter</title>
-  <meta name="description" content="A little something, folded carefully, just for you." />
+  <title>Зул сарын захидал</title>
+  <meta name="description" content="Нямбай нугалсан бяцхан бэлэг — зөвхөн чамд." />
   <meta name="theme-color" content="#541C2C" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='16' width='52' height='36' rx='3' fill='%23F8EFE5'/%3E%3Cpath d='M6 18 32 38 58 18' fill='none' stroke='%23D9BE94' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='8' fill='%238F2638'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Pinyon+Script&family=Caveat:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Bad+Script&family=Caveat:wght@400;500&display=swap" rel="stylesheet" />
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body class="is-opening">
 
   <!-- ═════════════ OPENING ═════════════ -->
-  <section id="opening" class="opening" aria-label="Opening">
+  <section id="opening" class="opening" aria-label="Эхлэл">
     <div class="opening__stage">
-      <button class="env" id="openingEnvelope" type="button" aria-label="Open the envelope">
+      <button class="env" id="openingEnvelope" type="button" aria-label="Дугтуйг нээх">
         <span class="env__shadow" aria-hidden="true"></span>
         <span class="env__back" aria-hidden="true"></span>
         <span class="env__liner" aria-hidden="true"></span>
@@ -35,12 +35,12 @@
             <path d="M0 0 L150 112 L300 0" fill="none" stroke="#D8C2A4" stroke-width="1"/>
             <path d="M0 200 L130 98 Q150 86 170 98 L300 200" fill="none" stroke="#D8C2A4" stroke-width="1"/>
           </svg>
-          <span class="env__address" id="openingAddress">for you</span>
+          <span class="env__address" id="openingAddress">Чамдаа</span>
           <span class="env__stamp">
             <svg viewBox="0 0 44 52"><rect x="1" y="1" width="42" height="50" fill="#F8EFE5" stroke="#C98589" stroke-dasharray="2 2"/><rect x="5" y="5" width="34" height="42" fill="#8F2638"/><path d="M22 14 L29 27 H25 L31 37 H13 L19 27 H15 Z" fill="#243C32"/><circle cx="22" cy="12" r="1.6" fill="#D9BE94"/><rect x="20.5" y="37" width="3" height="4" fill="#D9BE94"/></svg>
           </span>
           <span class="env__postmark">
-            <svg viewBox="0 0 90 46"><circle cx="23" cy="23" r="19" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="23" r="14" fill="none" stroke="currentColor" stroke-width=".8"/><text x="23" y="21" text-anchor="middle" font-size="6.5" fill="currentColor" font-family="serif">DEC</text><text x="23" y="30" text-anchor="middle" font-size="8" fill="currentColor" font-family="serif">25</text><path d="M46 14 Q56 10 66 14 T86 14 M46 23 Q56 19 66 23 T86 23 M46 32 Q56 28 66 32 T86 32" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+            <svg viewBox="0 0 90 46"><circle cx="23" cy="23" r="19" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="23" r="14" fill="none" stroke="currentColor" stroke-width=".8"/><text x="23" y="21" text-anchor="middle" font-size="6.5" fill="currentColor" font-family="serif">XII</text><text x="23" y="30" text-anchor="middle" font-size="8" fill="currentColor" font-family="serif">25</text><path d="M46 14 Q56 10 66 14 T86 14 M46 23 Q56 19 66 23 T86 23 M46 32 Q56 28 66 32 T86 32" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
           </span>
         </span>
 
@@ -64,12 +64,12 @@
         </span>
       </button>
 
-      <p class="opening__line" id="openingLine">A little something for you</p>
-      <p class="opening__hint" id="openingHint">tap to open</p>
+      <p class="opening__line" id="openingLine">Чамд зориулсан бяцхан бэлэг</p>
+      <p class="opening__hint" id="openingHint">дарж нээгээрэй</p>
     </div>
 
     <canvas class="opening__bloom" id="bloomCanvas" aria-hidden="true"></canvas>
-    <button class="opening__skip" id="skipOpening" type="button">skip&ensp;›</button>
+    <button class="opening__skip" id="skipOpening" type="button">алгасах&ensp;›</button>
   </section>
 
   <!-- ═════════════ HOME ═════════════ -->
@@ -82,10 +82,10 @@
     <canvas class="snow" id="snow" aria-hidden="true"></canvas>
 
     <main>
-      <section class="scene" aria-label="The Christmas tree">
+      <section class="scene" aria-label="Шинэ жилийн гацуур">
         <header class="scene__header">
-          <p class="eyebrow">Christmas &middot; <span id="yearPrev">2026</span></p>
-          <h1 class="scene__title"><span class="script">For</span> <span class="script" id="recipientName">my love</span></h1>
+          <p class="eyebrow">Зул сар &middot; <span id="yearPrev">2026</span></p>
+          <h1 class="scene__title"><span class="script" id="recipientName">Хайртдаа</span></h1>
         </header>
 
         <div class="tree" id="tree">
@@ -95,19 +95,19 @@
         </div>
 
         <div class="scene__footer">
-          <p class="scene__hint" id="treeHint">Letters are hanging on the tree. Open them whenever you're ready.</p>
+          <p class="scene__hint" id="treeHint">Гацуурын мөчир бүрт захидал өлгөөтэй байна. Хүссэн үедээ нэг нэгээр нь нээгээрэй.</p>
           <p class="scene__progress" id="treeProgress" aria-live="polite"></p>
         </div>
 
-        <a class="scroll-cue" href="#memories" aria-label="Scroll to memories">
+        <a class="scroll-cue" href="#memories" aria-label="Дурсамжууд руу гүйлгэх">
           <span></span>
         </a>
       </section>
 
       <section class="memories" id="memories" aria-labelledby="memTitle">
-        <p class="eyebrow">kept, carefully</p>
-        <h2 class="section-title" id="memTitle">Little moments</h2>
-        <p class="memories__hint">tap a photograph to turn it over</p>
+        <p class="eyebrow">нандигнан хадгалсан</p>
+        <h2 class="section-title" id="memTitle">Бяцхан мөчүүд</h2>
+        <p class="memories__hint">зураг дээр дарж ар талыг нь хараарай</p>
         <div class="memories__line">
           <div class="memories__track" id="memTrack"></div>
         </div>
@@ -129,22 +129,22 @@
             <path d="M21 50c3 3 4 10 2 14M39 52c-2 2-2 6 0 9" stroke="#E3CFB6" stroke-width="2" fill="none" stroke-linecap="round"/>
           </svg>
         </div>
-        <p class="eyebrow">for the year ahead</p>
-        <h2 class="section-title" id="wishTitle">My wish for you</h2>
+        <p class="eyebrow">ирэх жилдээ</p>
+        <h2 class="section-title" id="wishTitle">Чамд өргөх ерөөл</h2>
         <div class="wish__lines" id="wishLines"></div>
         <p class="wish__count" id="countdown"></p>
       </section>
 
       <footer class="outro">
-        <p class="outro__line">Merry Christmas, and a very happy new year.</p>
-        <p class="outro__sign script" id="senderName">Yours, always</p>
-        <button type="button" class="outro__replay" id="replay">open the envelope again</button>
+        <p class="outro__line">Зул сарын баярын мэнд, сайхан шинэ оныг угтаарай.</p>
+        <p class="outro__sign script" id="senderName">Үргэлж чинийх</p>
+        <button type="button" class="outro__replay" id="replay">дугтуйг дахин нээх</button>
       </footer>
     </main>
 
-    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Play music">
+    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Хөгжим тоглуулах">
       <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="music__label">music</span>
+      <span class="music__label">хөгжим</span>
     </button>
   </div>
 
@@ -161,7 +161,7 @@
     </div>
 
     <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="paperGreeting" tabindex="-1">
-      <button class="paper__close" type="button" data-close aria-label="Close letter">
+      <button class="paper__close" type="button" data-close aria-label="Захидлыг хаах">
         <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
       </button>
       <div class="paper__scroll">
@@ -183,7 +183,7 @@
             <circle r="4.5" fill="#D9BE94"/>
           </g>
         </svg>
-        <button class="paper__fold" type="button" data-close>fold it away</button>
+        <button class="paper__fold" type="button" data-close>нугалаад хадгалах</button>
       </div>
     </article>
   </div>
@@ -194,7 +194,7 @@
     <div class="secret__card" role="dialog" aria-modal="true" aria-labelledby="secretTitle" tabindex="-1">
       <p class="secret__title" id="secretTitle"></p>
       <p class="secret__text" id="secretText"></p>
-      <button class="secret__close" type="button" data-close>close</button>
+      <button class="secret__close" type="button" data-close>хаах</button>
     </div>
   </div>
 

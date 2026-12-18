@@ -33,9 +33,9 @@
     const p = $("treeProgress");
     if (n === 0) { p.textContent = ""; return; }
     if (n < total) {
-      p.textContent = n + " of " + total + " letters opened";
+      p.textContent = n + " захидал нээгдлээ, " + (total - n) + " нь чамайг хүлээж байна";
     } else {
-      p.textContent = "All of them, read. There's still one tiny thing hidden on the tree…";
+      p.textContent = "Бүгдийг нь уншчихлаа. Гэхдээ гацуур дээр нэг бяцхан нууц үлдсэн байгаа…";
       document.querySelector(".hanger--secret").classList.add("is-hinting");
     }
   }
@@ -48,7 +48,7 @@
     b.type = "button";
     b.className = "polaroid";
     b.style.setProperty("--tilt", [-4, 3, -2, 5, -3, 2][i % 6] + "deg");
-    b.setAttribute("aria-label", "Memory: " + m.caption + ". Tap to turn over.");
+    b.setAttribute("aria-label", "Дурсамж: " + m.caption + ". Дарж ар талыг нь хараарай.");
     b.innerHTML =
       '<span class="polaroid__peg" aria-hidden="true"></span>' +
       '<span class="polaroid__inner">' +
@@ -77,15 +77,16 @@
     const ms = target - now;
     const el = $("countdown");
     if (ms <= 0) {
-      el.textContent = "Happy New Year. Here's to us in " + C.year + ".";
+      el.textContent = "Шинэ оны мэнд! " + C.year + " онд хамтдаа.";
       return;
     }
     const d = Math.floor(ms / 86400000);
     const h = Math.floor((ms % 86400000) / 3600000);
     const m = Math.floor((ms % 3600000) / 60000);
+    // Mongolian takes no plural after a number: "13 хоног", "1 хоног".
     el.textContent = d > 0
-      ? d + (d === 1 ? " day" : " days") + ", " + h + (h === 1 ? " hour" : " hours") + " until we begin again"
-      : h + " hours and " + m + " minutes until midnight";
+      ? "Шинэ он гартал " + d + " хоног" + (h > 0 ? " " + h + " цаг" : "") + " үлдлээ"
+      : "Шөнө дунд болоход " + (h > 0 ? h + " цаг " : "") + m + " минут үлдлээ";
   }
   countdown();
   setInterval(countdown, 30000);
@@ -161,7 +162,7 @@
     if (music.playing) music.pause(); else music.play();
     const on = music.playing;
     mbtn.setAttribute("aria-pressed", String(on));
-    mbtn.setAttribute("aria-label", on ? "Pause music" : "Play music");
+    mbtn.setAttribute("aria-label", on ? "Хөгжмийг зогсоох" : "Хөгжим тоглуулах");
     mbtn.classList.toggle("is-on", on);
   });
 

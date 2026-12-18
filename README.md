@@ -1,6 +1,6 @@
 # A Christmas Letter
 
-A small interactive Christmas and New Year gift: a sealed envelope opens, a rose blooms out of it and fills the screen with flowers. Then the flowers drift away and show a Christmas tree with letters hanging from its branches.
+A small interactive Christmas and New Year gift, written in Mongolian (`lang="mn"`): a sealed envelope opens, a rose blooms out of it and fills the screen with flowers. Then the flowers drift away and show a Christmas tree with letters hanging from its branches.
 
 Plain HTML, CSS and JavaScript. Nothing to install and no build step.
 
@@ -16,7 +16,7 @@ All the personal text is in **`js/content.js`**:
 
 | Field | What it changes |
 | --- | --- |
-| `recipient` | "For ___" at the top of the tree |
+| `recipient` | the whole title above the tree, e.g. "Хайртдаа". Mongolian marks "for" with a suffix, so write the name with it: "Сараадаа", "Хонгортоо" |
 | `sender` | the closing signature in the footer |
 | `year` | the year in the wish section and the countdown |
 | `opening` | the line under the first envelope and what is written on it |
@@ -50,7 +50,9 @@ assets/memories/    placeholder photographs
 
 ## Notes
 
+- Fonts: Cormorant Garamond (text), Bad Script (script lettering) and Caveat (handwriting). All three include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
+- The interface text that isn't in `content.js` (progress line, countdown, button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
 - Works on phones and desktops, in portrait and landscape.
 - Respects the visitor's *reduce motion* setting: the sequence becomes gentle fades.
 - Keyboard friendly: Tab to an envelope, Enter to open, Esc to fold the letter away.
-- "Skip ›" appears during the opening; "open the envelope again" in the footer replays it.
+- "алгасах ›" (skip) appears during the opening; "дугтуйг дахин нээх" in the footer replays it.
