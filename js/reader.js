@@ -33,13 +33,13 @@
     const paper = document.getElementById("paper");
     const scroller = paper.querySelector(".paper__scroll");
     const content = window.GIFT_CONTENT;
-    let busy = false, current = -1, source = null;
+    let busy = false, current = -1, source = null, pending = null;
 
     function fill(i) {
       const L = content.letters[i];
       const esc = window.Tree.escapeHtml;
       document.getElementById("readerEnvLabel").textContent = L.label;
-      document.getElementById("paperNo").textContent = "Letter " + (ROMAN[i] || i + 1);
+      document.getElementById("paperNo").textContent = "Захидал " + (ROMAN[i] || i + 1);
       document.getElementById("paperLabel").textContent = L.label;
       document.getElementById("paperDate").textContent = L.date || "";
       document.getElementById("paperGreeting").textContent = L.greeting || "";
@@ -50,7 +50,11 @@
     }
 
     async function open(i, btn) {
-      if (busy) return;
+      if (busy) {
+        // a tap that lands while a letter is still folding away is kept, not lost
+        if (root.classList.contains("is-closing")) pending = [i, btn];
+        return;
+      }
       busy = true;
       current = i;
       source = btn;
@@ -134,6 +138,11 @@
       }
       opts.onClose && opts.onClose(current);
       busy = false;
+      if (pending) {
+        const next = pending;
+        pending = null;
+        open(next[0], next[1]);
+      }
     }
 
     root.addEventListener("click", function (e) {

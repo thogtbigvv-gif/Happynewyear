@@ -339,7 +339,7 @@
       b.style.setProperty("--len", h.len);
       b.style.setProperty("--sway", h.sway + "s");
       b.style.setProperty("--i", i);
-      b.setAttribute("aria-label", "Open letter " + (i + 1) + ": " + letter.label);
+      b.setAttribute("aria-label", "Захидал " + (i + 1) + ": " + letter.label + " — нээх");
       b.innerHTML = envelopeMarkup() + '<span class="hanger__tag">' + escapeHtml(letter.label) + "</span>";
       b.addEventListener("click", function () { opts.onLetter(i, b); });
       layer.appendChild(b);
@@ -353,7 +353,7 @@
     s.style.top = (SECRET.y / 600) * 100 + "%";
     s.style.setProperty("--len", SECRET.len);
     s.style.setProperty("--sway", "4.8s");
-    s.setAttribute("aria-label", "A tiny heart ornament");
+    s.setAttribute("aria-label", "Бяцхан зүрхэн чимэглэл");
     s.innerHTML =
       '<span class="hanger__thread"></span>' +
       '<svg class="secret-heart" viewBox="0 0 30 30" aria-hidden="true">' +
