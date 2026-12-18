@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>A Christmas Letter</title>
+  <meta name="description" content="A little something, folded carefully, just for you." />
+  <meta name="theme-color" content="#541C2C" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='16' width='52' height='36' rx='3' fill='%23F8EFE5'/%3E%3Cpath d='M6 18 32 38 58 18' fill='none' stroke='%23D9BE94' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='8' fill='%238F2638'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Pinyon+Script&family=Caveat:wght@400;500&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="is-opening">
+
+  <!-- ═════════════ OPENING ═════════════ -->
+  <section id="opening" class="opening" aria-label="Opening">
+    <div class="opening__stage">
+      <button class="env" id="openingEnvelope" type="button" aria-label="Open the envelope">
+        <span class="env__shadow" aria-hidden="true"></span>
+        <span class="env__back" aria-hidden="true"></span>
+        <span class="env__liner" aria-hidden="true"></span>
+
+        <span class="env__flower" aria-hidden="true">
+          <svg viewBox="0 0 200 400" class="hero-flower" id="heroFlower"></svg>
+        </span>
+
+        <span class="env__front" aria-hidden="true">
+          <svg viewBox="0 0 300 200" preserveAspectRatio="none">
+            <path d="M0 0 L150 112 L300 0 L300 200 L0 200 Z" fill="#F4E8D8"/>
+            <path d="M0 200 L130 98 Q150 86 170 98 L300 200 Z" fill="#EFE0CC"/>
+            <path d="M0 0 L150 112 L300 0" fill="none" stroke="#D8C2A4" stroke-width="1"/>
+            <path d="M0 200 L130 98 Q150 86 170 98 L300 200" fill="none" stroke="#D8C2A4" stroke-width="1"/>
+          </svg>
+          <span class="env__address" id="openingAddress">for you</span>
+          <span class="env__stamp">
+            <svg viewBox="0 0 44 52"><rect x="1" y="1" width="42" height="50" fill="#F8EFE5" stroke="#C98589" stroke-dasharray="2 2"/><rect x="5" y="5" width="34" height="42" fill="#8F2638"/><path d="M22 14 L29 27 H25 L31 37 H13 L19 27 H15 Z" fill="#243C32"/><circle cx="22" cy="12" r="1.6" fill="#D9BE94"/><rect x="20.5" y="37" width="3" height="4" fill="#D9BE94"/></svg>
+          </span>
+          <span class="env__postmark">
+            <svg viewBox="0 0 90 46"><circle cx="23" cy="23" r="19" fill="none" stroke="currentColor" stroke-width="1.3"/><circle cx="23" cy="23" r="14" fill="none" stroke="currentColor" stroke-width=".8"/><text x="23" y="21" text-anchor="middle" font-size="6.5" fill="currentColor" font-family="serif">DEC</text><text x="23" y="30" text-anchor="middle" font-size="8" fill="currentColor" font-family="serif">25</text><path d="M46 14 Q56 10 66 14 T86 14 M46 23 Q56 19 66 23 T86 23 M46 32 Q56 28 66 32 T86 32" fill="none" stroke="currentColor" stroke-width="1.1"/></svg>
+          </span>
+        </span>
+
+        <span class="env__flap" aria-hidden="true">
+          <span class="env__flap-face env__flap-face--out"></span>
+          <span class="env__flap-face env__flap-face--in"></span>
+        </span>
+
+        <span class="env__seal" aria-hidden="true">
+          <svg viewBox="0 0 60 60">
+            <defs>
+              <radialGradient id="sealGrad" cx="38%" cy="32%" r="75%">
+                <stop offset="0" stop-color="#B5414F"/><stop offset=".55" stop-color="#8F2638"/><stop offset="1" stop-color="#5A1726"/>
+              </radialGradient>
+            </defs>
+            <path d="M30 3c5 0 7 3 11 4s8 1 10 5 0 8 2 12 4 6 3 11-6 6-8 10-2 8-7 10-9-1-13 0-7 3-11 1-4-7-8-10-7-4-8-9 3-8 2-12-3-9 0-12 8-2 12-5 6-5 11-5z" fill="url(#sealGrad)"/>
+            <circle cx="30" cy="30" r="15.5" fill="none" stroke="#6B1A2A" stroke-width="1.4" opacity=".7"/>
+            <path d="M30 39.5s-9.5-5.7-9.5-12a5.2 5.2 0 0 1 9.5-2.9 5.2 5.2 0 0 1 9.5 2.9c0 6.3-9.5 12-9.5 12z" fill="#6B1A2A" opacity=".75"/>
+            <path d="M18 14c4-4 9-5 13-4" stroke="#E79AA3" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
+          </svg>
+        </span>
+      </button>
+
+      <p class="opening__line" id="openingLine">A little something for you</p>
+      <p class="opening__hint" id="openingHint">tap to open</p>
+    </div>
+
+    <canvas class="opening__bloom" id="bloomCanvas" aria-hidden="true"></canvas>
+    <button class="opening__skip" id="skipOpening" type="button">skip&ensp;›</button>
+  </section>
+
+  <!-- ═════════════ HOME ═════════════ -->
+  <div class="home" id="home" aria-hidden="true">
+    <div class="atmos" aria-hidden="true">
+      <div class="atmos__glow"></div>
+      <div class="atmos__bokeh"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="atmos__grain"></div>
+    </div>
+    <canvas class="snow" id="snow" aria-hidden="true"></canvas>
+
+    <main>
+      <section class="scene" aria-label="The Christmas tree">
+        <header class="scene__header">
+          <p class="eyebrow">Christmas &middot; <span id="yearPrev">2026</span></p>
+          <h1 class="scene__title"><span class="script">For</span> <span class="script" id="recipientName">my love</span></h1>
+        </header>
+
+        <div class="tree" id="tree">
+          <div class="tree__halo" aria-hidden="true"></div>
+          <svg class="tree__svg" id="treeSvg" viewBox="0 0 400 600" aria-hidden="true"></svg>
+          <div class="tree__hangers" id="treeHangers"></div>
+        </div>
+
+        <div class="scene__footer">
+          <p class="scene__hint" id="treeHint">Letters are hanging on the tree. Open them whenever you're ready.</p>
+          <p class="scene__progress" id="treeProgress" aria-live="polite"></p>
+        </div>
+
+        <a class="scroll-cue" href="#memories" aria-label="Scroll to memories">
+          <span></span>
+        </a>
+      </section>
+
+      <section class="memories" id="memories" aria-labelledby="memTitle">
+        <p class="eyebrow">kept, carefully</p>
+        <h2 class="section-title" id="memTitle">Little moments</h2>
+        <p class="memories__hint">tap a photograph to turn it over</p>
+        <div class="memories__line">
+          <div class="memories__track" id="memTrack"></div>
+        </div>
+      </section>
+
+      <section class="wish" id="wish" aria-labelledby="wishTitle">
+        <div class="wish__year" aria-hidden="true" id="wishYear">2027</div>
+        <div class="wish__candle" aria-hidden="true">
+          <svg viewBox="0 0 60 130">
+            <defs>
+              <radialGradient id="flameGlow"><stop offset="0" stop-color="#FFD79A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD79A" stop-opacity="0"/></radialGradient>
+              <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF6DE"/><stop offset=".45" stop-color="#FFD38A"/><stop offset="1" stop-color="#E8863F"/></linearGradient>
+              <linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#E9D8C3"/><stop offset=".45" stop-color="#FBF3E8"/><stop offset="1" stop-color="#D8C2A6"/></linearGradient>
+            </defs>
+            <circle class="wish__glow" cx="30" cy="30" r="30" fill="url(#flameGlow)"/>
+            <path class="wish__flame" d="M30 14c5 8 8 13 8 19a8 8 0 0 1-16 0c0-6 3-11 8-19z" fill="url(#flame)"/>
+            <path d="M30 40v6" stroke="#3a2a22" stroke-width="1.6"/>
+            <rect x="21" y="46" width="18" height="78" rx="2" fill="url(#wax)"/>
+            <path d="M21 50c3 3 4 10 2 14M39 52c-2 2-2 6 0 9" stroke="#E3CFB6" stroke-width="2" fill="none" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <p class="eyebrow">for the year ahead</p>
+        <h2 class="section-title" id="wishTitle">My wish for you</h2>
+        <div class="wish__lines" id="wishLines"></div>
+        <p class="wish__count" id="countdown"></p>
+      </section>
+
+      <footer class="outro">
+        <p class="outro__line">Merry Christmas, and a very happy new year.</p>
+        <p class="outro__sign script" id="senderName">Yours, always</p>
+        <button type="button" class="outro__replay" id="replay">open the envelope again</button>
+      </footer>
+    </main>
+
+    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Play music">
+      <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span class="music__label">music</span>
+    </button>
+  </div>
+
+  <!-- ═════════════ LETTER OVERLAY ═════════════ -->
+  <div class="reader" id="reader" hidden>
+    <div class="reader__backdrop" data-close></div>
+
+    <div class="reader__env" id="readerEnv" aria-hidden="true">
+      <span class="renv__back"></span>
+      <span class="renv__paper"><span class="renv__paper-line"></span><span class="renv__paper-line"></span><span class="renv__paper-line"></span></span>
+      <span class="renv__front"><span class="renv__label" id="readerEnvLabel"></span></span>
+      <span class="renv__flap"><span class="renv__flap-out"></span><span class="renv__flap-in"></span></span>
+      <span class="renv__seal"></span>
+    </div>
+
+    <article class="paper" id="paper" role="dialog" aria-modal="true" aria-labelledby="paperGreeting" tabindex="-1">
+      <button class="paper__close" type="button" data-close aria-label="Close letter">
+        <svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+      </button>
+      <div class="paper__scroll">
+        <p class="paper__meta"><span id="paperNo"></span><span class="paper__dot">·</span><span id="paperLabel"></span></p>
+        <p class="paper__date" id="paperDate"></p>
+        <h2 class="paper__greeting" id="paperGreeting"></h2>
+        <div class="paper__body" id="paperBody"></div>
+        <p class="paper__signoff" id="paperSignoff"></p>
+        <p class="paper__signature" id="paperSignature"></p>
+        <svg class="paper__pressed" viewBox="0 0 80 110" aria-hidden="true">
+          <path d="M40 108C40 80 38 60 41 40" stroke="#7B8A6B" stroke-width="1.2" fill="none"/>
+          <path d="M40 78c-10-2-16-9-17-16 8 0 15 6 17 16zM41 64c9-3 14-10 14-16-7 1-13 7-14 16z" fill="#93A07F" opacity=".8"/>
+          <g transform="translate(41 30)" opacity=".9">
+            <ellipse rx="7" ry="13" transform="rotate(0) translate(0 -11)" fill="#C98589"/>
+            <ellipse rx="7" ry="13" transform="rotate(72) translate(0 -11)" fill="#C98589"/>
+            <ellipse rx="7" ry="13" transform="rotate(144) translate(0 -11)" fill="#C98589"/>
+            <ellipse rx="7" ry="13" transform="rotate(216) translate(0 -11)" fill="#C98589"/>
+            <ellipse rx="7" ry="13" transform="rotate(288) translate(0 -11)" fill="#C98589"/>
+            <circle r="4.5" fill="#D9BE94"/>
+          </g>
+        </svg>
+        <button class="paper__fold" type="button" data-close>fold it away</button>
+      </div>
+    </article>
+  </div>
+
+  <!-- ═════════════ SECRET NOTE ═════════════ -->
+  <div class="secret" id="secret" hidden>
+    <div class="secret__backdrop" data-close></div>
+    <div class="secret__card" role="dialog" aria-modal="true" aria-labelledby="secretTitle" tabindex="-1">
+      <p class="secret__title" id="secretTitle"></p>
+      <p class="secret__text" id="secretText"></p>
+      <button class="secret__close" type="button" data-close>close</button>
+    </div>
+  </div>
+
+  <script src="js/content.js"></script>
+  <script src="js/flowers.js"></script>
+  <script src="js/opening.js"></script>
+  <script src="js/tree.js"></script>
+  <script src="js/reader.js"></script>
+  <script src="js/music.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
