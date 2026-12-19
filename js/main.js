@@ -1,31 +1,10 @@
 (function () {
   "use strict";
 
-  const C = window.GIFT_CONTENT;
   const $ = (id) => document.getElementById(id);
   const body = document.body;
   const home = $("home");
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  // ───────── personal text ─────────
-  const sender = $("senderName");
-  sender.textContent = C.sender || "";
-  sender.hidden = !C.sender;
-  $("wishTitle").textContent = C.wish.title;
-
-  // 2026 → 2027: the shared digits stay, the last one rolls over
-  (function yearRoll() {
-    const a = String(C.year - 1), b = String(C.year);
-    let k = 0;
-    while (k < a.length - 1 && a[k] === b[k]) k++;
-    const roll = $("yearRoll");
-    roll.setAttribute("aria-label", a + " – " + b);
-    roll.innerHTML =
-      '<span class="yearroll__fixed">' + b.slice(0, k) + "</span>" +
-      '<span class="roll"><span class="roll__track">' +
-        "<span>" + a.slice(k) + "</span><span>" + b.slice(k) + "</span>" +
-      "</span></span>";
-  })();
 
   // ───────── tree, letters & secret ─────────
   const read = new Set();
@@ -52,82 +31,19 @@
     }
   }
 
-  // ───────── memories: old prints on a table ─────────
-  const track = $("memTrack");
-  const memories = Array.isArray(C.memories) ? C.memories : [];
-  if (!memories.length) {
-    $("memories").hidden = true;
-    $("scrollCue").setAttribute("href", "#wish");
-  }
-  memories.forEach(function (m, i) {
-    const esc = window.Tree.escapeHtml;
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "print";
-    b.style.setProperty("--tilt", [-5, 3.5, -2, 4.5, -3.5, 2][i % 6] + "deg");
-    b.style.setProperty("--lift", [6, -4, 10, -2, 4, 0][i % 6] + "px");
-    b.setAttribute("aria-label", "Дурсамж: " + (m.caption || "") + ". Дарж ар талыг нь хараарай.");
-    b.innerHTML =
-      '<span class="print__inner">' +
-        '<span class="print__front">' +
-          '<span class="print__photo"><img src="' + esc(m.src) + '" alt="" loading="lazy" decoding="async"></span>' +
-          '<span class="print__caption">' + esc(m.caption || "") + "</span>" +
-          '<span class="print__curl" aria-hidden="true"></span>' +
-        "</span>" +
-        '<span class="print__back"><span class="print__note">' + esc(m.note || "") + "</span></span>" +
-      "</span>";
-    b.addEventListener("click", () => b.classList.toggle("is-flipped"));
-    track.appendChild(b);
-  });
-
-  // ───────── wish ─────────
-  const lines = $("wishLines");
-  C.wish.lines.forEach(function (l, i) {
-    const p = document.createElement("p");
-    p.textContent = l;
-    p.style.setProperty("--i", i);
-    lines.appendChild(p);
-  });
-
-  function countdown() {
-    const now = new Date();
-    const target = new Date(C.year, 0, 1, 0, 0, 0);
-    const ms = target - now;
-    const el = $("countdown");
-    if (ms <= 0) {
-      el.textContent = "Шинэ оны мэнд! " + C.year + " онд хамтдаа.";
-      return;
-    }
-    const d = Math.floor(ms / 86400000);
-    const h = Math.floor((ms % 86400000) / 3600000);
-    const m = Math.floor((ms % 3600000) / 60000);
-    // Mongolian takes no plural after a number: "13 хоног", "1 хоног".
-    el.textContent = d > 0
-      ? "Шинэ он гартал " + d + " хоног" + (h > 0 ? " " + h + " цаг" : "") + " үлдлээ"
-      : "Шөнө дунд болоход " + (h > 0 ? h + " цаг " : "") + m + " минут үлдлээ";
-  }
-  countdown();
-  setInterval(countdown, 30000);
-
-  // reveal sections as they scroll in
-  const io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (e) {
-      if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); }
-    });
-  }, { threshold: 0.25 });
-  document.querySelectorAll(".memories, .wish, .outro").forEach((s) => io.observe(s));
-
   // ───────── snow ─────────
   function Snow(canvas) {
     const ctx = canvas.getContext("2d");
     let W, H, dpr, flakes = [], raf = 0, last = 0, on = false;
     function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       W = window.innerWidth; H = window.innerHeight;
-      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      // keep the flakes that are already falling (mobile toolbars resize the
+      // window while scrolling; restarting the snow would make it jump)
       const n = Math.round(Math.min(70, (W * H) / 16000));
-      flakes = [];
-      for (let i = 0; i < n; i++) flakes.push(make(true));
+      if (flakes.length > n) flakes.length = n;
+      while (flakes.length < n) flakes.push(make(true));
     }
     function make(any) {
       const z = Math.random();
@@ -187,7 +103,7 @@
   });
 
   // ───────── opening → home ─────────
-  const opening = window.Opening({
+  window.Opening({
     onReveal: function () {
       body.classList.remove("is-opening");
       home.setAttribute("aria-hidden", "false");
@@ -204,14 +120,5 @@
         first && first.focus({ preventScroll: true });
       }
     }
-  });
-
-  $("replay").addEventListener("click", function () {
-    window.scrollTo(0, 0);
-    home.classList.remove("is-revealed", "is-lit");
-    home.setAttribute("aria-hidden", "true");
-    body.classList.add("is-opening");
-    document.activeElement && document.activeElement.blur();
-    opening.reset();
   });
 })();
