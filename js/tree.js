@@ -216,6 +216,18 @@
       return null;
     }
     const ornaments = el("g", { class: "tree-ornaments" }, svg);
+
+    // Everything that glows or moves lives on its own light layers above
+    // the foliage, so twinkling never repaints the (heavy) tree drawing.
+    let lastLayer = svg;
+    function layer(cls) {
+      const l = el("svg", { class: "tree__svg " + cls, viewBox: "0 0 400 600", "aria-hidden": "true", focusable: "false" });
+      lastLayer.parentNode.insertBefore(l, lastLayer.nextSibling);
+      lastLayer = l;
+      return l;
+    }
+    const glowLayers = [layer("tree__glow tree__glow--a"), layer("tree__glow tree__glow--b"), layer("tree__glow tree__glow--c")];
+    const fx = layer("tree__fx");
     for (let i = 0; i < 14; i++) {
       const r = 4.6 + rnd() * 3;
       const p = spot(r + 6, 1);
@@ -246,11 +258,12 @@
         d: "M0 -4.5 Q0.6 -0.6 4.5 0 Q0.6 0.6 0 4.5 Q-0.6 0.6 -4.5 0 Q-0.6 -0.6 0 -4.5Z",
         transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")",
         fill: "#E9D8C8"
-      }, ornaments);
+      }, fx);
     }
 
     // ── fairy lights ──
     const lights = el("g", { class: "tree-lights" }, svg);
+    const cores = el("g", { class: "tree-lights" }, fx);
     let li = 0;
     [0, 1, 2, 3, 4, 5].forEach(function (ti) {
       const t = TIERS[ti];
@@ -267,18 +280,16 @@
         const x = (1 - u) * (1 - u) * xL + 2 * (1 - u) * u * CX + u * u * xR;
         const y = (1 - u) * (1 - u) * yL + 2 * (1 - u) * u * cy + u * u * yR + 2.5;
         const rose = rnd() < 0.12;
-        const g = el("g", {
-          class: "tree-light",
-          style: "--i:" + li + ";--tw:" + (3.6 + rnd() * 4).toFixed(2) + "s;--td:" + (rnd() * 4).toFixed(2) + "s"
-        }, lights);
-        el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light__glow" }, g);
-        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#F6DDD4" : "#FFF0D4" }, g);
+        const st = "--i:" + li;
+        // glows are spread over three layers that breathe out of step
+        el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light", style: st }, glowLayers[Math.floor(rnd() * 3)]);
+        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#F6DDD4" : "#FFF0D4", class: "tree-light", style: st }, cores);
         li++;
       }
     });
 
     // ── star ──
-    const star = el("g", { class: "tree-star", transform: "translate(200 42)" }, svg);
+    const star = el("g", { class: "tree-star", transform: "translate(200 42)" }, fx);
     el("circle", { r: 56, fill: "url(#starGlow)", class: "tree-star__glow" }, star);
     const pts = [];
     for (let i = 0; i < 10; i++) {
@@ -290,7 +301,7 @@
     el("polygon", { points: pts.join(" "), fill: "none", stroke: "#FFF7E4", "stroke-width": 0.6, opacity: ".6", transform: "scale(.6)" }, star);
 
     // ── bow beneath the star ──
-    const bow = el("g", { transform: "translate(200 70)" }, svg);
+    const bow = el("g", { transform: "translate(200 70)" }, fx);
     el("path", { d: "M0 0 C-10 -9 -20 -6 -17 2 C-15 8 -6 5 0 0Z M0 0 C10 -9 20 -6 17 2 C15 8 6 5 0 0Z", fill: "#67313B" }, bow);
     el("path", { d: "M-1 1 L-9 18 L-5 16 L-3 20 Z M1 1 L9 18 L5 16 L3 20Z", fill: "#51252F" }, bow);
     el("circle", { r: 3, fill: "#793F49" }, bow);
@@ -352,7 +363,7 @@
         setTimeout(function () {
           b.classList.remove("is-tugged");
           opts.onLetter(i, b);
-        }, reduceMotion ? 0 : 140);
+        }, reduceMotion ? 0 : 200);
       });
       layer.appendChild(b);
       return b;

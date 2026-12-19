@@ -17,6 +17,33 @@
     return a.finished.catch(function () {});
   }
 
+  // A flight along a curve, sampled densely so the path is a real arc and
+  // not two straight segments with a corner. `a` and `b` are poses
+  // { x, y, s, r }; the curve bows upward by `lift` px; rotation adds a
+  // gentle swing in the middle of the flight.
+  function arc(a, b, lift, swing, n) {
+    const frames = [];
+    const cx = (a.x + b.x) / 2, cy = Math.min(a.y, b.y) - lift;
+    for (let k = 0; k <= n; k++) {
+      const u = k / n, v = 1 - u;
+      const x = v * v * a.x + 2 * v * u * cx + u * u * b.x;
+      const y = v * v * a.y + 2 * v * u * cy + u * u * b.y;
+      const sc = a.s + (b.s - a.s) * (u * u * (3 - 2 * u));
+      const r = a.r + (b.r - a.r) * u + swing * Math.sin(Math.PI * u);
+      frames.push({
+        transform: "translate(" + x.toFixed(2) + "px," + y.toFixed(2) + "px) scale(" + sc.toFixed(4) + ") rotate(" + r.toFixed(2) + "deg)",
+        opacity: 1
+      });
+    }
+    return frames;
+  }
+
+  // the live angle of a swaying hanger, so the flight starts where it is
+  function swayAngle(btn) {
+    const r = parseFloat(getComputedStyle(btn).rotate);
+    return isFinite(r) ? r : 0;
+  }
+
   function trapFocus(container, e) {
     const f = container.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
     if (!f.length) return;
@@ -33,7 +60,7 @@
     const paper = document.getElementById("paper");
     const scroller = paper.querySelector(".paper__scroll");
     const content = window.GIFT_CONTENT;
-    let busy = false, current = -1, source = null, pending = null;
+    let busy = false, current = -1, source = null, pending = null, wantClose = false;
 
     function fill(i) {
       const L = content.letters[i];
@@ -56,6 +83,7 @@
         return;
       }
       busy = true;
+      wantClose = false;
       current = i;
       source = btn;
       fill(i);
@@ -73,9 +101,11 @@
         paper.style.opacity = "";
         paper.focus({ preventScroll: true });
         busy = false;
+        if (wantClose) close();
         return;
       }
 
+      const tilt = swayAngle(btn);
       btn.classList.add("is-picked");
       const srcEl = btn.querySelector(".hanger__env");
       const s = srcEl.getBoundingClientRect();
@@ -86,19 +116,22 @@
       const dx = s.left + s.width / 2 - (d.left + d.width / 2);
       const dy = s.top + s.height / 2 - (d.top + d.height / 2);
 
-      // fly from the branch to the centre with a soft arc
-      await anim(env, [
-        { transform: "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(-4deg)", opacity: 1 },
-        { transform: "translate(" + dx * 0.4 + "px," + (dy * 0.4 - 30) + "px) scale(" + (scale + (1 - scale) * 0.7) + ") rotate(3deg)", opacity: 1, offset: 0.6 },
-        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 }
-      ], { duration: 540 });
-
+      // fly from the branch to the centre along a soft arc; the seal starts
+      // to lift as it lands, then the flap and the letter follow, each
+      // stage starting before the last one has fully settled
+      const fly = anim(env, arc(
+        { x: dx, y: dy, s: scale, r: tilt },
+        { x: 0, y: 0, s: 1, r: 0 },
+        40, 4, 24
+      ), { duration: 600, easing: "cubic-bezier(.3,.05,.2,1)" });
+      await wait(470);
       root.classList.add("is-unsealed");
-      await wait(150);
+      await wait(130);
+      await fly;
       root.classList.add("is-flap-open");
-      await wait(300);
+      await wait(240);
       root.classList.add("is-pulled");
-      await wait(340);
+      await wait(300);
 
       // envelope drops away, letter unfolds toward the reader
       anim(env, [
@@ -114,6 +147,8 @@
 
       paper.focus({ preventScroll: true });
       busy = false;
+      // Escape pressed while it was still opening: close it now
+      if (wantClose) close();
     }
 
     function flyVector(from, to) {
@@ -147,7 +182,12 @@
     }
 
     async function close() {
-      if (busy || root.hidden) return;
+      if (root.hidden) return;
+      if (busy) {
+        if (!root.classList.contains("is-closing")) wantClose = true;
+        return;
+      }
+      wantClose = false;
       busy = true;
       root.classList.add("is-closing");
 
@@ -174,19 +214,21 @@
 
       // …slides in, the flap closes and the seal returns…
       root.classList.remove("is-pulled");
-      await wait(260);
+      await wait(230);
       root.classList.remove("is-flap-open");
-      await wait(220);
+      await wait(200);
       root.classList.remove("is-unsealed");
+      await wait(120);
 
-      // …and the envelope goes back to its branch
+      // …and the envelope floats back to its branch, arriving at the
+      // angle the branch is swaying to
       const v = flyVector(source.querySelector(".hanger__env"), env);
       root.classList.remove("is-visible");
-      await anim(env, [
-        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
-        { transform: "translate(" + v.dx * 0.55 + "px," + (v.dy * 0.55 - 26) + "px) scale(" + (1 + (v.scale - 1) * 0.6) + ") rotate(3deg)", opacity: 1, offset: 0.5 },
-        { transform: "translate(" + v.dx + "px," + v.dy + "px) scale(" + v.scale + ") rotate(-2deg)", opacity: 1 }
-      ], { duration: 560, easing: "cubic-bezier(.45,0,.25,1)" });
+      await anim(env, arc(
+        { x: 0, y: 0, s: 1, r: 0 },
+        { x: v.dx, y: v.dy, s: v.scale, r: swayAngle(source) },
+        34, -3, 24
+      ), { duration: 620, easing: "cubic-bezier(.42,0,.2,1)" });
       finishClose();
     }
 

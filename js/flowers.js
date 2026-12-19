@@ -10,8 +10,8 @@
   const TAU = Math.PI * 2;
 
   const PALETTES = {
-    crimson:   ["#3E1A22", "#67313B", "#955862"],
-    wine:      ["#2E1219", "#51252F", "#7D4450"],
+    crimson:   ["#3A1720", "#622C37", "#874B57"],
+    wine:      ["#2A1017", "#4C222C", "#6F3A45"],
     blush:     ["#7A534B", "#A77B70", "#D3AFA3"],
     petal:     ["#A6837A", "#D2B4A8", "#F1E2D8"],
     ivory:     ["#B49C88", "#E9D8C8", "#FBF3EA"],
@@ -107,9 +107,26 @@
     g.fillStyle = sg;
     g.fillRect(0, 0, W, H);
 
+    if (shape !== "leaf") {
+      // the heart end of the petal sits in the flower's own shadow
+      const hg = g.createRadialGradient(W / 2, H * 1.02, 0, W / 2, H * 1.02, H * 0.58);
+      hg.addColorStop(0, "rgba(28, 4, 12, 0.42)");
+      hg.addColorStop(0.55, "rgba(28, 4, 12, 0.12)");
+      hg.addColorStop(1, "rgba(28, 4, 12, 0)");
+      g.fillStyle = hg;
+      g.fillRect(0, 0, W, H);
+      // a soft fold of light where the tip curls back
+      const tg = g.createRadialGradient(W * 0.5, H * 0.06, 0, W * 0.5, H * 0.1, W * 0.58);
+      tg.addColorStop(0, "rgba(255, 250, 244, 0.3)");
+      tg.addColorStop(0.6, "rgba(255, 250, 244, 0.08)");
+      tg.addColorStop(1, "rgba(255, 250, 244, 0)");
+      g.fillStyle = tg;
+      g.fillRect(0, 0, W, H);
+    }
+
     // fine grain, like pigment settling into paper
     if (shape !== "leaf") {
-      for (let i = 0; i < 260; i++) {
+      for (let i = 0; i < 160; i++) {
         const x = r() * W, y = r() * H;
         g.fillStyle = r() < 0.5 ? "rgba(60,15,25,0.07)" : "rgba(255,250,245,0.08)";
         g.fillRect(x, y, 1 + r() * 1.6, 1 + r() * 1.6);
@@ -146,17 +163,31 @@
       }
     }
 
-    // watercolour edge: pigment pools a little darker along the rim
-    petalPath(g, shape, W, H);
-    g.strokeStyle = shape === "leaf" ? "rgba(10,20,14,0.25)" : "rgba(50,12,22,0.2)";
-    g.lineWidth = 6;
-    g.stroke();
+    if (shape === "leaf") {
+      petalPath(g, shape, W, H);
+      g.strokeStyle = "rgba(10,20,14,0.22)";
+      g.lineWidth = 4;
+      g.stroke();
+    } else {
+      // light shining through the thin edge, strongest toward the tip
+      // (dark petals get less of it, so wine and crimson stay deep)
+      const hex = colors[1], lum = (parseInt(hex.substr(1, 2), 16) * 0.3 + parseInt(hex.substr(3, 2), 16) * 0.59 + parseInt(hex.substr(5, 2), 16) * 0.11) / 255;
+      const ea = 0.22 + 0.3 * lum;
+      const eg = g.createLinearGradient(0, 0, 0, H);
+      eg.addColorStop(0, "rgba(255, 248, 242, " + ea.toFixed(2) + ")");
+      eg.addColorStop(0.5, "rgba(255, 248, 242, " + (ea * 0.32).toFixed(2) + ")");
+      eg.addColorStop(1, "rgba(255, 248, 242, 0)");
+      petalPath(g, shape, W, H);
+      g.strokeStyle = eg;
+      g.lineWidth = 7;
+      g.stroke();
+    }
     g.restore();
 
-    // delicate light rim
+    // a hair-fine rim of deeper pigment, so overlapping petals stay distinct
     petalPath(g, shape, W, H);
-    g.strokeStyle = "rgba(255,244,238,0.16)";
-    g.lineWidth = 1.1;
+    g.strokeStyle = shape === "leaf" ? "rgba(10,20,14,0.2)" : "rgba(58,14,26,0.22)";
+    g.lineWidth = 1.2;
     g.stroke();
 
     return { canvas: c, w: W, h: H, pad: pad };
@@ -370,7 +401,7 @@
 
     // soft contact shadow: lifts each flower off the ones beneath it
     const sp0 = easeOutCubic(p);
-    stampShadow(ctx, R * 0.08, R * 0.16, R * 1.2 * sp0, 0.34 * sp0);
+    if (!f.noShadow) stampShadow(ctx, R * 0.08, R * 0.16, R * 1.2 * sp0, 0.34 * sp0);
 
     ctx.rotate(f.rot + (1 - easeOutCubic(p)) * -0.5);
 
@@ -409,7 +440,7 @@
       const off = (k * Math.PI) / ring.n + (f.seed || 0) * 0.7;
       if (k >= 1 && ring.shape !== "lily") {
         // a soft shadow where this ring tucks under the one before
-        stampShadow(ctx, 0, 0, R * ring.len * 0.95 * easeOutCubic(rp), 0.2);
+        stampShadow(ctx, 0, 0, R * ring.len * 0.95 * easeOutCubic(rp), 0.27);
       }
       const twist = (1 - easeOutCubic(rp)) * 0.9;
       for (let j = 0; j < ring.n; j++) {
@@ -494,7 +525,47 @@
     return (lilyHeart = c);
   }
 
+  // ── pre-rendered blooms ──
+  // A fully open flower drawn once into its own canvas (no contact shadow,
+  // since that must not turn with the flower). The flood paints most of its
+  // flowers from these: one image per frame instead of dozens of petals.
+  function bloomImage(type, palette, Rc) {
+    const side = Math.ceil(Rc * 3.1);
+    const c = document.createElement("canvas");
+    c.width = c.height = side;
+    const ctx = c.getContext("2d");
+    drawFlower(ctx, {
+      x: side / 2, y: side / 2, size: Rc * 2, rot: 0, seed: 0.37,
+      type: type, palette: palette, start: 0, dur: 1, noShadow: true,
+      leaves: [{ a: 0.9, s: 1 }, { a: 3.7, s: 0.85 }]
+    }, 2);
+    c.Rc = Rc;
+    return c;
+  }
+
+  // the same opening motion as drawFlower, in one image: it swells with a
+  // little overshoot and turns as it unfurls
+  function drawBloom(ctx, f, now, img) {
+    const p = clamp01((now - f.start) / f.dur);
+    if (p <= 0) return;
+    const R = f.size / 2;
+    const sp0 = easeOutCubic(p);
+    ctx.save();
+    ctx.translate(f.x, f.y);
+    stampShadow(ctx, R * 0.08, R * 0.16, R * 1.2 * sp0, 0.34 * sp0);
+    ctx.rotate(f.rot + (1 - sp0) * -0.5);
+    const k = (R / img.Rc) * (0.32 + 0.68 * easeOutBack(p));
+    const a = ctx.globalAlpha;
+    ctx.globalAlpha = a * clamp01(p * 3.2);
+    const w = img.width * k;
+    ctx.drawImage(img, -w / 2, -w / 2, w, w);
+    ctx.globalAlpha = a;
+    ctx.restore();
+  }
+
   window.Flowers = {
+    bloomImage: bloomImage,
+    drawBloom: drawBloom,
     PALETTES: PALETTES,
     TYPES: TYPES,
     sprite: sprite,

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Зул сарын захидал</title>
   <meta name="description" content="Шинэ жил гарахын өмнөхөн нямбай нугалсан хэдэн захидал." />
-  <meta name="theme-color" content="#51252F" />
+  <meta name="theme-color" content="#6A2833" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='16' width='52' height='36' rx='3' fill='%23E9D8C8'/%3E%3Cpath d='M6 18 32 38 58 18' fill='none' stroke='%23D6B98D' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='8' fill='%2367313B'/%3E%3C/svg%3E" />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -56,7 +56,7 @@
 
     </div>
 
-    <div class="opening__bloom" aria-hidden="true"><canvas id="bloomBaked"></canvas><canvas id="bloomCanvas"></canvas></div>
+    <div class="opening__bloom" aria-hidden="true"><canvas id="bloomBaked"></canvas><canvas id="bloomCanvas"></canvas><canvas id="bloomSoft"></canvas></div>
   </section>
 
   <!-- ═════════════ HOME ═════════════ -->
@@ -77,7 +77,7 @@
         <div class="tree" id="tree">
           <svg class="tree__window" viewBox="0 0 400 430" aria-hidden="true">
             <defs>
-              <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#24121A"/><stop offset=".7" stop-color="#341920"/><stop offset="1" stop-color="#42202A"/></linearGradient>
+              <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A141E"/><stop offset=".7" stop-color="#4E1C27"/><stop offset="1" stop-color="#5E2430"/></linearGradient>
               <radialGradient id="moonGlow" cx="290" cy="105" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF1DC" stop-opacity=".28"/><stop offset=".25" stop-color="#FFE2C0" stop-opacity=".08"/><stop offset="1" stop-color="#FFE2C0" stop-opacity="0"/></radialGradient>
               <clipPath id="glass"><path d="M40 430V185a160 160 0 0 1 320 0v245z"/></clipPath>
             </defs>
@@ -103,27 +103,8 @@
 
         <p class="sr-only" id="treeProgress" aria-live="polite"></p>
 
-        <a class="scroll-cue" href="#memories" id="scrollCue" aria-label="Доош гүйлгэх"><span></span></a>
       </section>
 
-      <section class="memories" id="memories" aria-labelledby="memTitle">
-        <h2 class="section-title" id="memTitle">Дурсамж</h2>
-        <div class="memories__table" id="memTrack"></div>
-      </section>
-
-      <section class="wish" id="wish" aria-labelledby="wishTitle">
-        <div class="yearroll" id="yearRoll" role="img" aria-label="2026 – 2027"></div>
-        <h2 class="section-title" id="wishTitle">Шинэ оны ерөөл</h2>
-        <div class="wish__lines" id="wishLines"></div>
-        <p class="wish__count" id="countdown"></p>
-      </section>
-
-      <footer class="outro">
-        <span class="outro__rule" aria-hidden="true"></span>
-        <p class="outro__line">Шинэ оны мэнд хүргэе.</p>
-        <p class="outro__sign script" id="senderName"></p>
-        <button type="button" class="outro__replay" id="replay">дугтуйг дахин нээх</button>
-      </footer>
     </main>
 
     <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Хөгжим тоглуулах" title="Хөгжим тоглуулах">
