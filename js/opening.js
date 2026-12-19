@@ -158,6 +158,8 @@
         c.style.width = bw + "px";
         c.style.height = bh + "px";
         c.style.transformOrigin = (origin.x - bx) + "px " + (origin.y - by) + "px";
+        // how far it must fall to clear the screen completely, top edge too
+        c.style.setProperty("--fall", Math.ceil(H - by + 60) + "px");
       });
     }
 
@@ -349,35 +351,7 @@
         cancelAnimationFrame(raf);
         clearTimeout(prepTimer);
       },
-      release: function () { blooms = {}; bloomRc = 0; },
-      // freeze the field and lay a soft, blurred copy of it on top; the
-      // dissolve then only fades and scales layers (no animated CSS blur)
-      soften: function (layer) {
-        if (!running) return;
-        running = false;
-        cancelAnimationFrame(raf);
-        // merge the live layer into the baked one: one frozen frame
-        bctx.setTransform(1, 0, 0, 1, 0, 0);
-        bctx.drawImage(canvas, 0, 0);
-        ctx.setTransform(1, 0, 0, 1, 0, 0);
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        // two downscale steps give a smooth blur for very little work
-        const k = 10, mid = document.createElement("canvas"), soft = layer;
-        mid.width = Math.max(1, Math.round(baked.width / 4));
-        mid.height = Math.max(1, Math.round(baked.height / 4));
-        const mctx = mid.getContext("2d");
-        mctx.imageSmoothingQuality = "high";
-        mctx.drawImage(baked, 0, 0, mid.width, mid.height);
-        soft.width = Math.max(1, Math.round(baked.width / k));
-        soft.height = Math.max(1, Math.round(baked.height / k));
-        const sctx = soft.getContext("2d");
-        sctx.imageSmoothingQuality = "high";
-        if ("filter" in sctx) sctx.filter = "blur(1px)";
-        sctx.drawImage(mid, 0, 0, soft.width, soft.height);
-        ["left", "top", "width", "height", "transformOrigin", "transform"].forEach(function (p) {
-          soft.style[p] = baked.style[p];
-        });
-      }
+      release: function () { blooms = {}; bloomRc = 0; }
     };
   }
 
@@ -387,7 +361,6 @@
     const env = document.getElementById("openingEnvelope");
     const canvas = document.getElementById("bloomCanvas");
     const bakedCanvas = document.getElementById("bloomBaked");
-    const softCanvas = document.getElementById("bloomSoft");
     const hero = document.getElementById("heroFlower");
     let flood = null;
     let run = 0;               // id of the sequence currently allowed to act
@@ -400,7 +373,8 @@
       if (finished) return;
       finished = true;
       run++;                   // any pending step of the sequence stops here
-      if (flood && softCanvas) flood.soften(softCanvas);
+      // freeze the field as it is (no work at all), then let it fall away
+      if (flood) flood.stop();
       root.classList.add("is-leaving");
       opts.onReveal && opts.onReveal();
       clearTimeout(doneTimer);
@@ -408,7 +382,7 @@
         if (flood) { flood.stop(); flood.release(); }
         root.classList.add("is-gone");
         opts.onDone && opts.onDone();
-      }, reduceMotion ? 450 : 1250);
+      }, reduceMotion ? 450 : 1500);
     }
 
     async function play() {

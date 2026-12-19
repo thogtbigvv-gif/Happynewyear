@@ -11,7 +11,8 @@
   const secret = window.Secret();
   const tree = window.Tree.build({
     onLetter: (i, btn) => reader.open(i, btn),
-    onSecret: (btn) => secret.open(btn)
+    onSecret: (btn) => secret.open(btn),
+    onStar: (btn) => startFireworks(btn)
   });
   const reader = window.Reader({
     onClose: function (i) {
@@ -183,6 +184,28 @@
     if (e.key !== "Escape" || !panel.classList.contains("is-open")) return;
     closePlayer(panel.contains(document.activeElement));
   });
+
+  // ───────── fireworks from the star ─────────
+  let fireworks = null;
+  function startFireworks(btn) {
+    // only once the room is lit, and not over an open letter or note
+    if (!home.classList.contains("is-lit") || !$("reader").hidden || !$("secret").hidden) return;
+    fireworks = fireworks || window.Fireworks({
+      onFading: function () { body.classList.remove("is-fireworks"); },
+      onEnd: function () {
+        btn.removeAttribute("aria-disabled");
+        const a = document.activeElement;
+        if (!a || a === document.body || a === btn) btn.focus({ preventScroll: true });
+      }
+    });
+    if (fireworks.running) return;
+    closePlayer(false);
+    // the music player's mute also silences the fireworks
+    if (fireworks.play(music.muted)) {
+      body.classList.add("is-fireworks");
+      btn.setAttribute("aria-disabled", "true");
+    }
+  }
 
   // ───────── opening → home ─────────
   window.Opening({
