@@ -1,10 +1,11 @@
 /*
  * Opening sequence
- *  1. ivory page, envelope waiting
- *  2. tap → seal lifts, flap opens
- *  3. a rose rises out of the envelope and blooms (SVG)
+ *  Runs by itself (about 5 s), with one optional skip button:
+ *  1. the envelope settles in
+ *  2. the seal lifts and the flap opens
+ *  3. a flower rises out of the envelope and blooms (SVG)
  *  4. flowers bloom outward until they fill the screen (canvas)
- *  5. the flowers drift away and reveal the Christmas room
+ *  5. the flowers part from the centre and reveal the room
  */
 (function () {
   "use strict";
@@ -97,11 +98,11 @@
       }
     });
     // spiral heart of the rose
-    el("circle", { class: "hf-core", r: "9", fill: "#4A1322" }, inner);
+    el("circle", { class: "hf-core", r: "9", fill: "#3E1A22" }, inner);
     el("path", {
       class: "hf-core",
       d: "M0 0 m-1 0 a1.5 1.5 0 1 1 3 0 a3.5 3.5 0 1 1 -7 0 a5.5 5.5 0 1 1 11 0 a7.5 7.5 0 1 1 -15 0",
-      fill: "none", stroke: "#8F2638", "stroke-width": "1.3", opacity: ".9"
+      fill: "none", stroke: "#793F49", "stroke-width": "1.3", opacity: ".9"
     }, inner);
   }
 
@@ -139,9 +140,9 @@
       const cols = Math.ceil(W / cell) + 1;
       const rows = Math.ceil(H / cell) + 1;
       const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y));
-      const types = { rose: 0.46, blossom: 0.3, dahlia: 0.24 };
-      const pals = { crimson: 0.22, wine: 0.16, ivory: 0.22, champagne: 0.14, blush: 0.12, petal: 0.14 };
-      const SPREAD = 1700;
+      const types = { rose: 0.3, blossom: 0.4, dahlia: 0.3 };
+      const pals = { crimson: 0.2, wine: 0.16, ivory: 0.24, champagne: 0.08, blush: 0.16, petal: 0.16 };
+      const SPREAD = 950;
       const list = [];
 
       function add(x, y, size, delay, typeTable) {
@@ -155,8 +156,8 @@
           seed: r(),
           type: pick(r, typeTable || types),
           palette: pick(r, pals),
-          start: d * SPREAD + r() * 320 + (delay || 0),
-          dur: 1150 + r() * 450,
+          start: d * SPREAD + r() * 180 + (delay || 0),
+          dur: 760 + r() * 280,
           leaves: leaves
         });
       }
@@ -171,10 +172,10 @@
       }
       // depth layer — fewer, larger blooms that arrive a beat later
       const big = Math.round((W * H) / (base * base) * 0.5) + 3;
-      for (let i = 0; i < big; i++) add(r() * W, r() * H, base * (1.15 + r() * 0.35), 380);
+      for (let i = 0; i < big; i++) add(r() * W, r() * H, base * (1.15 + r() * 0.35), 200);
       // a few delicate blossoms on top
       const small = Math.round((W * H) / (base * base) * 0.9) + 4;
-      for (let i = 0; i < small; i++) add(r() * W, r() * H, base * (0.38 + r() * 0.2), 700, { blossom: 0.7, bud: 0.3 });
+      for (let i = 0; i < small; i++) add(r() * W, r() * H, base * (0.38 + r() * 0.2), 380, { blossom: 0.7, bud: 0.3 });
 
       list.sort(function (a, b) { return a.start - b.start; });
 
@@ -194,7 +195,7 @@
           rot: pr() * 6.28,
           vr: (pr() - 0.5) * 0.004,
           size: 12 + pr() * 22,
-          start: pr() * 2600,
+          start: pr() * 1500,
           sprite: F.sprite(shapes[i % 2], pk[Math.floor(pr() * pk.length)])
         });
       }
@@ -267,11 +268,12 @@
     const hero = document.getElementById("heroFlower");
     const content = window.GIFT_CONTENT || {};
     let flood = null;
-    let started = false, finished = false;
+    let run = 0;               // id of the sequence currently allowed to act
+    let finished = false;
+    let doneTimer = 0;
 
     if (content.opening) {
       document.getElementById("openingLine").textContent = content.opening.line;
-      document.getElementById("openingHint").textContent = content.opening.hint;
       document.getElementById("openingAddress").textContent = content.opening.addressedTo;
     }
     buildHeroFlower(hero);
@@ -279,71 +281,86 @@
     function finish() {
       if (finished) return;
       finished = true;
+      run++;                   // any pending step of the sequence stops here
       root.classList.add("is-leaving");
       opts.onReveal && opts.onReveal();
-      setTimeout(function () {
+      clearTimeout(doneTimer);
+      doneTimer = setTimeout(function () {
         if (flood) flood.stop();
         root.classList.add("is-gone");
         opts.onDone && opts.onDone();
-      }, reduceMotion ? 700 : 2400);
+      }, reduceMotion ? 450 : 1150);
     }
 
     async function play() {
-      if (started) return;
-      started = true;
-      env.disabled = true;
+      const id = ++run;
+      const alive = () => id === run && !finished;
       root.classList.add("is-started");
       opts.onStart && opts.onStart();
 
       if (reduceMotion) {
         root.classList.add("is-open", "is-rising", "is-bloom");
-        await wait(1600);
-        return finish();
+        await wait(1100);
+        if (alive()) finish();
+        return;
       }
 
+      // let the envelope settle in (and the lettering font arrive)
+      await Promise.race([
+        Promise.all([wait(550), document.fonts ? document.fonts.ready : null]),
+        wait(950)
+      ]);
+      if (!alive()) return;
       root.classList.add("is-sealbreak");
-      await wait(380);
+      await wait(240);
+      if (!alive()) return;
       root.classList.add("is-open");          // flap swings open
-      await wait(850);
-      root.classList.add("is-rising");        // rose rises out
-      await wait(1150);
+      await wait(480);
+      if (!alive()) return;
+      root.classList.add("is-rising");        // the flower rises out
+      await wait(520);
+      if (!alive()) return;
       root.classList.add("is-bloom");         // petals unfurl
-      await wait(1900);
-      if (finished) return;
+      await wait(760);
+      if (!alive()) return;
 
-      // flood: bloom outward from the rose's head
+      // flood: bloom outward from the flower's head
       const head = hero.querySelector(".hf-head").getBoundingClientRect();
       const origin = { x: head.left + head.width / 2, y: head.top + head.height / 2 };
       flood = createFlood(canvas);
       root.classList.add("is-flooding");
       const total = flood.start(origin);
-      setTimeout(function () { root.classList.add("is-deep"); }, total * 0.45);
-      await wait(total + 250);
-      finish();
+      setTimeout(function () { if (alive()) root.classList.add("is-deep"); }, total * 0.4);
+      // part the flowers as soon as the screen is covered
+      await wait(total * 0.78);
+      if (alive()) finish();
     }
 
-    env.addEventListener("click", play);
-    skip.addEventListener("click", function () {
-      started = true;
-      finish();
-    });
+    skip.addEventListener("click", finish);
+
+    // start on its own once the page has painted
+    requestAnimationFrame(function () { requestAnimationFrame(play); });
 
     return {
       reset: function () {
         // replay from the footer link
+        run++;
+        clearTimeout(doneTimer);
         if (flood) flood.stop();
         flood = null;
-        started = false;
         finished = false;
-        env.disabled = false;
         root.className = "opening";
         const c = canvas.getContext("2d");
         c.setTransform(1, 0, 0, 1, 0, 0);
         c.clearRect(0, 0, canvas.width, canvas.height);
-        // restart CSS animations on the hero flower
+        // restart CSS animations on the envelope and hero flower
         hero.innerHTML = "";
         buildHeroFlower(hero);
-        setTimeout(function () { env.focus({ preventScroll: true }); }, 50);
+        env.style.animation = "none";
+        void env.offsetWidth;
+        env.style.animation = "";
+        setTimeout(function () { skip.focus({ preventScroll: true }); }, 50);
+        requestAnimationFrame(function () { requestAnimationFrame(play); });
       }
     };
   }

@@ -92,26 +92,26 @@
         { transform: "translate(" + dx + "px," + dy + "px) scale(" + scale + ") rotate(-4deg)", opacity: 1 },
         { transform: "translate(" + dx * 0.4 + "px," + (dy * 0.4 - 30) + "px) scale(" + (scale + (1 - scale) * 0.7) + ") rotate(3deg)", opacity: 1, offset: 0.6 },
         { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 }
-      ], { duration: 900 });
+      ], { duration: 540 });
 
       root.classList.add("is-unsealed");
-      await wait(260);
+      await wait(150);
       root.classList.add("is-flap-open");
-      await wait(560);
+      await wait(300);
       root.classList.add("is-pulled");
-      await wait(620);
+      await wait(340);
 
       // envelope drops away, letter unfolds toward the reader
       anim(env, [
         { transform: "translate(0,0) scale(1)", opacity: 1 },
         { transform: "translate(0,90px) scale(.92)", opacity: 0 }
-      ], { duration: 600, easing: "cubic-bezier(.4,0,.6,1)" });
+      ], { duration: 450, easing: "cubic-bezier(.4,0,.6,1)" });
       paper.style.opacity = "";
       await anim(paper, [
         { opacity: 0, transform: "perspective(1400px) translateY(-30px) rotateX(-62deg) scale(.82)" },
         { opacity: 1, offset: 0.35 },
         { opacity: 1, transform: "perspective(1400px) translateY(0) rotateX(0) scale(1)" }
-      ], { duration: 950, fill: "none", easing: "cubic-bezier(.2,.75,.2,1)" });
+      ], { duration: 560, fill: "none", easing: "cubic-bezier(.2,.75,.2,1)" });
 
       paper.focus({ preventScroll: true });
       busy = false;
@@ -163,21 +163,21 @@
       const fold = anim(paper, [
         { opacity: 1, transform: "perspective(1400px) rotateX(0) scale(1)" },
         { opacity: 0, transform: "perspective(1400px) translateY(-18px) rotateX(-55deg) scale(.84)" }
-      ], { duration: 420, easing: "cubic-bezier(.4,0,.7,.2)" });
+      ], { duration: 320, easing: "cubic-bezier(.4,0,.7,.2)" });
       env.getAnimations && env.getAnimations().forEach((a) => a.cancel());
       env.style.opacity = "1";
-      await wait(140);
+      await wait(90);
       await anim(env, [
         { opacity: 0, transform: "translateY(60px) scale(.94)" },
         { opacity: 1, transform: "translateY(0) scale(1)" }
-      ], { duration: 380 });
+      ], { duration: 260 });
       await fold;
 
       // …slides in, the flap closes and the seal returns…
       root.classList.remove("is-pulled");
-      await wait(380);
+      await wait(260);
       root.classList.remove("is-flap-open");
-      await wait(300);
+      await wait(220);
       root.classList.remove("is-unsealed");
 
       // …and the envelope goes back to its branch
@@ -187,7 +187,7 @@
         { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
         { transform: "translate(" + v.dx * 0.55 + "px," + (v.dy * 0.55 - 26) + "px) scale(" + (1 + (v.scale - 1) * 0.6) + ") rotate(3deg)", opacity: 1, offset: 0.5 },
         { transform: "translate(" + v.dx + "px," + v.dy + "px) scale(" + v.scale + ") rotate(-2deg)", opacity: 1 }
-      ], { duration: 760, easing: "cubic-bezier(.45,0,.25,1)" });
+      ], { duration: 560, easing: "cubic-bezier(.45,0,.25,1)" });
       finishClose();
     }
 

@@ -88,19 +88,19 @@
       stops.forEach((s) => el("stop", { offset: s[0], "stop-color": s[1], "stop-opacity": s[2] == null ? 1 : s[2] }, g));
       return g;
     }
-    lin("tierFill", [[0, "#2C4C3B"], [0.55, "#1D3428"], [1, "#12211A"]]);
-    rad("glowWarm", [[0, "#FFE2AE", 0.9], [0.35, "#FFC98A", 0.35], [1, "#FFB070", 0]]);
-    rad("glowRose", [[0, "#FFD0C6", 0.85], [0.4, "#F3A3A0", 0.3], [1, "#F3A3A0", 0]]);
-    rad("starGlow", [[0, "#FFF1CF", 0.85], [0.3, "#F2D7A0", 0.35], [1, "#D9BE94", 0]]);
-    rad("bGold", [[0, "#FFF4D6"], [0.35, "#E2C487"], [0.8, "#9C7438"], [1, "#6E4E22"]], "35%", "30%", "75%");
-    rad("bRed", [[0, "#F1A1A8"], [0.3, "#B83A4C"], [0.8, "#6E1A2B"], [1, "#3F0E19"]], "35%", "30%", "75%");
-    rad("bIvory", [[0, "#FFFFFF"], [0.4, "#F4E8D8"], [0.85, "#C9B08F"], [1, "#9B8364"]], "35%", "30%", "75%");
+    lin("tierFill", [[0, "#3E4D41"], [0.55, "#2C382F"], [1, "#1A221C"]]);
+    rad("glowWarm", [[0, "#FFE6BE", 0.85], [0.35, "#F3CC96", 0.3], [1, "#E9B67E", 0]]);
+    rad("glowRose", [[0, "#F6D6CC", 0.8], [0.4, "#D9A79B", 0.28], [1, "#A77B70", 0]]);
+    rad("starGlow", [[0, "#FBEBD0", 0.6], [0.3, "#E6CDA4", 0.22], [1, "#D6B98D", 0]]);
+    rad("bGold", [[0, "#F8EBD2"], [0.35, "#D6B98D"], [0.8, "#8F7350"], [1, "#5E4A34"]], "35%", "30%", "75%");
+    rad("bRed", [[0, "#D7A3A2"], [0.3, "#8A4652"], [0.8, "#56262F"], [1, "#2E151B"]], "35%", "30%", "75%");
+    rad("bIvory", [[0, "#FFF8EE"], [0.4, "#E9D8C8"], [0.85, "#B99886"], [1, "#806558"]], "35%", "30%", "75%");
     rad("bHeart", [[0, "#FFD6DA"], [0.35, "#D9505F"], [1, "#6B1426"]], "38%", "30%", "80%");
-    lin("starFill", [[0, "#FFF6DC"], [0.5, "#E9CD92"], [1, "#B08A4C"]], 1, 1);
+    lin("starFill", [[0, "#F6E8CF"], [0.5, "#D6B98D"], [1, "#9E8560"]], 1, 1);
     lin("trunk", [[0, "#4A2C1F"], [1, "#2A1710"]], 1, 0);
-    lin("giftCream", [[0, "#F8EFE5"], [1, "#E4D2BD"]]);
-    lin("giftWine", [[0, "#7A2638"], [1, "#4E1626"]]);
-    lin("giftGold", [[0, "#E9D4AE"], [1, "#C2A06C"]]);
+    lin("giftCream", [[0, "#EFE2D4"], [1, "#D8C3AF"]]);
+    lin("giftWine", [[0, "#793F49"], [1, "#51252F"]]);
+    lin("giftGold", [[0, "#C59A8F"], [1, "#A77B70"]]);
     const blur = el("filter", { id: "softShadow", x: "-20%", y: "-20%", width: "140%", height: "160%" }, defs);
     el("feGaussianBlur", { stdDeviation: "5" }, blur);
     const blur2 = el("filter", { id: "tinyBlur", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
@@ -118,7 +118,7 @@
     el("path", { d: "M186 488 L184 546 Q200 552 216 546 L214 488 Z", fill: "url(#trunk)" }, svg);
 
     const foliage = el("g", { class: "tree-foliage" }, svg);
-    const COLORS = ["#0F1D16", "#1E3829", "#2F5340", "#4C7A5C", "#7FA68A"];
+    const COLORS = ["#141A16", "#232D26", "#344137", "#4F5F51", "#7E8C7B"];
 
     // bottom tier first, so upper tiers overlap lower ones
     for (let ti = TIERS.length - 1; ti >= 0; ti--) {
@@ -193,9 +193,9 @@
       const xL = CX - hwAt(t, yL) * 0.97;
       const xR = CX + hwAt(t, yR) * 0.97;
       const d = "M" + f1(xL) + " " + f1(yL) + " Q" + CX + " " + f1(Math.max(yL, yR) + 26) + " " + f1(xR) + " " + f1(yR);
-      el("path", { d: d, stroke: "#3D0E1A", "stroke-width": 6.5, fill: "none", opacity: ".35", transform: "translate(0 3)", filter: "url(#tinyBlur)" }, deco);
-      el("path", { d: d, stroke: "#8F2638", "stroke-width": 5, fill: "none", "stroke-linecap": "round" }, deco);
-      el("path", { d: d, stroke: "#C9505F", "stroke-width": 1.3, fill: "none", opacity: ".75", transform: "translate(0 -1.3)" }, deco);
+      el("path", { d: d, stroke: "#2A1218", "stroke-width": 6, fill: "none", opacity: ".35", transform: "translate(0 3)", filter: "url(#tinyBlur)" }, deco);
+      el("path", { d: d, stroke: "#67313B", "stroke-width": 4.2, fill: "none", "stroke-linecap": "round" }, deco);
+      el("path", { d: d, stroke: "#9A5D66", "stroke-width": 1.1, fill: "none", opacity: ".7", transform: "translate(0 -1.3)" }, deco);
     });
 
     // ── baubles, tiny blossoms & stars, placed away from the letters ──
@@ -216,27 +216,28 @@
       return null;
     }
     const ornaments = el("g", { class: "tree-ornaments" }, svg);
-    for (let i = 0; i < 17; i++) {
+    for (let i = 0; i < 14; i++) {
       const r = 4.6 + rnd() * 3;
       const p = spot(r + 6, 1);
       if (!p) continue;
-      const kind = i % 5 === 0 ? "bIvory" : i % 3 === 0 ? "bRed" : "bGold";
+      // mostly burgundy, some cream, a rare touch of muted gold
+      const kind = i % 7 === 3 ? "bGold" : i % 3 === 0 ? "bIvory" : "bRed";
       const g = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")" }, ornaments);
       el("ellipse", { cx: 0.8, cy: r + 1.5, rx: r * 0.9, ry: r * 0.35, fill: "#06100B", opacity: ".35", filter: "url(#tinyBlur)" }, g);
-      el("rect", { x: -1.6, y: -r - 2.6, width: 3.2, height: 3, rx: 0.6, fill: "#C9A866" }, g);
+      el("rect", { x: -1.6, y: -r - 2.6, width: 3.2, height: 3, rx: 0.6, fill: "#B9A07A" }, g);
       el("circle", { r: r, fill: "url(#" + kind + ")" }, g);
-      el("ellipse", { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.28, ry: r * 0.18, fill: "#fff", opacity: ".55", transform: "rotate(-30 " + f1(-r * 0.35) + " " + f1(-r * 0.4) + ")" }, g);
+      el("ellipse", { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.28, ry: r * 0.18, fill: "#FFF6EA", opacity: ".4", transform: "rotate(-30 " + f1(-r * 0.35) + " " + f1(-r * 0.4) + ")" }, g);
     }
-    for (let i = 0; i < 7; i++) {
+    for (let i = 0; i < 4; i++) {
       const p = spot(9, 1);
       if (!p) continue;
       const g = el("g", { transform: "translate(" + f1(p.x) + " " + f1(p.y) + ") rotate(" + Math.round(rnd() * 70) + ")" }, ornaments);
       for (let k = 0; k < 5; k++) {
-        el("ellipse", { rx: 2.6, ry: 4.4, transform: "rotate(" + k * 72 + ") translate(0 -3.8)", fill: k % 2 ? "#F8EFE5" : "#F1E2D2" }, g);
+        el("ellipse", { rx: 2.6, ry: 4.4, transform: "rotate(" + k * 72 + ") translate(0 -3.8)", fill: k % 2 ? "#E9D8C8" : "#DDC7B5" }, g);
       }
-      el("circle", { r: 1.7, fill: "#D9BE94" }, g);
+      el("circle", { r: 1.7, fill: "#A77B70" }, g);
     }
-    for (let i = 0; i < 8; i++) {
+    for (let i = 0; i < 4; i++) {
       const p = spot(5, 0);
       if (!p) continue;
       el("path", {
@@ -244,7 +245,7 @@
         style: "--d:" + (rnd() * 4).toFixed(2) + "s",
         d: "M0 -4.5 Q0.6 -0.6 4.5 0 Q0.6 0.6 0 4.5 Q-0.6 0.6 -4.5 0 Q-0.6 -0.6 0 -4.5Z",
         transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")",
-        fill: "#F2DDAE"
+        fill: "#E9D8C8"
       }, ornaments);
     }
 
@@ -265,13 +266,13 @@
         const u = k / n;
         const x = (1 - u) * (1 - u) * xL + 2 * (1 - u) * u * CX + u * u * xR;
         const y = (1 - u) * (1 - u) * yL + 2 * (1 - u) * u * cy + u * u * yR + 2.5;
-        const rose = rnd() < 0.18;
+        const rose = rnd() < 0.12;
         const g = el("g", {
           class: "tree-light",
           style: "--i:" + li + ";--tw:" + (3.6 + rnd() * 4).toFixed(2) + "s;--td:" + (rnd() * 4).toFixed(2) + "s"
         }, lights);
         el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light__glow" }, g);
-        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#FFE1DA" : "#FFF3D6" }, g);
+        el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#F6DDD4" : "#FFF0D4" }, g);
         li++;
       }
     });
@@ -285,14 +286,14 @@
       const r = i % 2 ? 9 : 21;
       pts.push(f1(Math.cos(a) * r) + "," + f1(Math.sin(a) * r));
     }
-    el("polygon", { points: pts.join(" "), fill: "url(#starFill)", stroke: "#9C7A42", "stroke-width": 0.8, "stroke-linejoin": "round" }, star);
+    el("polygon", { points: pts.join(" "), fill: "url(#starFill)", stroke: "#8C7550", "stroke-width": 0.8, "stroke-linejoin": "round" }, star);
     el("polygon", { points: pts.join(" "), fill: "none", stroke: "#FFF7E4", "stroke-width": 0.6, opacity: ".6", transform: "scale(.6)" }, star);
 
     // ── bow beneath the star ──
     const bow = el("g", { transform: "translate(200 70)" }, svg);
-    el("path", { d: "M0 0 C-10 -9 -20 -6 -17 2 C-15 8 -6 5 0 0Z M0 0 C10 -9 20 -6 17 2 C15 8 6 5 0 0Z", fill: "#8F2638" }, bow);
-    el("path", { d: "M-1 1 L-9 18 L-5 16 L-3 20 Z M1 1 L9 18 L5 16 L3 20Z", fill: "#7A1F30" }, bow);
-    el("circle", { r: 3, fill: "#A8364A" }, bow);
+    el("path", { d: "M0 0 C-10 -9 -20 -6 -17 2 C-15 8 -6 5 0 0Z M0 0 C10 -9 20 -6 17 2 C15 8 6 5 0 0Z", fill: "#67313B" }, bow);
+    el("path", { d: "M-1 1 L-9 18 L-5 16 L-3 20 Z M1 1 L9 18 L5 16 L3 20Z", fill: "#51252F" }, bow);
+    el("circle", { r: 3, fill: "#793F49" }, bow);
 
     // ── gifts ──
     const gifts = el("g", { class: "tree-gifts" }, svg);
@@ -305,9 +306,9 @@
       el("rect", { x: w * 0.62, width: w * 0.38, height: h, fill: "#000", opacity: ".12" }, g);
       el("path", { d: "M" + w / 2 + " -4 C" + (w / 2 - 14) + " -18 " + (w / 2 - 18) + " -4 " + w / 2 + " -4 C" + (w / 2 + 14) + " -18 " + (w / 2 + 18) + " -4 " + w / 2 + " -4Z", fill: ribbon }, g);
     }
-    gift(108, 516, 62, 40, "url(#giftCream)", "#8F2638", "#F4E7D6");
-    gift(236, 522, 58, 34, "url(#giftWine)", "#D9BE94", "#86293D");
-    gift(182, 534, 34, 22, "url(#giftGold)", "#8F2638", "#EAD7B2");
+    gift(108, 516, 62, 40, "url(#giftCream)", "#67313B", "#E9D8C8");
+    gift(236, 522, 58, 34, "url(#giftWine)", "#D6B98D", "#793F49");
+    gift(182, 534, 34, 22, "url(#giftGold)", "#51252F", "#C69B82");
 
     return { lightCount: li };
   }
@@ -349,7 +350,7 @@
         setTimeout(function () {
           b.classList.remove("is-tugged");
           opts.onLetter(i, b);
-        }, reduceMotion ? 0 : 220);
+        }, reduceMotion ? 0 : 140);
       });
       layer.appendChild(b);
       return b;
@@ -367,14 +368,14 @@
     s.innerHTML =
       '<span class="hanger__thread"></span>' +
       '<svg class="secret-clock" viewBox="0 0 30 36" aria-hidden="true">' +
-        '<circle cx="15" cy="3.2" r="2.2" fill="none" stroke="#D9BE94" stroke-width="1.1"/>' +
-        '<rect x="12.8" y="5" width="4.4" height="3.4" rx="1" fill="#C9A866"/>' +
+        '<circle cx="15" cy="3.2" r="2.2" fill="none" stroke="#D6B98D" stroke-width="1.1"/>' +
+        '<rect x="12.8" y="5" width="4.4" height="3.4" rx="1" fill="#B9A07A"/>' +
         '<circle cx="15" cy="21" r="12.5" fill="url(#bGold)"/>' +
-        '<circle cx="15" cy="21" r="9.6" fill="#FBF3E6" stroke="#9C7438" stroke-width=".6"/>' +
+        '<circle cx="15" cy="21" r="9.6" fill="#F3E7DA" stroke="#8F7350" stroke-width=".6"/>' +
         '<path d="M15 12.6v1.6M15 27.8v1.6M6.6 21h1.6M21.8 21h1.6" stroke="#7A5A2E" stroke-width=".9" stroke-linecap="round"/>' +
         '<line class="secret-clock__hour" x1="15" y1="21" x2="15" y2="16" stroke="#3A2228" stroke-width="1.4" stroke-linecap="round"/>' +
         '<line class="secret-clock__min" x1="15" y1="21" x2="15" y2="13.6" stroke="#3A2228" stroke-width=".9" stroke-linecap="round"/>' +
-        '<circle cx="15" cy="21" r="1" fill="#8F2638"/>' +
+        '<circle cx="15" cy="21" r="1" fill="#67313B"/>' +
         '<ellipse cx="9.6" cy="14.6" rx="2.6" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-40 9.6 14.6)"/>' +
         '<path class="secret-clock__glint" d="M23 9 Q23.4 11.6 26 12 Q23.4 12.4 23 15 Q22.6 12.4 20 12 Q22.6 11.6 23 9Z" fill="#FFF7E4"/>' +
       "</svg>";
