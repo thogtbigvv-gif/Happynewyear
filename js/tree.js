@@ -320,7 +320,9 @@
       '<span class="hanger__thread"></span>' +
       '<span class="hanger__env">' +
         '<span class="hanger__flap"></span>' +
+        '<span class="hanger__sprig"></span>' +
         '<span class="hanger__seal"></span>' +
+        '<span class="hanger__bow"></span>' +
       "</span>"
     );
   }

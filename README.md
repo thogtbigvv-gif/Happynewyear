@@ -1,6 +1,6 @@
 # A Christmas Letter
 
-A small, quiet New Year greeting in a cozy, romantic vintage style, written in Mongolian (`lang="mn"`). The opening plays by itself in about five seconds: a sealed envelope opens, a flower blooms out of it and fills the screen. Then the flowers part to show a tree by a winter window with letters hanging from its branches. A skip button is there throughout. Below the tree are a few old printed photographs, a short New Year wish and a closing line.
+A small, quiet New Year greeting in a cozy, romantic vintage style, written in Mongolian (`lang="mn"`). The opening plays by itself from start to finish in about six seconds: a sealed envelope opens, a flower blooms out of it and fills the screen. Then the flowers grow into a full bouquet, soften and dissolve into a tree by a winter window with letters hanging from its branches. Below the tree are a few old printed photographs, a short New Year wish and a closing line.
 
 Plain HTML, CSS and JavaScript. Nothing to install and no build step.
 
@@ -16,10 +16,8 @@ All the personal text is in **`js/content.js`**. Every personal field currently 
 
 | Field | What it changes |
 | --- | --- |
-| `recipient` | the title above the tree (now "Чамд"). Mongolian marks "for" with a suffix, so write a name with it, e.g. "Сараадаа" |
 | `sender` | the signature in the footer; leave it `""` to hide it |
-| `year` | the new year: shown as "2026 — 2027" above the tree, rolls over in the wish section, and drives the countdown |
-| `opening` | the line under the first envelope (`line`) and what is written on it (`addressedTo`); `hint` is no longer shown |
+| `year` | the new year: rolls over in the wish section and drives the countdown |
 | `letters` | 4 placeholder letters (up to 6 fit on the tree): `label`, `date` (leave `""` to hide it), `greeting`, `body` (paragraphs), `signoff`, `signature` |
 | `secret` | the note behind the tiny pocket-watch ornament |
 | `memories` | the old prints: `src`, `caption`, and the `note` written on the back (tap a print to turn it over). Set `memories: []` to remove the section entirely |
@@ -57,4 +55,29 @@ assets/memories/    placeholder images
 - Respects the visitor's *reduce motion* setting: the opening becomes a short fade (under two seconds) and letters simply fade in.
 - Keyboard friendly: Tab to an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
 - After every letter has been read, the little pocket watch on the tree glows faintly. It holds the secret note.
-- "алгасах ›" (skip) appears during the opening; "дугтуйг дахин нээх" in the footer replays it.
+- "дугтуйг дахин нээх" in the footer replays the opening.
+
+## Хасагдсан, дахин нэмэхгүй зүйлс · Removed on purpose — do not add back
+
+Эдгээрийг эзэн нь шаардлагагүй гэж үзээд хассан. Дараа засвар хийхдээ буцааж бүү нэмээрэй.
+The owner decided these are unnecessary. Do not bring them back in later changes.
+
+**Нэмэлт бичиг · Extra text**
+- "Чамд" гэх мэт хаяглалт, гарчиг: модны дээрх нэр, нээлтийн дугтуй дээрх бичиг · No "Чамд"-style headings or addresses (above the tree or on the opening envelope).
+- Нээлтийн доорх мөр ("Шинэ жил гарахын өмнөхөн") · No line of text under the opening envelope.
+- Модны дээрх "2026 — 2027" · No year line above the tree.
+- "дугтуй дээр дарж нээгээрэй", "дарж нээгээрэй" зэрэг заавар · No instruction hints.
+- Захидал нээгдэхэд дугтуйн дээрх гарчиг · No title on the envelope as a letter opens.
+- Дугтуй, чимэглэлийн хажуугийн тайлбар бичиг, хэдэн захидал уншсаныг харуулах мөр · No labels beside envelopes and no visible "N letters read" progress text.
+- Шинэ бичиг, үг, жишээ захидал, дурсамж бүү зохио — бүх хувийн үгийг эзэн нь өөрөө бичнэ · Never write letters, memories or sample messages; the owner writes all personal text.
+
+**Нээлт · Opening**
+- "Алгасах" товч байхгүй — нээлт эхнээс нь дуустал өөрөө тоглоно · No skip button; the opening always plays in full by itself.
+- Шат бүрт дарж үргэлжлүүлэх шаардлагагүй · No clicking to advance each stage.
+
+**Чимэглэл ба хэсгүүд · Decoration and sections**
+- Зүрх хэлбэртэй чимэглэл, хэт олон зүрх, сарнай · No heart ornament, no excess hearts or roses.
+- Лаа, том арын он, олсон дээр өлгөсөн зураг (хавчаар), галерейн тор · No candle, giant background year, photos on a string with pegs, or gallery grid.
+- Хүйтэн хөх, саарал өнгө; хэт их алт; модон байшин, фермийн загвар · No cold blue/grey palette, excess gold, or wooden-cabin / farmhouse look.
+- Шинэ боломж (feature) нэмэхгүй — байгаа зүйлээ л сайжруулна · No new features; only refine what exists.
+

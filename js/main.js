@@ -8,12 +8,9 @@
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   // ───────── personal text ─────────
-  $("recipientName").textContent = C.recipient;
   const sender = $("senderName");
   sender.textContent = C.sender || "";
   sender.hidden = !C.sender;
-  $("yearPrev").textContent = C.year - 1;
-  $("yearNext").textContent = C.year;
   $("wishTitle").textContent = C.wish.title;
 
   // 2026 → 2027: the shared digits stay, the last one rolls over
@@ -48,7 +45,6 @@
     const n = read.size, total = tree.count;
     const p = $("treeProgress");
     if (n === 0) { p.textContent = ""; return; }
-    $("treeHint").classList.add("is-faded");
     p.textContent = n + " / " + total + " захидал нээгдлээ";
     if (n >= total) {
       const s = document.querySelector(".hanger--secret");
@@ -201,7 +197,7 @@
       setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 250);
     },
     onDone: function () {
-      // only move focus if it was inside the (now hidden) opening, e.g. on skip
+      // only move focus if it was left inside the (now hidden) opening
       const a = document.activeElement;
       if (a && a.closest && a.closest("#opening")) {
         const first = tree.buttons[0];
@@ -215,6 +211,7 @@
     home.classList.remove("is-revealed", "is-lit");
     home.setAttribute("aria-hidden", "true");
     body.classList.add("is-opening");
+    document.activeElement && document.activeElement.blur();
     opening.reset();
   });
 })();
