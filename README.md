@@ -28,6 +28,8 @@ window.GIFT_MUSIC_TITLE = "…";   // optional: the title shown in the player
 
 If that file can't be loaded, the player switches to the music box. The album cover is `assets/music/cover.jpg` (original artwork painted with the site's own flower engine); replace it with any square image to change it.
 
+**Fireworks (added at the owner's request):** tap the star on top of the tree. The room dims to a night sky and a short Japanese-style *hanabi* show plays for about 25 seconds. Shells rise from the bottom of the screen and burst at different heights as chrysanthemums, peonies, willows, rings, palms, brocade crowns and multi-break shells, in gold, champagne, soft red, rose and white. The show opens with a single shell, builds through large and overlapping bursts to a finale, then fades back to the room. Each shell has its own synthesised sound: a launch whoosh (sometimes a whistle), a deep boom and a crackle. The sound starts only from the tap, follows the music player's mute button, and if the browser can't play audio, the show runs silently. Esc ends it early. With *reduce motion*, a few still, softly fading bursts appear instead of moving ones. All of it lives in `js/fireworks.js`; the order of the shells is the `SHOW` list near the top.
+
 ## What's inside
 
 ```
@@ -39,7 +41,8 @@ js/opening.js       envelope → rose → flower flood → curtain fall
 js/tree.js          the procedurally drawn SVG tree, hanging letters, secret ornament
 js/reader.js        envelope-to-letter animation and the secret note
 js/music.js         music: Web Audio music box, optional song file, one shared player
-js/main.js          wiring: snow, the music corner, opening → tree
+js/fireworks.js     the star's fireworks show: canvas sparks and synthesised sound
+js/main.js          wiring: snow, the music corner, the star, opening → tree
 assets/music/       album cover
 ```
 
@@ -50,7 +53,7 @@ assets/music/       album cover
 - The interface text that isn't in `content.js` (button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
 - Works on phones, tablets (iPad) and desktops, in portrait and landscape.
 - Respects the visitor's *reduce motion* setting: the opening becomes a short fade (under two seconds) and letters simply fade in.
-- Keyboard friendly: Tab to an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
+- Keyboard friendly: Tab to the star or an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
 - After every letter has been read, the little pocket watch on the tree glows faintly. It holds the secret note.
 - Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, the flower flood paints most blooms from pre-rendered images, and at the end the frozen field of flowers simply slides down off the screen and fades, rather than animating a blur.
 

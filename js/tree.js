@@ -395,6 +395,14 @@
     s.addEventListener("click", function () { opts.onSecret(s); });
     layer.appendChild(s);
 
+    // the star on top: starts the fireworks
+    const star = document.createElement("button");
+    star.type = "button";
+    star.className = "star-btn";
+    star.setAttribute("aria-label", "Од: салют буудуулах");
+    star.addEventListener("click", function () { opts.onStar && opts.onStar(star); });
+    layer.appendChild(star);
+
     return {
       buttons: buttons,
       count: letters.length,
