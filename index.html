@@ -107,10 +107,29 @@
 
     </main>
 
-    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Хөгжим тоглуулах" title="Хөгжим тоглуулах">
-      <svg class="music__note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2v11.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/></svg>
-      <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+    <!-- a small music corner: a record that opens into a tiny player -->
+    <button class="music" id="musicToggle" type="button" aria-expanded="false" aria-controls="player" aria-label="Хөгжим" title="Хөгжим">
+      <span class="music__disc" aria-hidden="true"><span class="music__label"></span></span>
     </button>
+    <div class="player" id="player" role="group" aria-label="Хөгжим" hidden>
+      <div class="player__deck" aria-hidden="true">
+        <span class="player__disc"><span class="player__grooves"></span><span class="player__label"></span><span class="player__sheen"></span></span>
+        <span class="player__cover"><span class="player__glow"></span></span>
+      </div>
+      <div class="player__side">
+        <p class="player__title" id="playerTitle"></p>
+        <p class="player__sub" id="playerSub"></p>
+        <div class="player__controls">
+          <button class="player__btn player__play" id="playerPlay" type="button" aria-label="Тоглуулах">
+            <svg class="player__icon player__icon--play" viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 6.2v11.6L18 12z" fill="currentColor"/></svg>
+            <svg class="player__icon player__icon--pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6.5h2.6v11H8zM13.4 6.5H16v11h-2.6z" fill="currentColor"/></svg>
+          </button>
+          <button class="player__btn player__mute" id="playerMute" type="button" aria-pressed="false" aria-label="Дууг хаах">
+            <svg class="player__icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9.5h3l4-3.3v11.6l-4-3.3H5z" fill="currentColor"/><path class="player__waves" d="M15 9.2a4 4 0 0 1 0 5.6M17.2 7a7 7 0 0 1 0 10" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path class="player__cross" d="M15.5 9.5l5 5M20.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- ═════════════ LETTER OVERLAY ═════════════ -->

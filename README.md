@@ -19,11 +19,14 @@ All the personal text is in **`js/content.js`**. Every personal field currently 
 | `letters` | 4 placeholder letters (up to 6 fit on the tree): `label`, `date` (leave `""` to hide it), `greeting`, `body` (paragraphs), `signoff`, `signature` |
 | `secret` | the note behind the tiny pocket-watch ornament |
 
-**Music:** the music toggle plays a soft music-box version of *Silent Night*, synthesised in the browser, so there is no file to load. It never plays until the visitor presses the toggle. To use your own song, add the file to `assets/` and put this line at the bottom of `content.js`:
+**Music:** the record in the top corner opens a small player: an album cover, a record that slides half out of its sleeve and slowly turns while it plays, play/pause and mute. Nothing plays until the visitor presses play. By default it plays a soft music-box *Silent Night* (public domain), synthesised in the browser with a faint record crackle, so there is no file to load. To use your own song, add the file to `assets/` and put these lines at the bottom of `content.js`:
 
 ```js
 window.GIFT_MUSIC_SRC = "assets/our-song.mp3";
+window.GIFT_MUSIC_TITLE = "…";   // optional: the title shown in the player
 ```
+
+If that file can't be loaded, the player switches to the music box. The album cover is `assets/music/cover.jpg` (original artwork painted with the site's own flower engine); replace it with any square image to change it.
 
 ## What's inside
 
@@ -35,8 +38,9 @@ js/flowers.js       canvas flower engine (petal sprites, blooming)
 js/opening.js       envelope → rose → flower flood → reveal
 js/tree.js          the procedurally drawn SVG tree, hanging letters, secret ornament
 js/reader.js        envelope-to-letter animation and the secret note
-js/music.js         Web Audio music box
-js/main.js          wiring: snow, music toggle, opening → tree
+js/music.js         music: Web Audio music box, optional song file, one shared player
+js/main.js          wiring: snow, the music corner, opening → tree
+assets/music/       album cover
 ```
 
 ## Notes

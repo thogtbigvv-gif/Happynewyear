@@ -1,10 +1,21 @@
 /*
- * A small music box, synthesised with the Web Audio API — no audio files.
- * Plays "Silent Night" (Franz Gruber, 1818 — public domain) slowly,
- * with a soft room reverb. Starts only when the visitor asks for it.
+ * Music
+ *  By default: a small music box, synthesised with the Web Audio API (no
+ *  audio files). It plays "Silent Night" (Franz Gruber, 1818, public
+ *  domain) slowly, with a soft room reverb and a faint record crackle.
  *
- * Want your own song instead? Drop an mp3 in assets/ and set
- * window.GIFT_MUSIC_SRC = "assets/your-song.mp3" in content.js.
+ *  Your own song instead: put the file in assets/ and set, in content.js,
+ *    window.GIFT_MUSIC_SRC = "assets/your-song.mp3";
+ *    window.GIFT_MUSIC_TITLE = "…";   // optional, shown in the player
+ *  If the file can't be loaded or played, the music box takes over.
+ *
+ *  Nothing ever plays until the visitor presses play.
+ *
+ *  Every player has the same small interface:
+ *    play(), pause(), setMuted(bool)
+ *    state: "idle" | "loading" | "playing" | "paused" | "error"
+ *    muted, title, subtitle
+ *    onchange: called whenever any of the above changes
  */
 (function () {
   "use strict";
@@ -38,12 +49,35 @@
   const EIGHTH = 0.3;     // seconds
   const GAP = 2.4;        // pause before the loop repeats
 
+  // the browser should treat this as music (iOS then plays it even with
+  // the ring/silent switch on)
+  function musicSession() {
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) { /* ignore */ }
+  }
+
   function MusicBox() {
-    let ctx = null, master = null, wet = null, playing = false, timer = 0;
-    let nextTime = 0, step = 0, events = [];
+    const AC = window.AudioContext || window.webkitAudioContext;
+    let ctx = null, master = null, muteGain = null, crackle = null, timer = 0, stopTimer = 0;
+    let nextTime = 0, step = 0;
+    const events = [];
+    const api = {
+      state: AC ? "idle" : "error",
+      muted: false,
+      title: "Нам гүм шөнө",
+      subtitle: "хөгжмийн хайрцаг",
+      onchange: null,
+      play: play,
+      pause: pause,
+      setMuted: setMuted
+    };
+    function set(state) {
+      if (api.state === state) return;
+      api.state = state;
+      api.onchange && api.onchange(api);
+    }
 
     function impulse(seconds) {
-      const rate = ctx.sampleRate, len = rate * seconds;
+      const rate = ctx.sampleRate, len = Math.floor(rate * seconds);
       const buf = ctx.createBuffer(2, len, rate);
       for (let ch = 0; ch < 2; ch++) {
         const d = buf.getChannelData(ch);
@@ -52,8 +86,32 @@
       return buf;
     }
 
+    // a faint, warm record crackle: soft hiss with the odd tiny pop
+    function crackleBuffer() {
+      const rate = ctx.sampleRate, len = rate * 5;
+      const buf = ctx.createBuffer(1, len, rate);
+      const d = buf.getChannelData(0);
+      let lp = 0;
+      for (let i = 0; i < len; i++) {
+        lp += ((Math.random() * 2 - 1) - lp) * 0.08;
+        d[i] = lp * 0.12;
+      }
+      for (let k = 0; k < 60; k++) {
+        const at = Math.floor(Math.random() * (len - 200)), amp = 0.15 + Math.random() * 0.5;
+        for (let j = 0; j < 120; j++) d[at + j] += (Math.random() * 2 - 1) * amp * Math.exp(-j / 18);
+      }
+      return buf;
+    }
+
     function init() {
-      ctx = new (window.AudioContext || window.webkitAudioContext)();
+      ctx = new AC();
+      // a system interruption (a call, another app) can stop the sound
+      // without us asking; keep the controls honest when it does
+      ctx.onstatechange = function () {
+        if (ctx.state !== "running" && api.state === "playing") stopScheduling(), set("paused");
+      };
+      muteGain = ctx.createGain();
+      muteGain.connect(ctx.destination);
       master = ctx.createGain();
       master.gain.value = 0;
       const lp = ctx.createBiquadFilter();
@@ -61,13 +119,25 @@
       lp.frequency.value = 4200;
       const rev = ctx.createConvolver();
       rev.buffer = impulse(3.2);
-      wet = ctx.createGain();
+      const wet = ctx.createGain();
       wet.gain.value = 0.55;
       const dry = ctx.createGain();
       dry.gain.value = 0.8;
       master.connect(lp);
-      lp.connect(dry).connect(ctx.destination);
-      lp.connect(rev).connect(wet).connect(ctx.destination);
+      lp.connect(dry).connect(muteGain);
+      lp.connect(rev).connect(wet).connect(muteGain);
+
+      const src = ctx.createBufferSource();
+      src.buffer = crackleBuffer();
+      src.loop = true;
+      const cf = ctx.createBiquadFilter();
+      cf.type = "bandpass";
+      cf.frequency.value = 2600;
+      cf.Q.value = 0.6;
+      crackle = ctx.createGain();
+      crackle.gain.value = 0;
+      src.connect(cf).connect(crackle).connect(muteGain);
+      src.start();
 
       // flatten the score into timed events
       let t = 0;
@@ -116,46 +186,160 @@
       }
     }
 
-    return {
-      get playing() { return playing; },
-      play: function () {
+    function fade(param, to, seconds) {
+      const now = ctx.currentTime;
+      param.cancelScheduledValues(now);
+      param.setValueAtTime(param.value, now);
+      param.linearRampToValueAtTime(to, now + seconds);
+    }
+
+    function stopScheduling() {
+      clearInterval(timer);
+      timer = 0;
+    }
+
+    function play() {
+      if (api.state === "playing" || api.state === "error") return;
+      try {
         if (!ctx) init();
-        if (ctx.state === "suspended") ctx.resume();
-        playing = true;
-        step = 0;
-        nextTime = ctx.currentTime + 0.15;
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0.5, ctx.currentTime + 1.5);
-        clearInterval(timer);
+      } catch (e) {
+        set("error");
+        return;
+      }
+      musicSession();
+      clearTimeout(stopTimer);
+      set("loading");
+      // resume must be asked for inside the tap itself
+      Promise.resolve(ctx.state === "running" ? null : ctx.resume()).then(function () {
+        if (api.state !== "loading") return;          // paused meanwhile
+        if (ctx.state !== "running") { set("paused"); return; }
+        // carry on from where the tune was paused
+        nextTime = ctx.currentTime + 0.12;
+        fade(master.gain, 0.5, 1.4);
+        fade(crackle.gain, 0.05, 1.4);
+        stopScheduling();
         timer = setInterval(schedule, 120);
         schedule();
-      },
-      pause: function () {
-        if (!ctx) return;
-        playing = false;
-        master.gain.cancelScheduledValues(ctx.currentTime);
-        master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
-        master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.8);
-        setTimeout(function () { if (!playing) clearInterval(timer); }, 820);
-      }
-    };
+        set("playing");
+      }, function () { set("paused"); });
+    }
+
+    function pause() {
+      if (!ctx || (api.state !== "playing" && api.state !== "loading")) return;
+      set("paused");
+      fade(master.gain, 0, 0.8);
+      fade(crackle.gain, 0, 0.6);
+      clearTimeout(stopTimer);
+      // once it has faded out, stop scheduling and let the device rest
+      stopTimer = setTimeout(function () {
+        if (api.state === "playing" || api.state === "loading") return;
+        stopScheduling();
+        if (ctx.state === "running") ctx.suspend().catch(function () {});
+      }, 850);
+    }
+
+    function setMuted(m) {
+      api.muted = !!m;
+      if (ctx) fade(muteGain.gain, api.muted ? 0 : 1, 0.25);
+      api.onchange && api.onchange(api);
+    }
+
+    return api;
   }
 
   // Optional: a real audio file instead of the music box
-  function FilePlayer(src) {
-    const a = new Audio(src);
+  function FilePlayer(src, title) {
+    const a = new Audio();
     a.loop = true;
+    a.preload = "none";              // nothing is downloaded until play
     a.volume = 0.6;
-    let playing = false;
-    return {
-      get playing() { return playing; },
-      play: function () { playing = true; a.play().catch(function () { playing = false; }); },
-      pause: function () { playing = false; a.pause(); }
+    let wanted = false;
+    const api = {
+      state: "idle",
+      muted: false,
+      title: title || "Хөгжим",
+      subtitle: "",
+      onchange: null,
+      play: play,
+      pause: pause,
+      setMuted: setMuted,
+      onfail: null
     };
+    function set(state) {
+      if (api.state === state) return;
+      api.state = state;
+      api.onchange && api.onchange(api);
+    }
+    // the element's own events decide what the controls show
+    a.addEventListener("playing", function () { set("playing"); });
+    a.addEventListener("waiting", function () { if (wanted) set("loading"); });
+    a.addEventListener("pause", function () { if (!a.ended) set("paused"); });
+    a.addEventListener("error", function () {
+      wanted = false;
+      set("error");
+      api.onfail && api.onfail();
+    });
+
+    function play() {
+      if (api.state === "playing") return;
+      wanted = true;
+      musicSession();
+      if (!a.src) a.src = src;
+      set("loading");
+      const p = a.play();
+      if (p && p.catch) p.catch(function (e) {
+        wanted = false;
+        // a blocked or failed start: back to rest, or to the music box
+        if (e && e.name === "NotAllowedError") set("paused");
+        else { set("error"); api.onfail && api.onfail(); }
+      });
+    }
+    function pause() {
+      wanted = false;
+      a.pause();
+      if (api.state === "loading") set("paused");
+    }
+    function setMuted(m) {
+      api.muted = !!m;
+      a.muted = api.muted;
+      api.onchange && api.onchange(api);
+    }
+    return api;
   }
 
+  // One player for the whole page. If a custom file fails, the music box
+  // steps in, keeping the same controls and the visitor's mute choice.
   window.Music = function () {
-    return window.GIFT_MUSIC_SRC ? FilePlayer(window.GIFT_MUSIC_SRC) : MusicBox();
+    let player = null, listener = null;
+    const box = MusicBox();
+    const outer = {
+      get state() { return player.state; },
+      get muted() { return player.muted; },
+      get title() { return player.title; },
+      get subtitle() { return player.subtitle; },
+      set onchange(fn) { listener = fn; },
+      play: function () { player.play(); },
+      pause: function () { player.pause(); },
+      setMuted: function (m) { player.setMuted(m); }
+    };
+    function use(p) {
+      player = p;
+      p.onchange = function () { listener && listener(outer); };
+    }
+    if (window.GIFT_MUSIC_SRC) {
+      const file = FilePlayer(window.GIFT_MUSIC_SRC, window.GIFT_MUSIC_TITLE);
+      file.onfail = function () {
+        if (box.state === "error") return;
+        // switch quietly; the next tap on play starts the music box (a
+        // browser only lets sound start from a tap)
+        box.setMuted(file.muted);
+        use(box);
+        listener && listener(outer);
+      };
+      use(file);
+    } else {
+      use(box);
+    }
+    return outer;
   };
 })();
