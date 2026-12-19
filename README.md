@@ -1,6 +1,6 @@
 # A Christmas Letter
 
-A small, quiet New Year greeting in a cozy, romantic vintage style, written in Mongolian (`lang="mn"`). The opening plays by itself from start to finish in about six seconds: a sealed envelope opens, a flower blooms out of it and fills the screen. Then the flowers grow into a full bouquet, soften and dissolve into a tree by a winter window with letters hanging from its branches. The whole greeting is that one screen: there is nothing to scroll to below the tree.
+A small, quiet New Year greeting in a cozy, romantic vintage style, written in Mongolian (`lang="mn"`). The opening plays by itself from start to finish in about six seconds: a sealed envelope opens, a flower blooms out of it and fills the screen. Then the flowers grow into a full bouquet and fall away like a curtain, revealing a tree by a winter window with letters hanging from its branches. The whole greeting is that one screen: there is nothing to scroll to below the tree.
 
 Plain HTML, CSS and JavaScript. Nothing to install and no build step.
 
@@ -35,7 +35,7 @@ index.html          page structure
 css/style.css       all styling and most of the motion
 js/content.js       ← your words
 js/flowers.js       canvas flower engine (petal sprites, blooming)
-js/opening.js       envelope → rose → flower flood → reveal
+js/opening.js       envelope → rose → flower flood → curtain fall
 js/tree.js          the procedurally drawn SVG tree, hanging letters, secret ornament
 js/reader.js        envelope-to-letter animation and the secret note
 js/music.js         music: Web Audio music box, optional song file, one shared player
@@ -52,7 +52,7 @@ assets/music/       album cover
 - Respects the visitor's *reduce motion* setting: the opening becomes a short fade (under two seconds) and letters simply fade in.
 - Keyboard friendly: Tab to an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
 - After every letter has been read, the little pocket watch on the tree glows faintly. It holds the secret note.
-- Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, the flower flood paints most blooms from pre-rendered images, and the dissolve cross-fades to a soft copy of the flowers rather than animating a blur.
+- Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, the flower flood paints most blooms from pre-rendered images, and at the end the frozen field of flowers simply slides down off the screen and fades, rather than animating a blur.
 
 ## Хасагдсан, дахин нэмэхгүй зүйлс · Removed on purpose — do not add back
 

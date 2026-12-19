@@ -99,7 +99,7 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   pointer-events: none;
   background: transparent;
   transition: none;
-  animation: openingOut 1.25s cubic-bezier(.5, 0, .3, 1) forwards;
+  animation: openingOut 1.5s cubic-bezier(.5, 0, .3, 1) forwards;
 }
 @keyframes openingOut { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
 .opening.is-leaving .opening__stage { opacity: 0; transition: opacity .4s; }
@@ -259,20 +259,17 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   will-change: transform, opacity;
 }
 .opening__bloom canvas { position: absolute; left: 0; top: 0; will-change: transform; }
-#bloomSoft { opacity: 0; will-change: opacity, transform; }
-/* a dreamy dissolve: a soft copy of the flowers fades in over the sharp
-   ones, the camera keeps drifting closer, and everything melts away.
-   Only opacity and scale change, so it stays on the GPU. The drift starts
-   at the same slow speed the flowers were already moving. */
-.is-leaving .opening__bloom {
-  animation:
-    dissolveDrift 1.25s cubic-bezier(.4, .15, .6, 1) forwards,
-    dissolveFade 1.25s cubic-bezier(.45, 0, .55, 1) forwards;
-}
-.is-leaving #bloomSoft { animation: softIn .7s cubic-bezier(.3, 0, .4, 1) forwards; }
-@keyframes dissolveDrift { from { scale: 1; } to { scale: 1.08; } }
-@keyframes dissolveFade { 0%, 30% { opacity: 1; } 100% { opacity: 0; } }
-@keyframes softIn { to { opacity: 1; } }
+/* the flowers fall away like a curtain: the whole field slides down off
+   the screen, gathering speed as it goes, so the room appears from the
+   top down. The front layer (the last blooms and the loose petals) falls
+   a little faster than the one behind it, and the last of it fades out
+   near the bottom. Only movement and opacity change: all GPU work. */
+.is-leaving .opening__bloom { animation: bloomAway 1.5s linear forwards; }
+.is-leaving #bloomBaked { animation: fallBack 1.5s cubic-bezier(.42, 0, .78, .5) forwards; }
+.is-leaving #bloomCanvas { animation: fallFront 1.5s cubic-bezier(.42, 0, .78, .5) forwards; }
+@keyframes bloomAway { 0%, 55% { opacity: 1; } 100% { opacity: 0; } }
+@keyframes fallBack { to { translate: 0 var(--fall, 100vh); } }
+@keyframes fallFront { to { translate: 0 calc(var(--fall, 100vh) * 1.12); } }
 
 
 /* ═══════════════ HOME ═══════════════ */
