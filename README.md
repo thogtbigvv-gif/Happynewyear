@@ -41,7 +41,7 @@ js/main.js          wiring: snow, music toggle, opening → tree
 
 ## Notes
 
-- Palette: deep wine `#51252F`, burgundy `#67313B` and muted wine `#793F49`. The room behind the tree is a warm burgundy velvet (`#8C3A46` at the centre, deepening to `#461923`), lit by candlelight from the tree; warm cream `#E9D8C8`, dusty rose `#A77B70`, muted champagne `#D6B98D`, soft beige `#C69B82` and forest green `#344137` as accents. They are CSS variables at the top of `css/style.css`.
+- Palette: deep wine `#51252F`, burgundy `#67313B` and muted wine `#793F49`. These three are the room itself: muted wine at its heart, burgundy, then deep wine at the edges, with warm candlelight from the tree, soft shadows and a fine grain; warm cream `#E9D8C8`, dusty rose `#A77B70`, muted champagne `#D6B98D`, soft beige `#C69B82` and forest green `#344137` as accents. They are CSS variables at the top of `css/style.css`.
 - Fonts: Cormorant Garamond (headings and display), Manrope (reading text and labels) and Bad Script (letter signatures only). All three include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
 - The interface text that isn't in `content.js` (button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
 - Works on phones, tablets (iPad) and desktops, in portrait and landscape.
