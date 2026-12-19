@@ -69,7 +69,8 @@
       onchange: null,
       play: play,
       pause: pause,
-      setMuted: setMuted
+      setMuted: setMuted,
+      prime: prime
     };
     function set(state) {
       if (api.state === state) return;
@@ -199,6 +200,16 @@
       timer = 0;
     }
 
+    // called inside a tap while a song file is starting: wakes the audio
+    // (silently) so the music box can take over at once if the file fails
+    function prime() {
+      if (api.state === "error") return;
+      try {
+        if (!ctx) init();
+        if (ctx.state !== "running") ctx.resume();
+      } catch (e) { /* the file may still play */ }
+    }
+
     function play() {
       if (api.state === "playing" || api.state === "error") return;
       try {
@@ -319,7 +330,10 @@
       get title() { return player.title; },
       get subtitle() { return player.subtitle; },
       set onchange(fn) { listener = fn; },
-      play: function () { player.play(); },
+      play: function () {
+        if (player !== box) box.prime();   // a fallback ready inside the tap
+        player.play();
+      },
       pause: function () { player.pause(); },
       setMuted: function (m) { player.setMuted(m); }
     };
@@ -331,11 +345,12 @@
       const file = FilePlayer(window.GIFT_MUSIC_SRC, window.GIFT_MUSIC_TITLE, window.GIFT_MUSIC_SUBTITLE);
       file.onfail = function () {
         if (box.state === "error") return;
-        // switch quietly; the next tap on play starts the music box (a
-        // browser only lets sound start from a tap)
+        // the song couldn't be loaded: the music box plays instead, at once
+        // (its audio was already woken by the same tap)
         box.setMuted(file.muted);
         use(box);
         listener && listener(outer);
+        box.play();
       };
       use(file);
     } else {
