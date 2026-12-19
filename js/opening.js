@@ -37,8 +37,8 @@
     const P = F.PALETTES;
     const defs = el("defs", {}, svg);
     const rings = [
-      { n: 6, L: 60, hw: 30, pal: "petal",   d: 0.00 },
-      { n: 5, L: 50, hw: 27, pal: "blush",   d: 0.18 },
+      { n: 6, L: 60, hw: 30, pal: "ivory",   d: 0.00 },
+      { n: 5, L: 50, hw: 27, pal: "petal",   d: 0.18 },
       { n: 5, L: 38, hw: 23, pal: "crimson", d: 0.36 },
       { n: 4, L: 25, hw: 17, pal: "wine",    d: 0.54 }
     ];
@@ -117,7 +117,7 @@
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.75 : 2);
+      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
       [canvas, baked].forEach(function (c) {
         c.width = Math.round(W * dpr);
         c.height = Math.round(H * dpr);
@@ -140,13 +140,13 @@
       const rows = Math.ceil(H / cell) + 1;
       const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y));
       const types = { rose: 0.46, blossom: 0.3, dahlia: 0.24 };
-      const pals = { crimson: 0.24, wine: 0.12, blush: 0.22, petal: 0.16, ivory: 0.16, champagne: 0.10 };
+      const pals = { crimson: 0.22, wine: 0.16, ivory: 0.22, champagne: 0.14, blush: 0.12, petal: 0.14 };
       const SPREAD = 1700;
       const list = [];
 
       function add(x, y, size, delay, typeTable) {
         const d = Math.hypot(x - origin.x, y - origin.y) / maxD;
-        const nl = Math.floor(r() * 3);
+        const nl = 1 + Math.floor(r() * 3);
         const leaves = [];
         for (let i = 0; i < nl; i++) leaves.push({ a: r() * Math.PI * 2, s: 0.75 + r() * 0.4 });
         list.push({
@@ -285,7 +285,7 @@
         if (flood) flood.stop();
         root.classList.add("is-gone");
         opts.onDone && opts.onDone();
-      }, reduceMotion ? 700 : 1700);
+      }, reduceMotion ? 700 : 2400);
     }
 
     async function play() {
@@ -308,7 +308,7 @@
       root.classList.add("is-rising");        // rose rises out
       await wait(1150);
       root.classList.add("is-bloom");         // petals unfurl
-      await wait(1500);
+      await wait(1900);
       if (finished) return;
 
       // flood: bloom outward from the rose's head

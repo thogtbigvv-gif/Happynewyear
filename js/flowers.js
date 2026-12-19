@@ -234,6 +234,12 @@
     );
   }
 
+  // cheap deterministic hash in [0,1)
+  function jitter(seed, n) {
+    const x = Math.sin(seed * 9301.17 + n * 49.297) * 43758.5453;
+    return x - Math.floor(x);
+  }
+
   function drawFlower(ctx, f, now) {
     const p = clamp01((now - f.start) / f.dur);
     if (p <= 0) return;
@@ -262,15 +268,20 @@
       const ring = type.rings[k];
       const rp = clamp01((p - ring.delay) / (1 - ring.delay));
       if (rp <= 0) continue;
-      const e = easeOutBack(rp);
       const sp = sprite(ring.shape, f.palette);
       const off = (k * Math.PI) / ring.n + (f.seed || 0) * 0.7;
-      const len = R * ring.len * e;
-      const wid = R * 0.42 * ring.wid * Math.pow(Math.min(e, 1.05), 0.75) * (0.55 + 0.45 * ring.open);
       const twist = (1 - easeOutCubic(rp)) * 0.9;
       for (let j = 0; j < ring.n; j++) {
+        // each petal gets its own small, repeatable quirk so no flower opens
+        // like a perfect stamp: a slightly later start, length and angle
+        const h = jitter(f.seed || 0, k * 31 + j);
+        const pp = clamp01((rp - h * 0.14) / (1 - h * 0.14));
+        if (pp <= 0) continue;
+        const e = easeOutBack(pp);
+        const len = R * ring.len * e * (0.9 + 0.18 * jitter(f.seed || 0, k * 31 + j + 7));
+        const wid = R * 0.42 * ring.wid * Math.pow(Math.min(e, 1.05), 0.75) * (0.55 + 0.45 * ring.open);
         ctx.save();
-        ctx.rotate(off + (j / ring.n) * TAU + twist);
+        ctx.rotate(off + (j / ring.n) * TAU + twist + (h - 0.5) * 0.22);
         drawPetal(ctx, sp, len, wid);
         ctx.restore();
       }

@@ -29,6 +29,7 @@
     { x: 232, y: 140, len: 10, sway: 6.2 }
   ];
   const SECRET = { x: 238, y: 205, len: 7 };
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function el(name, attrs, parent) {
     const n = document.createElementNS(NS, name);
@@ -106,7 +107,7 @@
     el("feGaussianBlur", { stdDeviation: "1.2" }, blur2);
   }
 
-  function buildTree(svg) {
+  function buildTree(svg, count) {
     const rnd = window.Flowers.rand(1225);
     buildDefs(svg);
 
@@ -198,7 +199,7 @@
     });
 
     // ── baubles, tiny blossoms & stars, placed away from the letters ──
-    const taken = HANG.map((h) => ({ x: h.x, y: h.y + h.len + 12, r: 30 })).concat([{ x: SECRET.x, y: SECRET.y + 10, r: 22 }]);
+    const taken = HANG.slice(0, count).map((h) => ({ x: h.x, y: h.y + h.len + 12, r: 30 })).concat([{ x: SECRET.x, y: SECRET.y + 10, r: 22 }]);
     function free(x, y, r) {
       for (const p of taken) if (Math.hypot(p.x - x, p.y - y) < p.r + r) return false;
       return true;
@@ -267,7 +268,7 @@
         const rose = rnd() < 0.18;
         const g = el("g", {
           class: "tree-light",
-          style: "--i:" + li + ";--tw:" + (2.4 + rnd() * 3).toFixed(2) + "s;--td:" + (rnd() * 3).toFixed(2) + "s"
+          style: "--i:" + li + ";--tw:" + (3.6 + rnd() * 4).toFixed(2) + "s;--td:" + (rnd() * 4).toFixed(2) + "s"
         }, lights);
         el("circle", { cx: f1(x), cy: f1(y), r: 8, fill: rose ? "url(#glowRose)" : "url(#glowWarm)", class: "tree-light__glow" }, g);
         el("circle", { cx: f1(x), cy: f1(y), r: 2.1, fill: rose ? "#FFE1DA" : "#FFF3D6" }, g);
@@ -314,6 +315,7 @@
   // ───────────── interactive layer ─────────────
   function envelopeMarkup() {
     return (
+      '<span class="hanger__ring"></span>' +
       '<span class="hanger__thread"></span>' +
       '<span class="hanger__env">' +
         '<span class="hanger__flap"></span>' +
@@ -326,9 +328,8 @@
     const svg = document.getElementById("treeSvg");
     const layer = document.getElementById("treeHangers");
     const content = window.GIFT_CONTENT;
-    buildTree(svg);
-
     const letters = content.letters.slice(0, HANG.length);
+    buildTree(svg, letters.length);
     const buttons = letters.map(function (letter, i) {
       const h = HANG[i];
       const b = document.createElement("button");
@@ -340,8 +341,16 @@
       b.style.setProperty("--sway", h.sway + "s");
       b.style.setProperty("--i", i);
       b.setAttribute("aria-label", "Захидал " + (i + 1) + ": " + letter.label + " — нээх");
-      b.innerHTML = envelopeMarkup() + '<span class="hanger__tag">' + escapeHtml(letter.label) + "</span>";
-      b.addEventListener("click", function () { opts.onLetter(i, b); });
+      b.innerHTML = envelopeMarkup();
+      b.addEventListener("click", function () {
+        // a small tug on the thread before the envelope lifts away
+        if (b.classList.contains("is-tugged")) return;
+        b.classList.add("is-tugged");
+        setTimeout(function () {
+          b.classList.remove("is-tugged");
+          opts.onLetter(i, b);
+        }, reduceMotion ? 0 : 220);
+      });
       layer.appendChild(b);
       return b;
     });
@@ -352,15 +361,22 @@
     s.style.left = (SECRET.x / 400) * 100 + "%";
     s.style.top = (SECRET.y / 600) * 100 + "%";
     s.style.setProperty("--len", SECRET.len);
-    s.style.setProperty("--sway", "4.8s");
-    s.setAttribute("aria-label", "Бяцхан зүрхэн чимэглэл");
+    s.style.setProperty("--sway", "6.4s");
+    s.setAttribute("aria-label", "Жижигхэн цагтай чимэглэл");
+    // a tiny gold pocket watch, stopped at five to midnight
     s.innerHTML =
       '<span class="hanger__thread"></span>' +
-      '<svg class="secret-heart" viewBox="0 0 30 30" aria-hidden="true">' +
-        '<rect x="12.6" y="0" width="4.8" height="4" rx="1" fill="#D9BE94"/>' +
-        '<path d="M15 28S2 19.5 2 11a6.5 6.5 0 0 1 13-2.6A6.5 6.5 0 0 1 28 11c0 8.5-13 17-13 17z" fill="url(#bHeart)" stroke="#E9CD92" stroke-width=".9"/>' +
-        '<ellipse cx="9" cy="10" rx="2.4" ry="1.5" fill="#fff" opacity=".6" transform="rotate(-35 9 10)"/>' +
-        '<path class="secret-heart__glint" d="M21 6 Q21.4 8.6 24 9 Q21.4 9.4 21 12 Q20.6 9.4 18 9 Q20.6 8.6 21 6Z" fill="#FFF7E4"/>' +
+      '<svg class="secret-clock" viewBox="0 0 30 36" aria-hidden="true">' +
+        '<circle cx="15" cy="3.2" r="2.2" fill="none" stroke="#D9BE94" stroke-width="1.1"/>' +
+        '<rect x="12.8" y="5" width="4.4" height="3.4" rx="1" fill="#C9A866"/>' +
+        '<circle cx="15" cy="21" r="12.5" fill="url(#bGold)"/>' +
+        '<circle cx="15" cy="21" r="9.6" fill="#FBF3E6" stroke="#9C7438" stroke-width=".6"/>' +
+        '<path d="M15 12.6v1.6M15 27.8v1.6M6.6 21h1.6M21.8 21h1.6" stroke="#7A5A2E" stroke-width=".9" stroke-linecap="round"/>' +
+        '<line class="secret-clock__hour" x1="15" y1="21" x2="15" y2="16" stroke="#3A2228" stroke-width="1.4" stroke-linecap="round"/>' +
+        '<line class="secret-clock__min" x1="15" y1="21" x2="15" y2="13.6" stroke="#3A2228" stroke-width=".9" stroke-linecap="round"/>' +
+        '<circle cx="15" cy="21" r="1" fill="#8F2638"/>' +
+        '<ellipse cx="9.6" cy="14.6" rx="2.6" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-40 9.6 14.6)"/>' +
+        '<path class="secret-clock__glint" d="M23 9 Q23.4 11.6 26 12 Q23.4 12.4 23 15 Q22.6 12.4 20 12 Q22.6 11.6 23 9Z" fill="#FFF7E4"/>' +
       "</svg>";
     s.addEventListener("click", function () { opts.onSecret(s); });
     layer.appendChild(s);

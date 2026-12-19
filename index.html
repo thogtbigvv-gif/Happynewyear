@@ -4,7 +4,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Зул сарын захидал</title>
-  <meta name="description" content="Нямбай нугалсан бяцхан бэлэг — зөвхөн чамд." />
+  <meta name="description" content="Шинэ жил гарахын өмнөхөн нямбай нугалсан хэдэн захидал." />
   <meta name="theme-color" content="#541C2C" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='16' width='52' height='36' rx='3' fill='%23F8EFE5'/%3E%3Cpath d='M6 18 32 38 58 18' fill='none' stroke='%23D9BE94' stroke-width='3'/%3E%3Ccircle cx='32' cy='38' r='8' fill='%238F2638'/%3E%3C/svg%3E" />
 
@@ -35,7 +35,7 @@
             <path d="M0 0 L150 112 L300 0" fill="none" stroke="#D8C2A4" stroke-width="1"/>
             <path d="M0 200 L130 98 Q150 86 170 98 L300 200" fill="none" stroke="#D8C2A4" stroke-width="1"/>
           </svg>
-          <span class="env__address" id="openingAddress">Чамдаа</span>
+          <span class="env__address" id="openingAddress">Чамд</span>
           <span class="env__stamp">
             <svg viewBox="0 0 44 52"><rect x="1" y="1" width="42" height="50" fill="#F8EFE5" stroke="#C98589" stroke-dasharray="2 2"/><rect x="5" y="5" width="34" height="42" fill="#8F2638"/><path d="M22 14 L29 27 H25 L31 37 H13 L19 27 H15 Z" fill="#243C32"/><circle cx="22" cy="12" r="1.6" fill="#D9BE94"/><rect x="20.5" y="37" width="3" height="4" fill="#D9BE94"/></svg>
           </span>
@@ -58,13 +58,16 @@
             </defs>
             <path d="M30 3c5 0 7 3 11 4s8 1 10 5 0 8 2 12 4 6 3 11-6 6-8 10-2 8-7 10-9-1-13 0-7 3-11 1-4-7-8-10-7-4-8-9 3-8 2-12-3-9 0-12 8-2 12-5 6-5 11-5z" fill="url(#sealGrad)"/>
             <circle cx="30" cy="30" r="15.5" fill="none" stroke="#6B1A2A" stroke-width="1.4" opacity=".7"/>
-            <path d="M30 39.5s-9.5-5.7-9.5-12a5.2 5.2 0 0 1 9.5-2.9 5.2 5.2 0 0 1 9.5 2.9c0 6.3-9.5 12-9.5 12z" fill="#6B1A2A" opacity=".75"/>
+            <g stroke="#6B1A2A" stroke-width="1.7" stroke-linecap="round" fill="none" opacity=".8">
+              <path d="M30 20v20M21.3 25l17.4 10M21.3 35l17.4-10"/>
+              <path d="M27.4 21.6 30 24.2l2.6-2.6M27.4 38.4 30 35.8l2.6 2.6M22.2 28.4l3.5.9-.9 3.5M37.8 28.4l-3.5.9.9 3.5M22.2 31.6l3.5-.9M37.8 31.6l-3.5-.9" stroke-width="1.2"/>
+            </g>
             <path d="M18 14c4-4 9-5 13-4" stroke="#E79AA3" stroke-width="2" fill="none" stroke-linecap="round" opacity=".5"/>
           </svg>
         </span>
       </button>
 
-      <p class="opening__line" id="openingLine">Чамд зориулсан бяцхан бэлэг</p>
+      <p class="opening__line" id="openingLine">Шинэ жил гарахын өмнөхөн</p>
       <p class="opening__hint" id="openingHint">дарж нээгээрэй</p>
     </div>
 
@@ -84,67 +87,66 @@
     <main>
       <section class="scene" aria-label="Шинэ жилийн гацуур">
         <header class="scene__header">
-          <p class="eyebrow">Зул сар &middot; <span id="yearPrev">2026</span></p>
-          <h1 class="scene__title"><span class="script" id="recipientName">Хайртдаа</span></h1>
+          <p class="eyebrow years"><span id="yearPrev">2026</span><span class="years__rule" aria-hidden="true"></span><span id="yearNext">2027</span></p>
+          <h1 class="scene__title script" id="recipientName">Чамд</h1>
         </header>
 
         <div class="tree" id="tree">
+          <svg class="tree__window" viewBox="0 0 400 430" aria-hidden="true">
+            <defs>
+              <linearGradient id="night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1A0D1B"/><stop offset=".7" stop-color="#2E1222"/><stop offset="1" stop-color="#3D1626"/></linearGradient>
+              <radialGradient id="moonGlow" cx="290" cy="105" r="120" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#FFF1DC" stop-opacity=".28"/><stop offset=".25" stop-color="#FFE2C0" stop-opacity=".08"/><stop offset="1" stop-color="#FFE2C0" stop-opacity="0"/></radialGradient>
+              <clipPath id="glass"><path d="M40 430V185a160 160 0 0 1 320 0v245z"/></clipPath>
+            </defs>
+            <g clip-path="url(#glass)">
+              <rect width="400" height="430" fill="url(#night)"/>
+              <rect width="400" height="430" fill="url(#moonGlow)"/>
+              <circle cx="290" cy="105" r="13" fill="#F6E6CF" opacity=".75"/>
+              <g fill="#F8EFE5" opacity=".45"><circle cx="96" cy="120" r="1"/><circle cx="150" cy="70" r=".8"/><circle cx="230" cy="58" r="1"/><circle cx="330" cy="190" r=".8"/><circle cx="72" cy="210" r=".9"/><circle cx="180" cy="150" r=".7"/><circle cx="252" cy="200" r=".9"/></g>
+              <path d="M40 430V352l22-12 22 12v-18l18-10 18 10v26h14v-30l26-16 26 16v24h16v-12l20-12 20 12v-20l24-14 24 14v32h14v-22l18-11 18 11h20v98z" fill="#1C0A13" opacity=".9"/>
+              <g fill="#FFCF8A" opacity=".55"><rect x="60" y="358" width="4" height="5"/><rect x="146" y="350" width="4" height="5"/><rect x="160" y="362" width="4" height="5"/><rect x="246" y="346" width="4" height="5"/><rect x="300" y="360" width="4" height="5"/></g>
+            </g>
+            <g fill="none" stroke="#D9BE94">
+              <path d="M30 430V185a170 170 0 0 1 340 0v245" stroke-width="5" opacity=".5"/>
+              <path d="M40 430V185a160 160 0 0 1 320 0v245" stroke-width="1.2" opacity=".6"/>
+              <path d="M200 25v405M40 185h320M40 310h320" stroke-width="3" opacity=".42"/>
+            </g>
+          </svg>
+          <div class="tree__floor" aria-hidden="true"></div>
           <div class="tree__halo" aria-hidden="true"></div>
           <svg class="tree__svg" id="treeSvg" viewBox="0 0 400 600" aria-hidden="true"></svg>
           <div class="tree__hangers" id="treeHangers"></div>
         </div>
 
-        <div class="scene__footer">
-          <p class="scene__hint" id="treeHint">Гацуурын мөчир бүрт захидал өлгөөтэй байна. Хүссэн үедээ нэг нэгээр нь нээгээрэй.</p>
-          <p class="scene__progress" id="treeProgress" aria-live="polite"></p>
-        </div>
+        <p class="scene__hint" id="treeHint">дугтуй дээр дарж нээгээрэй</p>
+        <p class="sr-only" id="treeProgress" aria-live="polite"></p>
 
-        <a class="scroll-cue" href="#memories" aria-label="Дурсамжууд руу гүйлгэх">
-          <span></span>
-        </a>
+        <a class="scroll-cue" href="#memories" id="scrollCue" aria-label="Доош гүйлгэх"><span></span></a>
       </section>
 
       <section class="memories" id="memories" aria-labelledby="memTitle">
-        <p class="eyebrow">нандигнан хадгалсан</p>
-        <h2 class="section-title" id="memTitle">Бяцхан мөчүүд</h2>
-        <p class="memories__hint">зураг дээр дарж ар талыг нь хараарай</p>
-        <div class="memories__line">
-          <div class="memories__track" id="memTrack"></div>
-        </div>
+        <h2 class="section-title" id="memTitle">Дурсамж</h2>
+        <div class="memories__table" id="memTrack"></div>
       </section>
 
       <section class="wish" id="wish" aria-labelledby="wishTitle">
-        <div class="wish__year" aria-hidden="true" id="wishYear">2027</div>
-        <div class="wish__candle" aria-hidden="true">
-          <svg viewBox="0 0 60 130">
-            <defs>
-              <radialGradient id="flameGlow"><stop offset="0" stop-color="#FFD79A" stop-opacity=".55"/><stop offset="1" stop-color="#FFD79A" stop-opacity="0"/></radialGradient>
-              <linearGradient id="flame" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#FFF6DE"/><stop offset=".45" stop-color="#FFD38A"/><stop offset="1" stop-color="#E8863F"/></linearGradient>
-              <linearGradient id="wax" x1="0" x2="1"><stop offset="0" stop-color="#E9D8C3"/><stop offset=".45" stop-color="#FBF3E8"/><stop offset="1" stop-color="#D8C2A6"/></linearGradient>
-            </defs>
-            <circle class="wish__glow" cx="30" cy="30" r="30" fill="url(#flameGlow)"/>
-            <path class="wish__flame" d="M30 14c5 8 8 13 8 19a8 8 0 0 1-16 0c0-6 3-11 8-19z" fill="url(#flame)"/>
-            <path d="M30 40v6" stroke="#3a2a22" stroke-width="1.6"/>
-            <rect x="21" y="46" width="18" height="78" rx="2" fill="url(#wax)"/>
-            <path d="M21 50c3 3 4 10 2 14M39 52c-2 2-2 6 0 9" stroke="#E3CFB6" stroke-width="2" fill="none" stroke-linecap="round"/>
-          </svg>
-        </div>
-        <p class="eyebrow">ирэх жилдээ</p>
-        <h2 class="section-title" id="wishTitle">Чамд өргөх ерөөл</h2>
+        <div class="yearroll" id="yearRoll" role="img" aria-label="2026 – 2027"></div>
+        <h2 class="section-title" id="wishTitle">Шинэ оны ерөөл</h2>
         <div class="wish__lines" id="wishLines"></div>
         <p class="wish__count" id="countdown"></p>
       </section>
 
       <footer class="outro">
-        <p class="outro__line">Зул сарын баярын мэнд, сайхан шинэ оныг угтаарай.</p>
-        <p class="outro__sign script" id="senderName">Үргэлж чинийх</p>
+        <span class="outro__rule" aria-hidden="true"></span>
+        <p class="outro__line">Шинэ оны мэнд хүргэе.</p>
+        <p class="outro__sign script" id="senderName"></p>
         <button type="button" class="outro__replay" id="replay">дугтуйг дахин нээх</button>
       </footer>
     </main>
 
-    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Хөгжим тоглуулах">
+    <button class="music" id="musicToggle" type="button" aria-pressed="false" aria-label="Хөгжим тоглуулах" title="Хөгжим тоглуулах">
+      <svg class="music__note" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 17.5V6.2l10-2v11.3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><ellipse cx="6.6" cy="17.6" rx="2.6" ry="2" fill="currentColor"/><ellipse cx="16.6" cy="15.6" rx="2.6" ry="2" fill="currentColor"/></svg>
       <span class="music__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <span class="music__label">хөгжим</span>
     </button>
   </div>
 

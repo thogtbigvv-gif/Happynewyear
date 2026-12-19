@@ -39,9 +39,10 @@
       const L = content.letters[i];
       const esc = window.Tree.escapeHtml;
       document.getElementById("readerEnvLabel").textContent = L.label;
-      document.getElementById("paperNo").textContent = "Захидал " + (ROMAN[i] || i + 1);
+      document.getElementById("paperNo").textContent = (ROMAN[i] || String(i + 1));
       document.getElementById("paperLabel").textContent = L.label;
       document.getElementById("paperDate").textContent = L.date || "";
+      document.getElementById("paperDate").hidden = !L.date;
       document.getElementById("paperGreeting").textContent = L.greeting || "";
       document.getElementById("paperBody").innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
       document.getElementById("paperSignoff").textContent = L.signoff || "";
@@ -116,20 +117,21 @@
       busy = false;
     }
 
-    async function close() {
-      if (busy || root.hidden) return;
-      busy = true;
-      root.classList.add("is-closing");
-      await anim(paper, [
-        { opacity: 1, transform: "perspective(1400px) rotateX(0) scale(1)" },
-        { opacity: 0, transform: "perspective(1400px) translateY(24px) rotateX(48deg) scale(.88)" }
-      ], { duration: reduceMotion ? 200 : 520, easing: "cubic-bezier(.4,0,.7,.2)" });
-      root.classList.remove("is-visible");
-      await wait(reduceMotion ? 100 : 380);
+    function flyVector(from, to) {
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect();
+      return {
+        dx: a.left + a.width / 2 - (b.left + b.width / 2),
+        dy: a.top + a.height / 2 - (b.top + b.height / 2),
+        scale: a.width / b.width
+      };
+    }
+
+    function finishClose() {
       root.hidden = true;
       root.className = "reader";
       paper.getAnimations && paper.getAnimations().forEach((a) => a.cancel());
       env.getAnimations && env.getAnimations().forEach((a) => a.cancel());
+      env.style.opacity = "";
       document.body.classList.remove("is-reading");
       if (source) {
         source.classList.remove("is-picked");
@@ -143,6 +145,50 @@
         pending = null;
         open(next[0], next[1]);
       }
+    }
+
+    async function close() {
+      if (busy || root.hidden) return;
+      busy = true;
+      root.classList.add("is-closing");
+
+      if (reduceMotion || !source) {
+        await anim(paper, [{ opacity: 1 }, { opacity: 0 }], { duration: 220 });
+        root.classList.remove("is-visible");
+        await wait(200);
+        return finishClose();
+      }
+
+      // the letter folds back toward the envelope…
+      const fold = anim(paper, [
+        { opacity: 1, transform: "perspective(1400px) rotateX(0) scale(1)" },
+        { opacity: 0, transform: "perspective(1400px) translateY(-18px) rotateX(-55deg) scale(.84)" }
+      ], { duration: 420, easing: "cubic-bezier(.4,0,.7,.2)" });
+      env.getAnimations && env.getAnimations().forEach((a) => a.cancel());
+      env.style.opacity = "1";
+      await wait(140);
+      await anim(env, [
+        { opacity: 0, transform: "translateY(60px) scale(.94)" },
+        { opacity: 1, transform: "translateY(0) scale(1)" }
+      ], { duration: 380 });
+      await fold;
+
+      // …slides in, the flap closes and the seal returns…
+      root.classList.remove("is-pulled");
+      await wait(380);
+      root.classList.remove("is-flap-open");
+      await wait(300);
+      root.classList.remove("is-unsealed");
+
+      // …and the envelope goes back to its branch
+      const v = flyVector(source.querySelector(".hanger__env"), env);
+      root.classList.remove("is-visible");
+      await anim(env, [
+        { transform: "translate(0,0) scale(1) rotate(0deg)", opacity: 1 },
+        { transform: "translate(" + v.dx * 0.55 + "px," + (v.dy * 0.55 - 26) + "px) scale(" + (1 + (v.scale - 1) * 0.6) + ") rotate(3deg)", opacity: 1, offset: 0.5 },
+        { transform: "translate(" + v.dx + "px," + v.dy + "px) scale(" + v.scale + ") rotate(-2deg)", opacity: 1 }
+      ], { duration: 760, easing: "cubic-bezier(.45,0,.25,1)" });
+      finishClose();
     }
 
     root.addEventListener("click", function (e) {
