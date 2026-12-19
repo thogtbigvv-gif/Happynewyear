@@ -66,3 +66,9 @@ window.GIFT_CONTENT = {
     text: "[Нууц үгээ энд бичнэ үү.]"
   }
 };
+
+// Арын хөгжим: тоглуулагч энэ файлыг тоглуулна. Файл олдохгүй бол
+// хөгжмийн хайрцаг (Нам гүм шөнө) тоглоно.
+window.GIFT_MUSIC_SRC = "assets/music/mystery-of-love.mp3";
+window.GIFT_MUSIC_TITLE = "Mystery of Love";
+window.GIFT_MUSIC_SUBTITLE = "Sufjan Stevens";
