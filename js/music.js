@@ -6,7 +6,8 @@
  *
  *  Your own song instead: put the file in assets/ and set, in content.js,
  *    window.GIFT_MUSIC_SRC = "assets/your-song.mp3";
- *    window.GIFT_MUSIC_TITLE = "…";   // optional, shown in the player
+ *    window.GIFT_MUSIC_TITLE = "…";      // optional, shown in the player
+ *    window.GIFT_MUSIC_SUBTITLE = "…";   // optional, the line under it
  *  If the file can't be loaded or played, the music box takes over.
  *
  *  Nothing ever plays until the visitor presses play.
@@ -248,7 +249,7 @@
   }
 
   // Optional: a real audio file instead of the music box
-  function FilePlayer(src, title) {
+  function FilePlayer(src, title, subtitle) {
     const a = new Audio();
     a.loop = true;
     a.preload = "none";              // nothing is downloaded until play
@@ -258,7 +259,7 @@
       state: "idle",
       muted: false,
       title: title || "Хөгжим",
-      subtitle: "",
+      subtitle: subtitle || "",
       onchange: null,
       play: play,
       pause: pause,
@@ -327,7 +328,7 @@
       p.onchange = function () { listener && listener(outer); };
     }
     if (window.GIFT_MUSIC_SRC) {
-      const file = FilePlayer(window.GIFT_MUSIC_SRC, window.GIFT_MUSIC_TITLE);
+      const file = FilePlayer(window.GIFT_MUSIC_SRC, window.GIFT_MUSIC_TITLE, window.GIFT_MUSIC_SUBTITLE);
       file.onfail = function () {
         if (box.state === "error") return;
         // switch quietly; the next tap on play starts the music box (a
