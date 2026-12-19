@@ -10,14 +10,14 @@
   const TAU = Math.PI * 2;
 
   const PALETTES = {
-    crimson:   ["#4A1322", "#8F2638", "#C2505F"],
-    wine:      ["#3A0F1C", "#6E1F31", "#A63C4E"],
-    blush:     ["#A9606A", "#C98589", "#F1CBC4"],
-    petal:     ["#C98A8C", "#E8B9B2", "#FBE6DF"],
-    ivory:     ["#CDB396", "#EFDDC8", "#FFF8EF"],
-    champagne: ["#A98552", "#D9BE94", "#F4E5C8"]
+    crimson:   ["#3E1A22", "#67313B", "#955862"],
+    wine:      ["#2E1219", "#51252F", "#7D4450"],
+    blush:     ["#7A534B", "#A77B70", "#D3AFA3"],
+    petal:     ["#A6837A", "#D2B4A8", "#F1E2D8"],
+    ivory:     ["#B49C88", "#E9D8C8", "#FBF3EA"],
+    champagne: ["#93795A", "#D6B98D", "#EEDDC2"]
   };
-  const LEAF = ["#16291F", "#243C32", "#4E7059"];
+  const LEAF = ["#1E2620", "#344137", "#5E6E5F"];
 
   // ── petal outlines, drawn pointing up, base at (cx, h) ──
   function petalPath(ctx, shape, w, h) {

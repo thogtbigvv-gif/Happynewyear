@@ -23,7 +23,7 @@ window.GIFT_CONTENT = {
 
   opening: {
     line: "Шинэ жил гарахын өмнөхөн",
-    hint: "дарж нээгээрэй",
+    hint: "дарж нээгээрэй",   // (no longer shown: the opening now plays by itself)
     addressedTo: "Чамд"            // дугтуйн дээрх гар бичмэл
   },
 

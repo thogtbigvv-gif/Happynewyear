@@ -198,11 +198,15 @@
       home.classList.add("is-revealed");
       snow.start();
       // lights come on a moment after the room appears
-      setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 700);
+      setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 250);
     },
     onDone: function () {
-      const first = tree.buttons[0];
-      first && first.focus({ preventScroll: true });
+      // only move focus if it was inside the (now hidden) opening, e.g. on skip
+      const a = document.activeElement;
+      if (a && a.closest && a.closest("#opening")) {
+        const first = tree.buttons[0];
+        first && first.focus({ preventScroll: true });
+      }
     }
   });
 
