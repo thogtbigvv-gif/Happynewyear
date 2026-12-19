@@ -89,17 +89,99 @@
   }
   const snow = Snow($("snow"));
 
-  // ───────── music ─────────
+  // ───────── music corner ─────────
   const music = window.Music();
   const mbtn = $("musicToggle");
-  mbtn.addEventListener("click", function () {
-    if (music.playing) music.pause(); else music.play();
-    const on = music.playing;
-    mbtn.setAttribute("aria-pressed", String(on));
-    const label = on ? "Хөгжмийг зогсоох" : "Хөгжим тоглуулах";
+  const panel = $("player");
+  const playBtn = $("playerPlay");
+  const muteBtn = $("playerMute");
+  const titleEl = $("playerTitle");
+  const subEl = $("playerSub");
+
+  // The records turn at about 5 s a turn. They speed up and slow down like
+  // a real turntable instead of starting or stopping dead.
+  const spins = [mbtn.querySelector(".music__label"), panel.querySelector(".player__label")]
+    .map(function (el) {
+      if (!el.animate || reduceMotion) return null;
+      const a = el.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], { duration: 5200, iterations: Infinity });
+      a.pause();
+      return a;
+    })
+    .filter(Boolean);
+  let rate = 0, target = 0, spinRaf = 0, spinLast = 0;
+  function spinStep(ts) {
+    const dt = Math.min(0.05, (ts - (spinLast || ts)) / 1000);
+    spinLast = ts;
+    rate += (target - rate) * (1 - Math.exp(-dt / (target > rate ? 0.45 : 0.32)));
+    if (Math.abs(target - rate) < 0.02) rate = target;
+    spins.forEach(function (a) {
+      if (rate <= 0) { a.pause(); return; }
+      a.playbackRate = rate;
+      if (a.playState !== "running") a.play();
+    });
+    spinRaf = rate === target ? 0 : requestAnimationFrame(spinStep);
+  }
+  function spinTo(t) {
+    target = t;
+    if (!spins.length || spinRaf) return;
+    spinLast = 0;
+    spinRaf = requestAnimationFrame(spinStep);
+  }
+
+  function render() {
+    const st = music.state, on = st === "playing", busy = st === "loading";
+    mbtn.classList.toggle("is-playing", on);
+    panel.classList.toggle("is-playing", on);
+    panel.classList.toggle("is-loading", busy);
+    panel.classList.toggle("is-muted", music.muted);
+    titleEl.textContent = music.title;
+    subEl.textContent = st === "error" ? "тоглуулах боломжгүй" : music.subtitle;
+    playBtn.disabled = st === "error";
+    playBtn.setAttribute("aria-label", on || busy ? "Түр зогсоох" : "Тоглуулах");
+    playBtn.setAttribute("aria-busy", String(busy));
+    muteBtn.setAttribute("aria-pressed", String(music.muted));
+    muteBtn.setAttribute("aria-label", music.muted ? "Дууг нээх" : "Дууг хаах");
+    const label = on ? "Хөгжим, тоглож байна" : "Хөгжим";
     mbtn.setAttribute("aria-label", label);
     mbtn.title = label;
-    mbtn.classList.toggle("is-on", on);
+    spinTo(on ? 1 : 0);
+  }
+  music.onchange = render;
+  render();
+
+  let closeTimer = 0;
+  function openPlayer() {
+    clearTimeout(closeTimer);
+    panel.hidden = false;
+    void panel.offsetWidth;            // let the opening transition run
+    panel.classList.add("is-open");
+    mbtn.setAttribute("aria-expanded", "true");
+  }
+  function closePlayer(returnFocus) {
+    if (panel.hidden || !panel.classList.contains("is-open")) return;
+    panel.classList.remove("is-open");
+    mbtn.setAttribute("aria-expanded", "false");
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(function () { panel.hidden = true; }, reduceMotion ? 0 : 340);
+    if (returnFocus) mbtn.focus({ preventScroll: true });
+  }
+
+  mbtn.addEventListener("click", function () {
+    if (panel.classList.contains("is-open")) closePlayer(false); else openPlayer();
+  });
+  playBtn.addEventListener("click", function () {
+    if (music.state === "playing" || music.state === "loading") music.pause(); else music.play();
+  });
+  muteBtn.addEventListener("click", function () { music.setMuted(!music.muted); });
+  // a tap anywhere else tucks the player away (the tap still does its job)
+  document.addEventListener("click", function (e) {
+    if (!panel.classList.contains("is-open")) return;
+    if (panel.contains(e.target) || mbtn.contains(e.target)) return;
+    closePlayer(false);
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Escape" || !panel.classList.contains("is-open")) return;
+    closePlayer(panel.contains(document.activeElement));
   });
 
   // ───────── opening → home ─────────

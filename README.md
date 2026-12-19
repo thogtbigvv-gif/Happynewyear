@@ -19,11 +19,14 @@ All the personal text is in **`js/content.js`**. Every personal field currently 
 | `letters` | 4 placeholder letters (up to 6 fit on the tree): `label`, `date` (leave `""` to hide it), `greeting`, `body` (paragraphs), `signoff`, `signature` |
 | `secret` | the note behind the tiny pocket-watch ornament |
 
-**Music:** the music toggle plays a soft music-box version of *Silent Night*, synthesised in the browser, so there is no file to load. It never plays until the visitor presses the toggle. To use your own song, add the file to `assets/` and put this line at the bottom of `content.js`:
+**Music:** the record in the top corner opens a small player: an album cover, a record that slides half out of its sleeve and slowly turns while it plays, play/pause and mute. Nothing plays until the visitor presses play. By default it plays a soft music-box *Silent Night* (public domain), synthesised in the browser with a faint record crackle, so there is no file to load. To use your own song, add the file to `assets/` and put these lines at the bottom of `content.js`:
 
 ```js
 window.GIFT_MUSIC_SRC = "assets/our-song.mp3";
+window.GIFT_MUSIC_TITLE = "…";   // optional: the title shown in the player
 ```
+
+If that file can't be loaded, the player switches to the music box. The album cover is `assets/music/cover.jpg` (original artwork painted with the site's own flower engine); replace it with any square image to change it.
 
 ## What's inside
 
@@ -35,13 +38,14 @@ js/flowers.js       canvas flower engine (petal sprites, blooming)
 js/opening.js       envelope → rose → flower flood → reveal
 js/tree.js          the procedurally drawn SVG tree, hanging letters, secret ornament
 js/reader.js        envelope-to-letter animation and the secret note
-js/music.js         Web Audio music box
-js/main.js          wiring: snow, music toggle, opening → tree
+js/music.js         music: Web Audio music box, optional song file, one shared player
+js/main.js          wiring: snow, the music corner, opening → tree
+assets/music/       album cover
 ```
 
 ## Notes
 
-- Palette: deep wine `#51252F`, burgundy `#67313B` and muted wine `#793F49`. The room behind the tree is a warm burgundy velvet (`#8C3A46` at the centre, deepening to `#461923`), lit by candlelight from the tree; warm cream `#E9D8C8`, dusty rose `#A77B70`, muted champagne `#D6B98D`, soft beige `#C69B82` and forest green `#344137` as accents. They are CSS variables at the top of `css/style.css`.
+- Palette: deep wine `#51252F`, burgundy `#67313B` and muted wine `#793F49`. These three are the room itself: muted wine at its heart, burgundy, then deep wine at the edges, with warm candlelight from the tree, soft shadows and a fine grain; warm cream `#E9D8C8`, dusty rose `#A77B70`, muted champagne `#D6B98D`, soft beige `#C69B82` and forest green `#344137` as accents. They are CSS variables at the top of `css/style.css`.
 - Fonts: Cormorant Garamond (headings and display), Manrope (reading text and labels) and Bad Script (letter signatures only). All three include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
 - The interface text that isn't in `content.js` (button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
 - Works on phones, tablets (iPad) and desktops, in portrait and landscape.
