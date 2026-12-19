@@ -1,6 +1,6 @@
 /*
  * Opening sequence
- *  Runs by itself (about 5 s), with one optional skip button:
+ *  Runs by itself from start to finish (no skip button, on purpose):
  *  1. the envelope settles in
  *  2. the seal lifts and the flap opens
  *  3. a flower rises out of the envelope and blooms (SVG)
@@ -107,24 +107,52 @@
   }
 
   // ───────────────── flower flood (canvas) ─────────────────
-  function createFlood(canvas) {
+  // two stacked canvases: finished flowers stay on `baked` and are never
+  // redrawn; only blooming ones are painted each frame. The camera zoom is a
+  // CSS transform on both, so the GPU does the scaling.
+  function createFlood(canvas, baked) {
     const ctx = canvas.getContext("2d");
-    const baked = document.createElement("canvas");
     const bctx = baked.getContext("2d");
     let W = 0, H = 0, dpr = 1;
     let flowers = [], petals = [];
     let bakedIndex = 0, raf = 0, t0 = 0, running = false;
+    let origin = { x: 0, y: 0 };
+    let bx = 0, by = 0;                 // where the canvases sit, in page px
+    const Z0 = 0.55, zoomT = 1700;
+    const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+    // the bouquet grows toward the viewer, then the camera keeps drifting in
+    function zoomAt(now) {
+      if (now < zoomT) return Z0 + (1 - Z0) * easeInOut(now / zoomT);
+      return 1 + Math.min(0.06, ((now - zoomT) / 1000) * 0.035);
+    }
 
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
       dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
-      [canvas, baked].forEach(function (c) {
-        c.width = Math.round(W * dpr);
-        c.height = Math.round(H * dpr);
+    }
+
+    // While zoomed out the camera sees past the screen edges, so the
+    // canvases reach as far as the kept flowers do, never to a hard edge.
+    function place(list) {
+      let x0 = 0, y0 = 0, x1 = W, y1 = H;
+      list.forEach(function (f) {
+        const m = f.size * 0.8;
+        x0 = Math.min(x0, f.x - m); y0 = Math.min(y0, f.y - m);
+        x1 = Math.max(x1, f.x + m); y1 = Math.max(y1, f.y + m);
       });
-      canvas.style.width = W + "px";
-      canvas.style.height = H + "px";
+      bx = Math.floor(x0); by = Math.floor(y0);
+      const bw = Math.ceil(x1) - bx, bh = Math.ceil(y1) - by;
+      [canvas, baked].forEach(function (c) {
+        c.width = Math.round(bw * dpr);
+        c.height = Math.round(bh * dpr);
+        c.style.left = bx + "px";
+        c.style.top = by + "px";
+        c.style.width = bw + "px";
+        c.style.height = bh + "px";
+        c.style.transformOrigin = (origin.x - bx) + "px " + (origin.y - by) + "px";
+      });
     }
 
     function pick(r, table) {
@@ -137,12 +165,16 @@
       const r = F.rand(20261225);
       const base = Math.max(120, Math.min(300, Math.min(W, H) * 0.36));
       const cell = base * 0.56;
-      const cols = Math.ceil(W / cell) + 1;
-      const rows = Math.ceil(H / cell) + 1;
+      // everything the camera can see at its widest
+      const ex0 = origin.x - origin.x / Z0, ex1 = origin.x + (W - origin.x) / Z0;
+      const ey0 = origin.y - origin.y / Z0, ey1 = origin.y + (H - origin.y) / Z0;
+      const EW = ex1 - ex0, EH = ey1 - ey0;
+      const cols = Math.ceil(EW / cell) + 1;
+      const rows = Math.ceil(EH / cell) + 1;
       const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y));
-      const types = { rose: 0.3, blossom: 0.4, dahlia: 0.3 };
+      const types = { peony: 0.3, rose: 0.2, hydrangea: 0.16, lily: 0.14, blossom: 0.14, dahlia: 0.06 };
       const pals = { crimson: 0.2, wine: 0.16, ivory: 0.24, champagne: 0.08, blush: 0.16, petal: 0.16 };
-      const SPREAD = 950;
+      const SPREAD = 1050;
       const list = [];
 
       function add(x, y, size, delay, typeTable) {
@@ -165,18 +197,27 @@
       // base layer — a jittered grid guarantees full coverage
       for (let cy = 0; cy < rows; cy++) {
         for (let cx = 0; cx < cols; cx++) {
-          const x = (cx + (cy % 2 ? 0.5 : 0) + (r() - 0.5) * 0.5) * cell;
-          const y = (cy + (r() - 0.5) * 0.5) * cell;
+          const x = ex0 + (cx + (cy % 2 ? 0.5 : 0) + (r() - 0.5) * 0.5) * cell;
+          const y = ey0 + (cy + (r() - 0.5) * 0.5) * cell;
           add(x, y, base * (0.85 + r() * 0.45), 0);
         }
       }
       // depth layer — fewer, larger blooms that arrive a beat later
-      const big = Math.round((W * H) / (base * base) * 0.5) + 3;
-      for (let i = 0; i < big; i++) add(r() * W, r() * H, base * (1.15 + r() * 0.35), 200);
+      const big = Math.round((EW * EH) / (base * base) * 0.5) + 3;
+      for (let i = 0; i < big; i++) add(ex0 + r() * EW, ey0 + r() * EH, base * (1.15 + r() * 0.35), 200, { peony: 0.55, rose: 0.25, hydrangea: 0.2 });
       // a few delicate blossoms on top
-      const small = Math.round((W * H) / (base * base) * 0.9) + 4;
-      for (let i = 0; i < small; i++) add(r() * W, r() * H, base * (0.38 + r() * 0.2), 380, { blossom: 0.7, bud: 0.3 });
+      const small = Math.round((EW * EH) / (base * base) * 0.9) + 4;
+      for (let i = 0; i < small; i++) add(ex0 + r() * EW, ey0 + r() * EH, base * (0.38 + r() * 0.2), 380, { blossom: 0.7, bud: 0.3 });
 
+      // keep only flowers the camera will actually show: once a flower is
+      // off-screen as it opens, the zoom only carries it further out
+      const kept = list.filter(function (f) {
+        const z = zoomAt(f.start + f.dur * 0.3), m = f.size * 0.55;
+        const sx = origin.x + (f.x - origin.x) * z, sy = origin.y + (f.y - origin.y) * z;
+        return sx > -m && sx < W + m && sy > -m && sy < H + m;
+      });
+      list.length = 0;
+      Array.prototype.push.apply(list, kept);
       list.sort(function (a, b) { return a.start - b.start; });
 
       // loose petals drifting outward from the centre
@@ -207,17 +248,19 @@
       const now = ts - t0;
 
       // bake finished flowers into the static layer (keeps frames cheap)
-      bctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      bctx.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
       while (bakedIndex < flowers.length && now >= flowers[bakedIndex].start + flowers[bakedIndex].dur) {
         const f = flowers[bakedIndex];
         F.drawFlower(bctx, f, f.start + f.dur + 1);
         bakedIndex++;
       }
 
+      const zt = "scale(" + zoomAt(now).toFixed(4) + ")";
+      canvas.style.transform = zt;
+      baked.style.transform = zt;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
-      ctx.drawImage(baked, 0, 0);
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
       for (let i = bakedIndex; i < flowers.length; i++) {
         const f = flowers[i];
         if (f.start > now) break;
@@ -241,16 +284,17 @@
     }
 
     return {
-      start: function (origin) {
+      start: function (o) {
         resize();
         F.warm();
-        flowers = plan(origin);
+        origin = o;
+        flowers = plan(o);
+        place(flowers);
         bakedIndex = 0;
         running = true;
         t0 = performance.now();
         raf = requestAnimationFrame(frame);
-        const last = flowers.reduce(function (m, f) { return Math.max(m, f.start + f.dur * 0.8); }, 0);
-        return last;
+        return flowers.reduce(function (m, f) { return Math.max(m, f.start + f.dur * 0.8); }, 0);
       },
       stop: function () {
         running = false;
@@ -264,18 +308,13 @@
     const root = document.getElementById("opening");
     const env = document.getElementById("openingEnvelope");
     const canvas = document.getElementById("bloomCanvas");
-    const skip = document.getElementById("skipOpening");
+    const bakedCanvas = document.getElementById("bloomBaked");
     const hero = document.getElementById("heroFlower");
-    const content = window.GIFT_CONTENT || {};
     let flood = null;
     let run = 0;               // id of the sequence currently allowed to act
     let finished = false;
     let doneTimer = 0;
 
-    if (content.opening) {
-      document.getElementById("openingLine").textContent = content.opening.line;
-      document.getElementById("openingAddress").textContent = content.opening.addressedTo;
-    }
     buildHeroFlower(hero);
 
     function finish() {
@@ -289,7 +328,7 @@
         if (flood) flood.stop();
         root.classList.add("is-gone");
         opts.onDone && opts.onDone();
-      }, reduceMotion ? 450 : 1150);
+      }, reduceMotion ? 450 : 1250);
     }
 
     async function play() {
@@ -305,6 +344,8 @@
         return;
       }
 
+      // prepare every flower image now, while the envelope is still settling
+      setTimeout(function () { if (alive()) F.warm(); }, 60);
       // let the envelope settle in (and the lettering font arrive)
       await Promise.race([
         Promise.all([wait(550), document.fonts ? document.fonts.ready : null]),
@@ -327,16 +368,15 @@
       // flood: bloom outward from the flower's head
       const head = hero.querySelector(".hf-head").getBoundingClientRect();
       const origin = { x: head.left + head.width / 2, y: head.top + head.height / 2 };
-      flood = createFlood(canvas);
+      flood = createFlood(canvas, bakedCanvas);
       root.classList.add("is-flooding");
       const total = flood.start(origin);
       setTimeout(function () { if (alive()) root.classList.add("is-deep"); }, total * 0.4);
-      // part the flowers as soon as the screen is covered
-      await wait(total * 0.78);
+      // hold the full field of flowers for a breath while the camera drifts
+      await wait(total + 420);
       if (alive()) finish();
     }
 
-    skip.addEventListener("click", finish);
 
     // start on its own once the page has painted
     requestAnimationFrame(function () { requestAnimationFrame(play); });
@@ -350,16 +390,18 @@
         flood = null;
         finished = false;
         root.className = "opening";
-        const c = canvas.getContext("2d");
-        c.setTransform(1, 0, 0, 1, 0, 0);
-        c.clearRect(0, 0, canvas.width, canvas.height);
+        [canvas, bakedCanvas].forEach(function (cv) {
+          const c = cv.getContext("2d");
+          c.setTransform(1, 0, 0, 1, 0, 0);
+          c.clearRect(0, 0, cv.width, cv.height);
+          cv.style.transform = "";
+        });
         // restart CSS animations on the envelope and hero flower
         hero.innerHTML = "";
         buildHeroFlower(hero);
         env.style.animation = "none";
         void env.offsetWidth;
         env.style.animation = "";
-        setTimeout(function () { skip.focus({ preventScroll: true }); }, 50);
         requestAnimationFrame(function () { requestAnimationFrame(play); });
       }
     };

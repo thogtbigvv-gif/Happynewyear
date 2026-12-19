@@ -38,7 +38,6 @@
     function fill(i) {
       const L = content.letters[i];
       const esc = window.Tree.escapeHtml;
-      document.getElementById("readerEnvLabel").textContent = L.label;
       document.getElementById("paperNo").textContent = (ROMAN[i] || String(i + 1));
       document.getElementById("paperLabel").textContent = L.label;
       document.getElementById("paperDate").textContent = L.date || "";
