@@ -5,7 +5,8 @@
  *  2. the seal lifts and the flap opens
  *  3. a flower rises out of the envelope and blooms (SVG)
  *  4. flowers bloom outward until they fill the screen (canvas)
- *  5. the flowers part from the centre and reveal the room
+ *  5. the flowers part from the centre: each one drifts outward, sinks
+ *     slowly, turns a little and fades, and the room appears through them
  */
 (function () {
   "use strict";
@@ -112,7 +113,9 @@
   // CSS transform on both, so the GPU does the scaling.
   // pre-rendered blooms, keyed by size + type + palette
   let blooms = {}, bloomRc = 0;
-  const BLOOM_TYPES = ["peony", "rose", "lily", "blossom", "dahlia", "bud"];
+  // (hydrangeas open from their own drawing, but get an image too for the
+  // moment the flowers scatter)
+  const BLOOM_TYPES = ["peony", "rose", "lily", "blossom", "dahlia", "bud", "hydrangea"];
 
   function createFlood(canvas, baked) {
     const ctx = canvas.getContext("2d");
@@ -121,7 +124,7 @@
     let flowers = [], petals = [];
     let bakedIndex = 0, raf = 0, t0 = 0, running = false;
     let origin = { x: 0, y: 0 };
-    let bx = 0, by = 0;                 // where the canvases sit, in page px
+    let bx = 0, by = 0, bw = 0, bh = 0; // where the canvases sit, in page px
     let dirty = [];                     // rects painted on the active canvas last frame
     const Z0 = 0.55, zoomT = 2100, DRIFT = 0.024 / 1000;
     // the bouquet grows toward the viewer while the camera keeps a slow,
@@ -149,7 +152,7 @@
         x1 = Math.max(x1, f.x + m); y1 = Math.max(y1, f.y + m);
       });
       bx = Math.floor(x0); by = Math.floor(y0);
-      const bw = Math.ceil(x1) - bx, bh = Math.ceil(y1) - by;
+      bw = Math.ceil(x1) - bx; bh = Math.ceil(y1) - by;
       [canvas, baked].forEach(function (c) {
         c.width = Math.round(bw * dpr);
         c.height = Math.round(bh * dpr);
@@ -192,7 +195,7 @@
     // the flowers nearest the start keep their full petal-by-petal opening;
     // the rest, which fly past quickly, open from a pre-rendered image
     function paint(c, f, now) {
-      const img = !f.full && blooms[f.type + ":" + f.palette];
+      const img = !f.full && f.type !== "hydrangea" && blooms[f.type + ":" + f.palette];
       if (img) F.drawBloom(c, f, now, img);
       else F.drawFlower(c, f, now);
     }
@@ -331,8 +334,102 @@
       raf = requestAnimationFrame(frame);
     }
 
+    // ── the farewell: the field comes apart from the centre ──
+    // The biggest flowers on screen become loose blooms of their own: each
+    // drifts gently away from the middle, sinks with a little sway, turns,
+    // shrinks a touch and fades, the ones near the centre first. Behind
+    // them the rest of the field softly fades into the room. Each bloom is
+    // drawn once, while the field is holding still; after that only
+    // position and opacity change, which the GPU does, so it stays smooth
+    // even on a slow phone.
+    let parting = null;
+    function prepareScatter(host) {
+      if (parting) return;
+      const now0 = performance.now() - t0;
+      const z = zoomAt(now0);
+      const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y)) || 1;
+      const r = F.rand(1231);
+      const sd = Math.min(dpr, 1.25);
+      const layer = document.createElement("div");
+      layer.className = "bloom-parting";
+      const items = [];
+      // only what is actually on screen (the canvases reach past it), and of
+      // that only the largest blooms, kept in their drawing order
+      const onScreen = flowers.filter(function (f) {
+        if (f.start > now0) return false;
+        const m = f.size * 0.5;
+        const sx = origin.x + (f.x - origin.x) * z, sy = origin.y + (f.y - origin.y) * z;
+        return sx > -m && sx < W + m && sy > -m && sy < H + m;
+      });
+      const cap = W < 700 ? 30 : 48;
+      const chosen = new Set(onScreen.slice().sort(function (a, b) { return b.size - a.size; }).slice(0, cap));
+      onScreen.forEach(function (f) {
+        if (!chosen.has(f)) return;
+        const img = blooms[f.type + ":" + f.palette];
+        const R = f.size / 2;
+        const w = img ? img.width * (R / img.Rc) : f.size * 1.6;
+        const c = document.createElement("canvas");
+        c.width = c.height = Math.max(2, Math.round(w * sd));
+        const g = c.getContext("2d");
+        if (img) g.drawImage(img, 0, 0, c.width, c.height);
+        else {
+          g.setTransform(sd, 0, 0, sd, 0, 0);
+          F.drawFlower(g, Object.assign({}, f, { x: w / 2, y: w / 2, rot: 0, noShadow: true }), f.start + f.dur);
+        }
+        c.style.width = c.style.height = w.toFixed(1) + "px";
+        c.style.left = (f.x - w / 2).toFixed(1) + "px";
+        c.style.top = (f.y - w / 2).toFixed(1) + "px";
+        c.style.transform = "rotate(" + f.rot.toFixed(3) + "rad)";
+        layer.appendChild(c);
+        const dx = f.x - origin.x, dy = f.y - origin.y, d = Math.hypot(dx, dy) || 1;
+        items.push({
+          el: c, rot: f.rot,
+          delay: Math.min(1, d / maxD) * 560 + r() * 240,
+          life: 1250 + r() * 500,
+          // outward, a little more sideways than up or down
+          ox: (dx / d) * (26 + r() * 54), oy: (dy / d) * (14 + r() * 30),
+          fall: 70 + r() * 110, spin: (r() - 0.5) * 0.9, sway: 4 + r() * 7, ph: r() * 6.28
+        });
+      });
+      layer.style.visibility = "hidden";
+      host.appendChild(layer);
+      parting = { layer: layer, items: items };
+    }
+    function scatter(host) {
+      running = false;
+      cancelAnimationFrame(raf);
+      prepareScatter(host);
+      const layer = parting.layer;
+      // the blooms take the field's place, at the camera's last zoom
+      layer.style.transformOrigin = origin.x + "px " + origin.y + "px";
+      layer.style.transform = "scale(" + zoomAt(performance.now() - t0).toFixed(5) + ")";
+      layer.style.visibility = "";
+      // the rest of the field fades softly behind them; the active canvas
+      // now only holds the loose petals, which fade too
+      baked.classList.add("is-parting");
+      canvas.classList.add("is-parting");
+      let end = 0;
+      parting.items.forEach(function (it) {
+        const frames = [];
+        for (let k = 0; k <= 8; k++) {
+          const u = k / 8, e = u * u * (3 - 2 * u);
+          const x = it.ox * e + Math.sin(it.ph + u * 3.2) * it.sway * u;
+          const y = it.oy * e + it.fall * u * u;
+          frames.push({
+            transform: "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + (it.rot + it.spin * e).toFixed(3) + "rad) scale(" + (1 - 0.14 * e).toFixed(3) + ")",
+            opacity: Math.max(0, 1 - Math.pow(u, 1.35) * (1.6 - 0.6 * u)).toFixed(3)
+          });
+        }
+        it.el.animate(frames, { duration: it.life, delay: it.delay, fill: "both", easing: "linear" });
+        end = Math.max(end, it.delay + it.life);
+      });
+      return end + 60;
+    }
+
     return {
       prepare: prepare,
+      prepareScatter: prepareScatter,
+      scatter: scatter,
       start: function (o) {
         resize();
         F.warm();
@@ -373,8 +470,9 @@
       if (finished) return;
       finished = true;
       run++;                   // any pending step of the sequence stops here
-      // freeze the field as it is (no work at all), then let it fall away
-      if (flood) flood.stop();
+      // the field comes apart from the centre and fades into the room
+      const dur = flood && !reduceMotion ? flood.scatter(canvas.parentNode) : 450;
+      root.style.setProperty("--leave", dur + "ms");
       root.classList.add("is-leaving");
       opts.onReveal && opts.onReveal();
       clearTimeout(doneTimer);
@@ -382,7 +480,7 @@
         if (flood) { flood.stop(); flood.release(); }
         root.classList.add("is-gone");
         opts.onDone && opts.onDone();
-      }, reduceMotion ? 450 : 1500);
+      }, dur);
     }
 
     async function play() {
@@ -426,8 +524,12 @@
       root.classList.add("is-flooding");
       const total = flood.start(origin);
       setTimeout(function () { if (alive()) root.classList.add("is-deep"); }, total * 0.4);
-      // hold the full field of flowers for a breath while the camera drifts
-      await wait(total + 420);
+      // hold the full field of flowers for a breath while the camera drifts;
+      // meanwhile each bloom is readied for the farewell
+      await wait(total + 80);
+      if (!alive()) return;
+      flood.prepareScatter(canvas.parentNode);
+      await wait(340);
       if (alive()) finish();
     }
 

@@ -4,12 +4,16 @@
  *  shows or hints at the code; a wrong code shakes the boxes gently, says so
  *  and clears them. Once a letter has been opened it stays open for the rest
  *  of the visit.
+ *  On phones the keyboard is not raised by itself: it appears when the
+ *  boxes are tapped. After the right code the keyboard goes down first, the
+ *  seal lifts, and only then does the letter fly in, so nothing jumps.
  */
 (function () {
   "use strict";
 
   const LEN = 6;
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const touch = window.matchMedia("(pointer: coarse)");
   const WRONG = "Нууц үг буруу байна. Дахин оролдоно уу.";
 
   function codeOf(letter) {
@@ -26,11 +30,14 @@
     const card = $("lockCard");
     const box = $("lockDigits");
     const err = $("lockError");
-    const label = $("lockLabel");
     const letters = window.GIFT_CONTENT.letters;
     const unlocked = new Set();
     const inputs = [];
     let current = -1, source = null, then = null, checking = false, hideTimer = 0, checkTimer = 0;
+    // a tap anywhere on the row of boxes goes to the next box to fill
+    box.addEventListener("click", function (e) {
+      if (e.target === box && !checking) focusAt(firstEmpty());
+    });
 
     for (let k = 0; k < LEN; k++) {
       const inp = document.createElement("input");
@@ -151,11 +158,15 @@
         if (ok) {
           card.classList.add("is-right");
           unlocked.add(current);
+          // the phone keyboard goes down now, before anything moves
+          const a = document.activeElement;
+          if (a && root.contains(a)) a.blur();
+          card.focus({ preventScroll: true });
           const i = current, btn = source, cb = then;
           checkTimer = setTimeout(function () {
             close(false, true);
             cb && cb(i, btn);
-          }, reduceMotion ? 0 : 280);
+          }, reduceMotion ? 0 : 480);
           return;
         }
         err.textContent = WRONG;
@@ -178,11 +189,13 @@
       reset();
       err.textContent = "";
       card.classList.remove("is-wrong", "is-right");
-      label.textContent = letters[i] ? letters[i].label : "";
+      root.classList.remove("is-handoff");
       root.hidden = false;
       document.body.classList.add("is-reading");
-      // focus inside the tap itself, so phones raise the number keyboard
-      focusAt(0);
+      // with a mouse and keyboard, type straight away; on a phone the card
+      // opens calmly and the keyboard comes up only when the boxes are tapped
+      if (touch.matches) card.focus({ preventScroll: true });
+      else focusAt(0);
       void root.offsetWidth;
       root.classList.add("is-visible");
     }
@@ -192,6 +205,8 @@
       if (root.hidden || !root.classList.contains("is-visible")) return;
       clearTimeout(checkTimer);
       checking = false;
+      // handing over to the letter: its own backdrop takes over this one
+      root.classList.toggle("is-handoff", !!handoff);
       root.classList.remove("is-visible");
       const a = document.activeElement;
       if (a && root.contains(a)) a.blur();
@@ -201,7 +216,7 @@
         root.hidden = true;
         reset();
         if (!handoff && document.getElementById("reader").hidden) document.body.classList.remove("is-reading");
-      }, reduceMotion ? 0 : 320);
+      }, reduceMotion ? 0 : 560);
       current = -1;
     }
 
@@ -213,7 +228,7 @@
       if (root.hidden || !root.classList.contains("is-visible")) return;
       if (e.key === "Escape") { e.preventDefault(); close(true); return; }
       if (e.key === "Tab") {
-        const f = [card.querySelector(".lock__close")].concat(inputs);
+        const f = [card.querySelector(".lock__close")].concat(inputs.slice(0, firstEmpty() + 1));
         const at = f.indexOf(document.activeElement);
         if (e.shiftKey && at <= 0) { e.preventDefault(); f[f.length - 1].focus(); }
         else if (!e.shiftKey && (at === f.length - 1 || at < 0)) { e.preventDefault(); f[0].focus(); }

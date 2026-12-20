@@ -252,7 +252,50 @@
     const c = window.GIFT_CONTENT.secret;
     document.getElementById("secretTitle").textContent = c.title;
     document.getElementById("secretText").textContent = c.text;
-    let source = null, state = "closed", timer = 0;
+    // without a title the card is named by its countdown
+    if (!c.title) card.setAttribute("aria-labelledby", "secretCount");
+    let source = null, state = "closed", timer = 0, tick = 0;
+
+    // ── the pocket watch counts down to the New Year (1 January, 00:00,
+    // on the visitor's own clock). On New Year's Day itself it rests at zero.
+    const units = {};
+    root.querySelectorAll("[data-u]").forEach(function (b) { units[b.dataset.u] = b; });
+    function remaining(now) {
+      if (now.getMonth() === 0 && now.getDate() === 1) return 0;
+      return new Date(now.getFullYear() + 1, 0, 1).getTime() - now.getTime();
+    }
+    const pad = (n) => (n < 10 ? "0" : "") + n;
+    // the watch face: twelve marks, and hands that keep the visitor's time
+    const ticks = root.querySelector(".secret__ticks");
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2, big = k % 3 === 0;
+      const r1 = big ? 30 : 32.5, r2 = 36.5;
+      const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+      l.setAttribute("x1", (50 + Math.sin(a) * r1).toFixed(2)); l.setAttribute("y1", (68 - Math.cos(a) * r1).toFixed(2));
+      l.setAttribute("x2", (50 + Math.sin(a) * r2).toFixed(2)); l.setAttribute("y2", (68 - Math.cos(a) * r2).toFixed(2));
+      l.setAttribute("stroke-width", big ? "1.8" : "1");
+      ticks.appendChild(l);
+    }
+    const hands = { h: root.querySelector(".sw-hour"), m: root.querySelector(".sw-min"), s: root.querySelector(".sw-sec") };
+    function setHands(now) {
+      const sec = now.getSeconds(), min = now.getMinutes() + sec / 60, hr = (now.getHours() % 12) + min / 60;
+      hands.h.style.transform = "rotate(" + (hr * 30).toFixed(2) + "deg)";
+      hands.m.style.transform = "rotate(" + (min * 6).toFixed(2) + "deg)";
+      hands.s.style.transform = "rotate(" + sec * 6 + "deg)";
+    }
+    function render() {
+      setHands(new Date());
+      const left = Math.max(0, Math.floor(remaining(new Date()) / 1000));
+      const v = { d: String(Math.floor(left / 86400)), h: pad(Math.floor(left / 3600) % 24), m: pad(Math.floor(left / 60) % 60), s: pad(left % 60) };
+      for (const k in v) if (units[k].textContent !== v[k]) units[k].textContent = v[k];
+    }
+    // tick on each new second while the note is open, and only then
+    function startTicking() {
+      clearTimeout(tick);
+      render();
+      tick = setTimeout(startTicking, 1000 - (Date.now() % 1000) + 5);
+    }
+    function stopTicking() { clearTimeout(tick); tick = 0; }
 
     function burst(x, y) {
       const n = reduceMotion ? 0 : 18;
@@ -281,6 +324,7 @@
       const r = btn.getBoundingClientRect();
       btn.classList.add("is-found");
       burst(r.left + r.width / 2, r.bottom - r.width * 0.4);
+      startTicking();
       timer = setTimeout(function () {
         state = "open";
         root.hidden = false;
@@ -297,6 +341,7 @@
       source && source.focus({ preventScroll: true });
       timer = setTimeout(function () {
         state = "closed";
+        stopTicking();
         root.hidden = true;
         document.body.classList.remove("is-reading");
       }, reduceMotion ? 0 : 450);
