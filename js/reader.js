@@ -70,7 +70,8 @@
       document.getElementById("paperDate").textContent = L.date || "";
       document.getElementById("paperDate").hidden = !L.date;
       document.getElementById("paperGreeting").textContent = L.greeting || "";
-      document.getElementById("paperBody").innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
+      const bodyEl = document.getElementById("paperBody");
+      bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
       document.getElementById("paperSignoff").textContent = L.signoff || "";
       document.getElementById("paperSignature").textContent = L.signature || "";
       scroller.scrollTop = 0;

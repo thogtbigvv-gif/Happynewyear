@@ -152,6 +152,7 @@
 
   let closeTimer = 0;
   function openPlayer() {
+    music.warm();
     clearTimeout(closeTimer);
     panel.hidden = false;
     void panel.offsetWidth;            // let the opening transition run
@@ -191,7 +192,7 @@
     // only once the room is lit, and not over an open letter or note
     if (!home.classList.contains("is-lit") || !$("reader").hidden || !$("secret").hidden) return;
     fireworks = fireworks || window.Fireworks({
-      onFading: function () { body.classList.remove("is-fireworks"); },
+      onFading: function () { body.classList.remove("is-fireworks"); music.duck(false); },
       onEnd: function () {
         btn.removeAttribute("aria-disabled");
         const a = document.activeElement;
@@ -203,6 +204,7 @@
     // the music player's mute also silences the fireworks
     if (fireworks.play(music.muted)) {
       body.classList.add("is-fireworks");
+      music.duck(true);                    // the song steps back for the show
       btn.setAttribute("aria-disabled", "true");
     }
   }

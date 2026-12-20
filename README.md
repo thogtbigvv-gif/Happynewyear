@@ -49,12 +49,14 @@ assets/music/       album cover
 ## Notes
 
 - Palette: deep wine `#51252F`, burgundy `#67313B` and muted wine `#793F49`. These three are the room itself: muted wine at its heart, burgundy, then deep wine at the edges, with warm candlelight from the tree, soft shadows and a fine grain; warm cream `#E9D8C8`, dusty rose `#A77B70`, muted champagne `#D6B98D`, soft beige `#C69B82` and forest green `#344137` as accents. They are CSS variables at the top of `css/style.css`.
-- Fonts: Cormorant Garamond (headings and display), Manrope (reading text and labels) and Bad Script (letter signatures only). All three include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
+- Fonts: Cormorant Garamond (headings and display), EB Garamond (the letters), Manrope (labels) and Bad Script (handwritten greetings and signatures). All four include the full Mongolian Cyrillic alphabet, Ө ө Ү ү included. If you swap a font, check it has these letters, or those words fall back to a different font.
 - The interface text that isn't in `content.js` (button and screen-reader labels) is in `index.html`, `js/main.js`, `js/tree.js` and `js/reader.js`.
 - Works on phones, tablets (iPad) and desktops, in portrait and landscape.
 - Respects the visitor's *reduce motion* setting: the opening becomes a short fade (under two seconds) and letters simply fade in.
 - Keyboard friendly: Tab to the star or an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
 - After every letter has been read, the little pocket watch on the tree glows faintly. It holds the secret note.
+- Music: the song starts loading when the player is opened, so play is quick. It fades in and out rather than cutting, and steps back to a lower volume while the fireworks play. iPhones and iPads don't let a web page set a song's volume, so there it simply starts and stops; the built-in music box fades and steps back everywhere.
+- Letters: each opens as a sheet of warm cream stationery: an even tone with a fine grain and barely-there clouding, the two folds it kept from the envelope, a soft aged edge and thin gilt flourishes in the corners. The greeting and signature are handwritten (Bad Script), the letter itself is set in EB Garamond with indented paragraphs, and the closing sits to the right as in a hand-written letter. A long letter scrolls inside the sheet, its words fading softly at the top and bottom edges. The letter's `label` appears small at the top; leave it empty to hide it.
 - Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, the flower flood paints most blooms from pre-rendered images, and at the end the frozen field of flowers simply slides down off the screen and fades, rather than animating a blur.
 
 ## Хасагдсан, дахин нэмэхгүй зүйлс · Removed on purpose — do not add back
