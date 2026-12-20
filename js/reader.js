@@ -141,10 +141,10 @@
       ], { duration: 450, easing: "cubic-bezier(.4,0,.6,1)" });
       paper.style.opacity = "";
       await anim(paper, [
-        { opacity: 0, transform: "perspective(1400px) translateY(-30px) rotateX(-62deg) scale(.82)" },
-        { opacity: 1, offset: 0.35 },
-        { opacity: 1, transform: "perspective(1400px) translateY(0) rotateX(0) scale(1)" }
-      ], { duration: 560, fill: "none", easing: "cubic-bezier(.2,.75,.2,1)" });
+        { opacity: 0, transform: "perspective(1600px) translateY(-18px) rotateX(-26deg) scale(.94)" },
+        { opacity: 1, offset: 0.4 },
+        { opacity: 1, transform: "perspective(1600px) translateY(0) rotateX(0) scale(1)" }
+      ], { duration: 720, fill: "none", easing: "cubic-bezier(.22,.8,.24,1)" });
 
       paper.focus({ preventScroll: true });
       busy = false;
@@ -201,16 +201,16 @@
 
       // the letter folds back toward the envelope…
       const fold = anim(paper, [
-        { opacity: 1, transform: "perspective(1400px) rotateX(0) scale(1)" },
-        { opacity: 0, transform: "perspective(1400px) translateY(-18px) rotateX(-55deg) scale(.84)" }
-      ], { duration: 320, easing: "cubic-bezier(.4,0,.7,.2)" });
+        { opacity: 1, transform: "perspective(1600px) rotateX(0) scale(1)" },
+        { opacity: 0, transform: "perspective(1600px) translateY(-12px) rotateX(-24deg) scale(.95)" }
+      ], { duration: 400, easing: "cubic-bezier(.45,0,.55,1)" });
       env.getAnimations && env.getAnimations().forEach((a) => a.cancel());
       env.style.opacity = "1";
-      await wait(90);
+      await wait(110);
       await anim(env, [
-        { opacity: 0, transform: "translateY(60px) scale(.94)" },
+        { opacity: 0, transform: "translateY(44px) scale(.96)" },
         { opacity: 1, transform: "translateY(0) scale(1)" }
-      ], { duration: 260 });
+      ], { duration: 340 });
       await fold;
 
       // …slides in, the flap closes and the seal returns…
@@ -252,7 +252,7 @@
     const c = window.GIFT_CONTENT.secret;
     document.getElementById("secretTitle").textContent = c.title;
     document.getElementById("secretText").textContent = c.text;
-    let source = null;
+    let source = null, state = "closed", timer = 0;
 
     function burst(x, y) {
       const n = reduceMotion ? 0 : 18;
@@ -272,31 +272,42 @@
       }
     }
 
-    async function open(btn) {
+    function open(btn) {
+      // one note at a time; a second tap while it opens is ignored
+      if (state === "opening" || state === "open") return;
+      clearTimeout(timer);
+      state = "opening";
       source = btn;
       const r = btn.getBoundingClientRect();
       btn.classList.add("is-found");
       burst(r.left + r.width / 2, r.bottom - r.width * 0.4);
-      await wait(reduceMotion ? 0 : 420);
-      root.hidden = false;
-      document.body.classList.add("is-reading");
-      requestAnimationFrame(() => root.classList.add("is-visible"));
-      card.focus({ preventScroll: true });
+      timer = setTimeout(function () {
+        state = "open";
+        root.hidden = false;
+        document.body.classList.add("is-reading");
+        void root.offsetWidth;
+        root.classList.add("is-visible");
+        card.focus({ preventScroll: true });
+      }, reduceMotion ? 0 : 420);
     }
-    async function close() {
+    function close() {
+      if (state !== "open") return;
+      state = "closing";
       root.classList.remove("is-visible");
-      await wait(450);
-      root.hidden = true;
-      document.body.classList.remove("is-reading");
       source && source.focus({ preventScroll: true });
+      timer = setTimeout(function () {
+        state = "closed";
+        root.hidden = true;
+        document.body.classList.remove("is-reading");
+      }, reduceMotion ? 0 : 450);
     }
     root.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(); });
     document.addEventListener("keydown", (e) => {
-      if (root.hidden) return;
+      if (state !== "open") return;
       if (e.key === "Escape") close();
       if (e.key === "Tab") { e.preventDefault(); root.querySelector(".secret__close").focus(); }
     });
-    return { open: open };
+    return { open: open, get isOpen() { return state !== "closed"; } };
   }
 
   window.Reader = Reader;

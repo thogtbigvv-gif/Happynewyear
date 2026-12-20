@@ -22,6 +22,10 @@
  *    echoing off the night, crackle and sizzle timed to what is seen.
  *    It only starts from the tap on the star; without audio the show runs
  *    silently.
+ *  • Each show is a variation on the same score (see compose()): mirrored
+ *    or not, shells shifted, swapped for related kinds and colours, some
+ *    launched at a slant. Light is a soft bloom, never a hard white flash.
+ *  • A close button (and Escape) ends the show at any moment.
  *  • With "reduce motion" nothing flies: a few still bursts glow and fade.
  */
 (function () {
@@ -342,6 +346,60 @@
   ];
   const SHOW_END = 13.6;        // seconds: the sky fades back to the room from here
 
+  // ── no two shows alike ──
+  // Every run takes the score above and varies it: the whole show may be
+  // mirrored, shells drift a little in time and place, some swap for a
+  // related kind or a neighbouring colour, a few launch at a slant, and a
+  // couple of small extra shells fill the gaps. Shells that answer each
+  // other across the sky (same kind, height and size) stay a matching pair.
+  const VARIANT = {
+    peony: ["peony", "peony", "split", "chrysanthemum"],
+    chrysanthemum: ["chrysanthemum", "chrysanthemum", "crossette", "split"],
+    ring: ["ring", "ring", "crossette"],
+    doublebreak: ["doublebreak", "doublebreak", "multibreak"],
+    multibreak: ["multibreak", "multibreak", "doublebreak", "crossette"]
+  };
+  const NEAR = {
+    gold: ["champagne"], champagne: ["gold", "white"], red: ["rose"], rose: ["red", "champagne"],
+    white: ["champagne", "sea"], sea: ["white"]
+  };
+  const pick = (a) => a[Math.floor(rnd() * a.length)];
+  function compose() {
+    const mirror = rnd() < 0.5, pairs = {}, out = [];
+    SHOW.forEach(function (e, n) {
+      const finale = e[0] >= 7.5;
+      let kind = e[1], c1 = e[5], c2 = e[6];
+      if (kind !== "grand") {
+        const key = kind + e[3] + e[4];
+        if (!pairs[key]) {
+          pairs[key] = {
+            kind: VARIANT[kind] && rnd() < 0.45 ? pick(VARIANT[kind]) : kind,
+            c1: NEAR[c1] && rnd() < 0.3 ? pick(NEAR[c1]) : c1,
+            c2: NEAR[c2] && rnd() < 0.4 ? pick(NEAR[c2]) : c2
+          };
+        }
+        kind = pairs[key].kind; c1 = pairs[key].c1; c2 = pairs[key].c2;
+      }
+      let x = clamp(e[2] + R(-0.04, 0.04), 0.06, 0.94);
+      if (mirror) x = 1 - x;
+      // launch point: mostly straight up; some at a slant; the finale fans out
+      let lx = 0;
+      if (finale) lx = (0.5 - x) * R(0.18, 0.3);
+      else if (rnd() < 0.35) lx = R(0.05, 0.12) * (x < 0.5 ? 1 : -1) * (rnd() < 0.7 ? 1 : -1);
+      out.push([
+        Math.max(0, e[0] + (n ? R(-0.08, 0.08) : 0)), kind, x,
+        clamp(e[3] + R(-0.03, 0.03), 0.18, 0.5), e[4] * R(0.95, 1.05), c1, c2, lx
+      ]);
+    });
+    // a couple of small shells in the quieter moments
+    const extra = 1 + Math.floor(rnd() * 2), small = ["peony", "split", "crossette", "chrysanthemum"];
+    const cols = ["gold", "champagne", "red", "rose", "white", "sea"];
+    for (let k = 0; k < extra; k++) {
+      out.push([R(1.6, 6.8), pick(small), R(0.12, 0.88), R(0.24, 0.42), R(0.58, 0.7), pick(cols), pick(cols), 0]);
+    }
+    return out.sort((a, b) => a[0] - b[0]);
+  }
+
   function Fireworks(opts) {
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const sky = document.getElementById("sky");
@@ -351,7 +409,8 @@
     const sound = Sound();
     let W = 0, H = 0, dpr = 1, unit = 1, q = 1, adapt = 1, budget = 4000, wind = 0;
     let running = false, raf = 0, last = 0, clock = 0, next = 0, ending = false, endTimer = 0, slowFrames = 0;
-    let wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9;
+    let wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9, show = SHOW;
+    const closeBtn = document.getElementById("skyClose");
     const pool = [], live = [], rockets = [], timers = [], flashes = [], smoke = [];
     const NB = NAMES.length * STEPS * NW;
     const buckets = [0, 1, 2, 3].map(function () { const a = []; for (let i = 0; i < NB; i++) a.push([]); return a; });
@@ -370,7 +429,8 @@
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      // three full-screen canvases: phones get a slightly lighter resolution
+      dpr = Math.min(window.devicePixelRatio || 1, Math.min(W, H) < 600 ? 1.25 : 1.5);
       canvases.forEach(function (c) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); });
       // a size-1 shell is about as wide as a phone screen and two thirds of a laptop's
       unit = Math.min(W * 0.47, H * 0.5);
@@ -384,7 +444,7 @@
     function spark(layer) {
       const p = pool.pop() || {};
       p.layer = layer; p.age = 0; p.tail = 0; p.w = 1; p.emit = 0; p.emitT = 0; p.emitRamp = 0; p.emitLife = 0;
-      p.strobe = 0; p.ph = rnd(); p.crackle = 0; p.still = 0; p.k = 2; p.g = 0;
+      p.strobe = 0; p.ph = rnd(); p.crackle = 0; p.split = 0; p.still = 0; p.k = 2; p.g = 0;
       live.push(p);
       return p;
     }
@@ -436,7 +496,7 @@
       },
       // a wide, two-layer ball of bright stars without tails
       peony: function (x, y, d, c1, c2, r) {
-        sphere(x, y, { n: count(280), d: d * 0.95, k: 2.7, life: R(1.7, 2.1), layer: SHARP, w: 3, ramp: c1, tail: 0.05, g: 0.55, spread: 0.1, vx0: r.vx * 0.2 });
+        sphere(x, y, { n: count(c1 === "white" ? 200 : 250), d: d * 0.95, k: 2.7, life: R(1.7, 2.1), layer: SHARP, w: c1 === "white" ? 2 : 3, ramp: c1, tail: 0.05, g: 0.55, spread: 0.1, vx0: r.vx * 0.2 });
         sphere(x, y, { n: count(120), d: d * 0.55, k: 2.9, life: 1.45, layer: SHARP, w: 2, ramp: c2 || "white", tail: 0.03, vx0: r.vx * 0.2 });
         return { flash: 0.9, sharp: 1 };
       },
@@ -485,7 +545,7 @@
         }
         later(0.38, function () {
           sphere(x, y + 6, { n: count(90), d: d * 0.42, k: 2.4, life: 1.6, layer: FAST, w: 1, ramp: c2 || "gold", strobe: 0.7 });
-          flash(x, y, d * 0.4, 0.5, 0.16);
+          flash(x, y, d * 0.4, 0.32, 0.18);
           sound.pop(panOf(x), 0.08);
         });
         return { flash: 0.8, sharp: 0.9 };
@@ -495,8 +555,8 @@
         sphere(x, y, { n: count(110), d: d * 0.5, k: 2.8, life: 1.3, layer: SHARP, w: 2, ramp: c1, tail: 0.03 });
         later(0.34, function () {
           sphere(x, y, { n: count(260), d: d * 1.05, k: 2.2, life: R(2.1, 2.5), layer: FAST, w: 1, ramp: c2 || "gold", g: 0.5, strobe: 0.72 });
-          flash(x, y, d * 0.7, 0.8, 0.22);
-          wash = Math.max(wash, 0.035);
+          flash(x, y, d * 0.7, 0.5, 0.24);
+          wash = Math.max(wash, 0.018);
           sound.boom(0.95, panOf(x), 0.12, 0.7);
         });
         return { flash: 0.6, sharp: 0.8 };
@@ -513,12 +573,32 @@
               n: count(60), d: d * R(0.26, 0.34), k: 3, life: 1.05, layer: SHARP, w: 1, ramp: small[(i + 1) % small.length], tail: 0.03,
               setup: function (p) { if (rnd() < 0.35) p.crackle = 1; }
             });
-            flash(bx, by, d * 0.3, 0.45, 0.14);
+            flash(bx, by, d * 0.3, 0.3, 0.16);
             sound.pop(panOf(bx), 0.06);
             sound.crackle(0.7, 40, panOf(bx), 0.06 + 0.9);
           });
         }
         return { flash: 0.8, sharp: 0.7 };
+      },
+      // stars that fly out, then each split into a small cross of four
+      crossette: function (x, y, d, c1, c2, r) {
+        const s2 = d * 0.75, ramp2 = RAMP[c2 || c1];
+        sphere(x, y, {
+          n: count(44), d: d * 0.66, k: 2.2, life: R(0.72, 0.86), layer: FAST, w: 2, ramp: c1, g: 0.35, spread: 0.08, vx0: r.vx * 0.2,
+          setup: function (p) { p.split = s2; p.splitRamp = ramp2; }
+        });
+        sphere(x, y, { n: count(36), d: d * 0.2, k: 3, life: 0.7, layer: SHARP, w: 1, ramp: "white", tail: 0.03 });
+        sound.crackle(0.6, 26, panOf(x), 0.8);
+        return { flash: 0.7, sharp: 0.7 };
+      },
+      // a peony split down a tilted line: one colour each side
+      split: function (x, y, d, c1, c2, r) {
+        const axis = R(0, TAU), a1 = RAMP[c1], a2 = RAMP[c2 && c2 !== c1 ? c2 : c1 === "white" ? "gold" : "white"];
+        sphere(x, y, {
+          n: count(300), d: d * 0.95, k: 2.6, life: R(1.8, 2.2), layer: SHARP, w: 3, ramp: c1, tail: 0.05, g: 0.55, spread: 0.1, vx0: r.vx * 0.2,
+          setup: function (p) { p.ramp = Math.cos(Math.atan2(p.vy, p.vx - r.vx * 0.2) - axis) > 0 ? a1 : a2; }
+        });
+        return { flash: 0.8, sharp: 0.9 };
       },
       // the finale: an enormous golden kamuro whose streams hang over the sky
       grand: function (x, y, d, c1, c2) {
@@ -528,7 +608,7 @@
         });
         sphere(x, y, { n: count(200), d: d * 0.58, k: 2.2, life: 2.4, layer: FAST, w: 1, ramp: c2 || "champagne", strobe: 0.7 });
         sphere(x, y, { n: count(60), d: d * 0.22, k: 2.6, life: 1.2, layer: SHARP, w: 2, ramp: "white", tail: 0.03 });
-        wash = Math.max(wash, 0.11);
+        wash = Math.max(wash, 0.05);
         sound.crackle(2.6, 30, panOf(x), 1.6);
         sound.hiss(4.2, panOf(x), 0.5, 0.016);
         return { flash: 1.6, sharp: 0.8 };
@@ -543,13 +623,15 @@
       // a tall phone screen has more sky below: let the shells climb less high
       const tall = 1 + clamp((H / W - 1) * 0.4, 0, 0.45);
       const fy = entry[3] * tall;
-      const x0 = W * (fx + R(-0.025, 0.025)), y0 = H + 8;
+      const x0 = W * (fx + (entry[7] || 0) + R(-0.025, 0.025)), y0 = H + 8;
       const tx = W * fx + R(-0.03, 0.03) * W, ty = H * (fy + R(-0.015, 0.015));
       // higher bursts take a little longer to get there
       const t = (0.72 + (1 - fy) * 0.6) * R(0.93, 1.07);
       const h = y0 - ty, g = (2 * h) / (t * t);
       rockets.push({
-        x: x0, y: y0, px: x0, py: y0, vx: (tx - x0) / t, vy: -g * t, g: g, t: t, age: 0,
+        x: x0, y: y0, px: x0, py: y0, bx: x0, vx: (tx - x0) / t, vy: -g * t, g: g, t: t, age: 0,
+        // some shells wobble a little on the way up, as real ones do
+        wob: rnd() < 0.4 ? R(1.5, 4) : 0, wf: R(9, 15),
         kind: kind, size: size, c1: entry[5], c2: entry[6], trailT: 0, smokeT: 0, w: kind === "palm" || kind === "grand" ? 3.2 : 2
       });
       sound.launch(t, panOf(x0), rnd() < 0.3, size > 1.2);
@@ -558,8 +640,9 @@
     function explode(r) {
       const size = r.size * R(0.96, 1.04), d = unit * size;
       const fx = KINDS[r.kind](r.x, r.y, d, r.c1, r.c2, r);
-      flash(r.x, r.y, d * 0.55 * fx.flash, 0.9, 0.2 + 0.08 * fx.flash);
-      if (size >= 0.95) wash = Math.max(wash, 0.03 + 0.03 * (size - 0.95));
+      // a soft bloom of light rather than a hard white flash
+      flash(r.x, r.y, d * 0.55 * fx.flash, 0.55, 0.24 + 0.08 * fx.flash);
+      if (size >= 0.95) wash = Math.max(wash, 0.016 + 0.02 * (size - 0.95));
       // light outruns sound: the bigger, higher shells boom a moment later
       sound.boom(Math.min(1.7, 0.55 + size * 0.5), panOf(r.x), 0.06 + size * 0.09, fx.sharp);
     }
@@ -598,8 +681,8 @@
 
       // choreography
       if (!ending) {
-        while (next < SHOW.length && clock >= SHOW[next][0]) {
-          const s = SHOW[next++];
+        while (next < show.length && clock >= show[next][0]) {
+          const s = show[next++];
           if (reduceMotion) { if (s[4] >= 1 && next % 2) stillBurst(s); }
           else fire(s);
         }
@@ -660,7 +743,8 @@
         r.px = r.x; r.py = r.y;
         r.age += dt;
         r.vy += r.g * dt;
-        r.x += r.vx * dt;
+        r.bx += r.vx * dt;
+        r.x = r.bx + (r.wob ? Math.sin(r.age * r.wf) * r.wob * (1 - r.age / r.t) : 0);
         r.y += r.vy * dt;
         fctx.strokeStyle = "rgba(255, 222, 168, 0.9)";
         fctx.lineWidth = r.w;
@@ -688,6 +772,15 @@
         const p = live[i];
         p.age += dt;
         if (p.age >= p.life) {
+          if (p.split) {
+            const a0 = Math.atan2(p.vy, p.vx) + R(0.5, 1.1);
+            for (let k = 0; k < 4 && live.length < budget * adapt; k++) {
+              const c = spark(SHARP), a = a0 + k * (TAU / 4);
+              c.x = c.px = p.x; c.y = c.py = p.y;
+              c.vx = Math.cos(a) * p.split + p.vx * 0.4; c.vy = Math.sin(a) * p.split + p.vy * 0.4;
+              c.k = 2.4; c.g = unit * 0.5; c.life = R(0.85, 1.15); c.ramp = p.splitRamp; c.w = 2; c.tail = 0.045;
+            }
+          }
           if (p.crackle) {
             for (let k = 0; k < 4 && live.length < budget * adapt; k++) {
               const c = spark(EMBER);
@@ -717,7 +810,7 @@
         if (p.layer === SLOW ? p.age < 0.12 : p.layer === FAST && p.age < 0.05) { p.px = p.x; p.py = p.y; continue; }
         const t = p.age / p.life;
         // glitter twinkles; dying stars flicker out
-        if (p.strobe && t > (p.strobe === 1 ? 0 : p.strobe) && ((p.age * 17 + p.ph) % 1) > 0.5) continue;
+        if (p.strobe && t > (p.strobe === 1 ? 0 : p.strobe) && ((p.age * 12 + p.ph) % 1) > 0.5) continue;
         const step = Math.min(STEPS - 1, Math.floor(t * STEPS) + (p.layer === SLOW ? 3 : p.layer === FAST ? 1 : 0));
         (buckets[p.layer][(p.ramp * STEPS + step) * NW + p.w]).push(p);
         if (p.layer === FAST) fastSeen = clock; else if (p.layer === SLOW) slowSeen = clock;
@@ -740,8 +833,8 @@
         }
         sctx.strokeStyle = COLORS[ramp][step];
         if (step < 6 && adapt > 0.7) {
-          sctx.globalAlpha = 0.16;
-          sctx.lineWidth = WIDTHS[w] * 3.2;
+          sctx.globalAlpha = 0.12;
+          sctx.lineWidth = WIDTHS[w] * 3;
           sctx.stroke();
           sctx.globalAlpha = 1;
         }
@@ -794,7 +887,12 @@
       }
     }
 
-    function onKey(e) { if (e.key === "Escape") finish(); }
+    function onKey(e) {
+      if (e.key === "Escape") { e.preventDefault(); finish(); }
+      // the sky covers the page: keep keyboard focus on its close button
+      else if (e.key === "Tab" && !ending) { e.preventDefault(); closeBtn && closeBtn.focus({ preventScroll: true }); }
+    }
+    if (closeBtn) closeBtn.addEventListener("click", function () { finish(); });
 
     function finish() {
       if (ending || !running) return;
@@ -824,6 +922,7 @@
         if (running) return false;           // one show at a time
         running = true; ending = false; clock = 0; next = 0; last = 0; slowFrames = 0; adapt = 1;
         wash = 0; fastKeep = slowKeep = 1; fastSeen = slowSeen = -9;
+        show = compose();
         wind = R(-0.04, 0.04) * Math.min(window.innerWidth, window.innerHeight);
         if (!muted) sound.start();           // inside the tap: sound is allowed
         if (!glow) {
@@ -836,6 +935,7 @@
         sky.hidden = false;
         void sky.offsetWidth;
         sky.classList.add("is-on");
+        closeBtn && closeBtn.focus({ preventScroll: true });
         raf = requestAnimationFrame(frame);
         return true;
       },
