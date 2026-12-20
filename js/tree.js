@@ -359,6 +359,8 @@
       b.addEventListener("click", function () {
         // a small tug on the thread before the envelope lifts away
         if (b.classList.contains("is-tugged")) return;
+        // the page may answer first (a passcode, or nothing while the sky is busy)
+        if (opts.onLetterTap && opts.onLetterTap(i, b) === false) return;
         b.classList.add("is-tugged");
         setTimeout(function () {
           b.classList.remove("is-tugged");

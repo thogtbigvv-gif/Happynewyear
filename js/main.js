@@ -9,9 +9,21 @@
   // ───────── tree, letters & secret ─────────
   const read = new Set();
   const secret = window.Secret();
+  const lock = window.Lock();
+  // nothing new opens while the sky show is on or another overlay is up
+  const busy = () => (fireworks && fireworks.running) || lock.isOpen || secret.isOpen || !$("reader").hidden;
   const tree = window.Tree.build({
+    onLetterTap: function (i, btn) {
+      if (busy()) return false;
+      if (lock.needs(i)) {
+        // the passcode first; shown inside the tap so phones raise the keyboard
+        lock.open(i, btn, (n, b) => reader.open(n, b));
+        return false;
+      }
+      return true;
+    },
     onLetter: (i, btn) => reader.open(i, btn),
-    onSecret: (btn) => secret.open(btn),
+    onSecret: (btn) => { if (!busy()) secret.open(btn); },
     onStar: (btn) => startFireworks(btn)
   });
   const reader = window.Reader({
@@ -75,16 +87,25 @@
       }
       raf = requestAnimationFrame(frame);
     }
+    let held = false;
     window.addEventListener("resize", resize);
     document.addEventListener("visibilitychange", function () {
-      if (!on) return;
+      if (!on || held) return;
       if (document.hidden) cancelAnimationFrame(raf);
-      else { last = performance.now(); raf = requestAnimationFrame(frame); }
+      else run();
     });
+    function run() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }
     return {
       start: function () {
         if (on || reduceMotion) return;
-        on = true; resize(); last = performance.now(); raf = requestAnimationFrame(frame);
+        on = true; resize(); run();
+      },
+      // the sky show covers the room: no need to keep the snow falling under it
+      hold: function (h) {
+        if (!on || h === held) return;
+        held = h;
+        if (h) cancelAnimationFrame(raf);
+        else if (!document.hidden) run();
       }
     };
   }
@@ -190,21 +211,28 @@
   let fireworks = null;
   function startFireworks(btn) {
     // only once the room is lit, and not over an open letter or note
-    if (!home.classList.contains("is-lit") || !$("reader").hidden || !$("secret").hidden) return;
+    if (!home.classList.contains("is-lit") || busy()) return;
     fireworks = fireworks || window.Fireworks({
-      onFading: function () { body.classList.remove("is-fireworks"); music.duck(false); },
+      onFading: function () {
+        body.classList.remove("is-fireworks");
+        music.duck(false);
+        snow.hold(false);
+        // the close button is going away: give focus back to the star
+        const a = document.activeElement;
+        if (a && a.closest && a.closest("#sky")) btn.focus({ preventScroll: true });
+      },
       onEnd: function () {
         btn.removeAttribute("aria-disabled");
         const a = document.activeElement;
         if (!a || a === document.body || a === btn) btn.focus({ preventScroll: true });
       }
     });
-    if (fireworks.running) return;
     closePlayer(false);
     // the music player's mute also silences the fireworks
     if (fireworks.play(music.muted)) {
       body.classList.add("is-fireworks");
       music.duck(true);                    // the song steps back for the show
+      snow.hold(true);
       btn.setAttribute("aria-disabled", "true");
     }
   }
