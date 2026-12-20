@@ -55,6 +55,8 @@ assets/music/       album cover
 - Respects the visitor's *reduce motion* setting: the opening becomes a short fade (under two seconds) and letters simply fade in.
 - Keyboard friendly: Tab to the star or an envelope, Enter to open, Esc to fold the letter away. The envelope then closes and floats back to its branch.
 - After every letter has been read, the little pocket watch on the tree glows faintly. It holds the secret note.
+- Music: the song starts loading when the player is opened, so play is quick. It fades in and out rather than cutting, and steps back to a lower volume while the fireworks play. iPhones and iPads don't let a web page set a song's volume, so there it simply starts and stops; the built-in music box fades and steps back everywhere.
+- Letters: the large first letter is used only when a letter begins with a letter; one that begins with a quote, dash or bracket starts in normal type.
 - Smoothness: every transition only fades or moves GPU layers. The tree lights twinkle on their own layers, the flower flood paints most blooms from pre-rendered images, and at the end the frozen field of flowers simply slides down off the screen and fades, rather than animating a blur.
 
 ## Хасагдсан, дахин нэмэхгүй зүйлс · Removed on purpose — do not add back

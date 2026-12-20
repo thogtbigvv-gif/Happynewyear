@@ -70,7 +70,11 @@
       document.getElementById("paperDate").textContent = L.date || "";
       document.getElementById("paperDate").hidden = !L.date;
       document.getElementById("paperGreeting").textContent = L.greeting || "";
-      document.getElementById("paperBody").innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
+      const bodyEl = document.getElementById("paperBody");
+      bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
+      // a large first letter only when the letter starts with a letter: an
+      // opening quote, dash or bracket would otherwise be drawn huge
+      bodyEl.classList.toggle("has-cap", /^\p{L}/u.test(((L.body || [])[0] || "").trim()));
       document.getElementById("paperSignoff").textContent = L.signoff || "";
       document.getElementById("paperSignature").textContent = L.signature || "";
       scroller.scrollTop = 0;

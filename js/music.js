@@ -70,8 +70,11 @@
       play: play,
       pause: pause,
       setMuted: setMuted,
-      prime: prime
+      prime: prime,
+      duck: duck
     };
+    let ducked = false;
+    const level = () => (ducked ? 0.16 : 0.5);
     function set(state) {
       if (api.state === state) return;
       api.state = state;
@@ -227,7 +230,7 @@
         if (ctx.state !== "running") { set("paused"); return; }
         // carry on from where the tune was paused
         nextTime = ctx.currentTime + 0.12;
-        fade(master.gain, 0.5, 1.4);
+        fade(master.gain, level(), 1.4);
         fade(crackle.gain, 0.05, 1.4);
         stopScheduling();
         timer = setInterval(schedule, 120);
@@ -256,6 +259,12 @@
       api.onchange && api.onchange(api);
     }
 
+    // softer while something else (the fireworks) has the stage
+    function duck(on) {
+      ducked = !!on;
+      if (ctx && api.state === "playing") fade(master.gain, level(), on ? 0.8 : 2.2);
+    }
+
     return api;
   }
 
@@ -264,8 +273,12 @@
     const a = new Audio();
     a.loop = true;
     a.preload = "none";              // nothing is downloaded until play
+    // iOS keeps the volume at the device's own level and ignores this;
+    // elsewhere the song fades in and out and steps aside for the fireworks
     a.volume = 0.6;
-    let wanted = false;
+    const canFade = Math.abs(a.volume - 0.6) < 0.01;
+    const FULL = 0.6, LOW = 0.2;
+    let wanted = false, ducked = false, ramp = 0, stopTimer = 0;
     const api = {
       state: "idle",
       muted: false,
@@ -275,6 +288,8 @@
       play: play,
       pause: pause,
       setMuted: setMuted,
+      warm: warm,
+      duck: duck,
       onfail: null
     };
     function set(state) {
@@ -287,29 +302,57 @@
     a.addEventListener("waiting", function () { if (wanted) set("loading"); });
     a.addEventListener("pause", function () { if (!a.ended) set("paused"); });
     a.addEventListener("error", function () {
+      const was = wanted;
       wanted = false;
       set("error");
-      api.onfail && api.onfail();
+      api.onfail && api.onfail(was);
     });
+
+    // move the volume smoothly to `to` over `seconds`, then call done
+    function glide(to, seconds, done) {
+      cancelAnimationFrame(ramp);
+      if (!canFade) { done && done(); return; }
+      const from = a.volume, t0 = performance.now();
+      (function step(now) {
+        const u = Math.min(1, (now - t0) / (seconds * 1000));
+        a.volume = from + (to - from) * u * u * (3 - 2 * u);
+        if (u < 1) ramp = requestAnimationFrame(step); else done && done();
+      })(t0);
+    }
+    const target = () => (ducked ? LOW : FULL);
 
     function play() {
       if (api.state === "playing") return;
       wanted = true;
       musicSession();
       if (!a.src) a.src = src;
+      clearTimeout(stopTimer);
       set("loading");
+      if (canFade && a.paused) a.volume = 0;
       const p = a.play();
+      glide(target(), 1.6);
       if (p && p.catch) p.catch(function (e) {
         wanted = false;
         // a blocked or failed start: back to rest, or to the music box
         if (e && e.name === "NotAllowedError") set("paused");
-        else { set("error"); api.onfail && api.onfail(); }
+        else { set("error"); api.onfail && api.onfail(true); }
       });
     }
     function pause() {
       wanted = false;
-      a.pause();
-      if (api.state === "loading") set("paused");
+      if (api.state === "loading" || api.state === "playing") set("paused");
+      // a short fade, then really pause (unless play was pressed again)
+      glide(0, 0.7, function () { if (!wanted) a.pause(); });
+    }
+    // start loading as soon as the player is opened, so play is instant
+    function warm() {
+      if (a.src) return;
+      a.preload = "auto";
+      a.src = src;
+    }
+    function duck(on) {
+      ducked = !!on;
+      if (wanted) glide(target(), on ? 0.8 : 2.2);
     }
     function setMuted(m) {
       api.muted = !!m;
@@ -335,22 +378,27 @@
         player.play();
       },
       pause: function () { player.pause(); },
-      setMuted: function (m) { player.setMuted(m); }
+      setMuted: function (m) { player.setMuted(m); },
+      warm: function () { player.warm && player.warm(); },
+      duck: function (on) { ducked = on; player.duck && player.duck(on); }
     };
+    let ducked = false;
     function use(p) {
       player = p;
       p.onchange = function () { listener && listener(outer); };
     }
     if (window.GIFT_MUSIC_SRC) {
       const file = FilePlayer(window.GIFT_MUSIC_SRC, window.GIFT_MUSIC_TITLE, window.GIFT_MUSIC_SUBTITLE);
-      file.onfail = function () {
+      file.onfail = function (wasPlaying) {
         if (box.state === "error") return;
-        // the song couldn't be loaded: the music box plays instead, at once
-        // (its audio was already woken by the same tap)
+        // the song couldn't be loaded: the music box takes over, and if the
+        // visitor had pressed play it starts at once (its audio was already
+        // woken by that same tap)
         box.setMuted(file.muted);
+        box.duck(ducked);
         use(box);
         listener && listener(outer);
-        box.play();
+        if (wasPlaying) box.play();
       };
       use(file);
     } else {

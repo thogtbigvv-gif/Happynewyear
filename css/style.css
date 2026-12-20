@@ -1002,7 +1002,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   line-height: 1.8;
   color: var(--ink);
 }
-.paper__body p:first-child::first-letter {
+.paper__body.has-cap p:first-child::first-letter {
   float: left;
   margin: .06em .1em 0 0;
   font-family: var(--display);
