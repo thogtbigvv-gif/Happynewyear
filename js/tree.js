@@ -227,7 +227,17 @@
       return l;
     }
     const glowLayers = [layer("tree__glow tree__glow--a"), layer("tree__glow tree__glow--b"), layer("tree__glow tree__glow--c")];
+    // the star's halo breathes on a layer of its own (an opacity and scale
+    // change the GPU does), under the star itself
+    const starGlow = layer("tree__starglow");
+    el("circle", { cx: 200, cy: 42, r: 56, fill: "url(#starGlow)" }, starGlow);
     const fx = layer("tree__fx");
+    // twinkling sparkles are small elements of their own, so they never
+    // repaint the drawing they sit on
+    const sparks = document.createElement("div");
+    sparks.className = "tree__sparks";
+    sparks.setAttribute("aria-hidden", "true");
+    fx.parentNode.insertBefore(sparks, fx.nextSibling);
     for (let i = 0; i < 14; i++) {
       const r = 4.6 + rnd() * 3;
       const p = spot(r + 6, 1);
@@ -252,13 +262,10 @@
     for (let i = 0; i < 4; i++) {
       const p = spot(5, 0);
       if (!p) continue;
-      el("path", {
-        class: "tree-sparkle",
-        style: "--d:" + (rnd() * 4).toFixed(2) + "s",
-        d: "M0 -4.5 Q0.6 -0.6 4.5 0 Q0.6 0.6 0 4.5 Q-0.6 0.6 -4.5 0 Q-0.6 -0.6 0 -4.5Z",
-        transform: "translate(" + f1(p.x) + " " + f1(p.y) + ")",
-        fill: "#E9D8C8"
-      }, fx);
+      const sp = document.createElement("span");
+      sp.className = "tree-sparkle";
+      sp.style.cssText = "left:" + f1(p.x / 4) + "%;top:" + f1(p.y / 6) + "%;--d:" + (rnd() * 4).toFixed(2) + "s";
+      sparks.appendChild(sp);
     }
 
     // ── fairy lights ──
@@ -290,7 +297,6 @@
 
     // ── star ──
     const star = el("g", { class: "tree-star", transform: "translate(200 42)" }, fx);
-    el("circle", { r: 56, fill: "url(#starGlow)", class: "tree-star__glow" }, star);
     const pts = [];
     for (let i = 0; i < 10; i++) {
       const a = -Math.PI / 2 + (i * Math.PI) / 5;
@@ -382,6 +388,10 @@
     // a tiny gold pocket watch, stopped at five to midnight
     s.innerHTML =
       '<span class="hanger__thread"></span>' +
+      '<span class="secret-clock__wrap">' +
+      // a warm halo (when every letter has been read) and a passing glint,
+      // both kept off the drawing so they don't repaint it
+      '<span class="secret-clock__halo" aria-hidden="true"></span>' +
       '<svg class="secret-clock" viewBox="0 0 30 36" aria-hidden="true">' +
         '<circle cx="15" cy="3.2" r="2.2" fill="none" stroke="#D6B98D" stroke-width="1.1"/>' +
         '<rect x="12.8" y="5" width="4.4" height="3.4" rx="1" fill="#B9A07A"/>' +
@@ -392,8 +402,9 @@
         '<line class="secret-clock__min" x1="15" y1="21" x2="15" y2="13.6" stroke="#3A2228" stroke-width=".9" stroke-linecap="round"/>' +
         '<circle cx="15" cy="21" r="1" fill="#67313B"/>' +
         '<ellipse cx="9.6" cy="14.6" rx="2.6" ry="1.4" fill="#fff" opacity=".55" transform="rotate(-40 9.6 14.6)"/>' +
-        '<path class="secret-clock__glint" d="M23 9 Q23.4 11.6 26 12 Q23.4 12.4 23 15 Q22.6 12.4 20 12 Q22.6 11.6 23 9Z" fill="#FFF7E4"/>' +
-      "</svg>";
+      "</svg>" +
+      '<span class="secret-clock__glint" aria-hidden="true"></span>' +
+      "</span>";
     s.addEventListener("click", function () { opts.onSecret(s); });
     layer.appendChild(s);
 
