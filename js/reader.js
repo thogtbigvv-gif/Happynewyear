@@ -61,6 +61,7 @@
     const scroller = paper.querySelector(".paper__scroll");
     const content = window.GIFT_CONTENT;
     let busy = false, current = -1, source = null, pending = null, wantClose = false;
+    let gallery = null;
 
     function fill(i) {
       const L = content.letters[i];
@@ -71,7 +72,13 @@
       document.getElementById("paperDate").hidden = !L.date;
       document.getElementById("paperGreeting").textContent = L.greeting || "";
       const bodyEl = document.getElementById("paperBody");
-      bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
+      if (gallery) { gallery.destroy(); gallery = null; }
+      // a letter with `photos` holds a small stack of photographs instead of text
+      const photos = L.photos && L.photos.length && window.Polaroids;
+      paper.classList.toggle("paper--photos", !!photos);
+      paper.setAttribute("aria-labelledby", L.greeting ? "paperGreeting" : "paperLabel");
+      if (photos) gallery = window.Polaroids.mount(bodyEl, L.photos, root);
+      else bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
       document.getElementById("paperSignoff").textContent = L.signoff || "";
       document.getElementById("paperSignature").textContent = L.signature || "";
       scroller.scrollTop = 0;
@@ -162,6 +169,7 @@
     }
 
     function finishClose() {
+      if (gallery) gallery.destroy();
       root.hidden = true;
       root.className = "reader";
       paper.getAnimations && paper.getAnimations().forEach((a) => a.cancel());
@@ -238,6 +246,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (root.hidden) return;
+      if (gallery && gallery.key(e)) return;
       if (e.key === "Escape") close();
       if (e.key === "Tab") trapFocus(paper, e);
     });
