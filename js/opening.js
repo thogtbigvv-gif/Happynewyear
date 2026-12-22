@@ -361,29 +361,54 @@
         const sx = origin.x + (f.x - origin.x) * z, sy = origin.y + (f.y - origin.y) * z;
         return sx > -m && sx < W + m && sy > -m && sy < H + m;
       });
-      const cap = W < 700 ? 30 : 48;
-      const chosen = new Set(onScreen.slice().sort(function (a, b) { return b.size - a.size; }).slice(0, cap));
+      // The blooms that come loose are the ones lying on the surface: going
+      // from the top of the pile down, a flower may come loose only if every
+      // flower drawn over it does too. So the layering never changes and
+      // nothing jumps when the field turns into loose blooms.
+      const shown = new Set(onScreen);
+      const drawn = flowers.filter(function (f) { return f.start <= now0; });
+      const chosen = new Set();
+      let budget = (W < 700 ? 3.5 : 12) * 1e6, count = W < 700 ? 32 : 70;
+      const blocked = new Set();
+      for (let i = drawn.length - 1; i >= 0; i--) {
+        const f = drawn[i];
+        const px = Math.pow(f.size * 1.9 * sd, 2);
+        const ok = shown.has(f) && !blocked.has(f) && count > 0 && px <= budget;
+        if (ok) { chosen.add(f); budget -= px; count--; continue; }
+        // this one stays: everything beneath it that it covers stays too
+        for (let j = i - 1; j >= 0; j--) {
+          const g = drawn[j];
+          if (Math.hypot(g.x - f.x, g.y - f.y) < (f.size + g.size) * 0.38) blocked.add(g);
+        }
+      }
+      const done = (f) => f.start + f.dur + 1;
+      // The field behind them is drawn again without them, so no flower is
+      // ever seen twice (one copy drifting off, another fading in place).
+      const rest = document.createElement("canvas");
+      rest.width = baked.width; rest.height = baked.height;
+      rest.className = "bloom-rest";
+      ["left", "top", "width", "height", "transformOrigin"].forEach(function (k) { rest.style[k] = baked.style[k]; });
+      const rg = rest.getContext("2d");
+      rg.setTransform(dpr, 0, 0, dpr, -bx * dpr, -by * dpr);
+      flowers.forEach(function (f) { if (f.start <= now0 && !chosen.has(f)) paint(rg, f, done(f)); });
+      rest.style.visibility = "hidden";
+      baked.parentNode.insertBefore(rest, baked.nextSibling);
       onScreen.forEach(function (f) {
         if (!chosen.has(f)) return;
-        const img = blooms[f.type + ":" + f.palette];
-        const R = f.size / 2;
-        const w = img ? img.width * (R / img.Rc) : f.size * 1.6;
+        // drawn exactly as in the field (shadow, leaves, turn), on its own layer
+        const w = f.size * 1.9;
         const c = document.createElement("canvas");
         c.width = c.height = Math.max(2, Math.round(w * sd));
         const g = c.getContext("2d");
-        if (img) g.drawImage(img, 0, 0, c.width, c.height);
-        else {
-          g.setTransform(sd, 0, 0, sd, 0, 0);
-          F.drawFlower(g, Object.assign({}, f, { x: w / 2, y: w / 2, rot: 0, noShadow: true }), f.start + f.dur);
-        }
+        g.setTransform(sd, 0, 0, sd, 0, 0);
+        paint(g, Object.assign({}, f, { x: w / 2, y: w / 2 }), done(f));
         c.style.width = c.style.height = w.toFixed(1) + "px";
         c.style.left = (f.x - w / 2).toFixed(1) + "px";
         c.style.top = (f.y - w / 2).toFixed(1) + "px";
-        c.style.transform = "rotate(" + f.rot.toFixed(3) + "rad)";
         layer.appendChild(c);
         const dx = f.x - origin.x, dy = f.y - origin.y, d = Math.hypot(dx, dy) || 1;
         items.push({
-          el: c, rot: f.rot,
+          el: c, rot: 0,
           delay: Math.min(1, d / maxD) * 560 + r() * 240,
           life: 1250 + r() * 500,
           // outward, a little more sideways than up or down
@@ -393,7 +418,7 @@
       });
       layer.style.visibility = "hidden";
       host.appendChild(layer);
-      parting = { layer: layer, items: items };
+      parting = { layer: layer, items: items, rest: rest };
     }
     function scatter(host) {
       running = false;
@@ -406,7 +431,14 @@
       layer.style.visibility = "";
       // the rest of the field fades softly behind them; the active canvas
       // now only holds the loose petals, which fade too
-      baked.classList.add("is-parting");
+      const rest = parting.rest;
+      rest.style.transform = layer.style.transform;
+      rest.style.visibility = "";
+      baked.style.visibility = "hidden";
+      rest.classList.add("is-parting");
+      // the field behind opens outward a little as it fades, with the blooms
+      const zs = parseFloat(layer.style.transform.slice(6)) || 1;
+      requestAnimationFrame(function () { rest.style.transform = "scale(" + (zs * 1.06).toFixed(5) + ")"; });
       canvas.classList.add("is-parting");
       let end = 0;
       parting.items.forEach(function (it) {
@@ -448,7 +480,12 @@
         cancelAnimationFrame(raf);
         clearTimeout(prepTimer);
       },
-      release: function () { blooms = {}; bloomRc = 0; }
+      // the opening is over: give all of its drawing memory back
+      release: function () {
+        blooms = {}; bloomRc = 0;
+        if (parting) { parting.layer.remove(); parting.rest.remove(); parting = null; }
+        canvas.width = canvas.height = baked.width = baked.height = 0;
+      }
     };
   }
 

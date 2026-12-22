@@ -45,68 +45,76 @@
   }
 
   // ───────── snow ─────────
-  function Snow(canvas) {
-    const ctx = canvas.getContext("2d");
-    let W, H, dpr, flakes = [], raf = 0, last = 0, on = false;
-    function resize() {
-      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-      W = window.innerWidth; H = window.innerHeight;
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      // keep the flakes that are already falling (mobile toolbars resize the
-      // window while scrolling; restarting the snow would make it jump)
-      const n = Math.round(Math.min(70, (W * H) / 16000));
-      if (flakes.length > n) flakes.length = n;
-      while (flakes.length < n) flakes.push(make(true));
-    }
-    function make(any) {
-      const z = Math.random();
-      return {
-        x: Math.random() * W,
-        y: any ? Math.random() * H : -10,
-        r: 0.5 + z * 1.8,
-        v: 9 + z * 24,
-        drift: Math.random() * Math.PI * 2,
-        a: 0.15 + z * 0.3
-      };
-    }
-    function frame(ts) {
-      const dt = Math.min(0.05, (ts - last) / 1000 || 0);
-      last = ts;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      ctx.fillStyle = "#FFF6EC";
-      for (const f of flakes) {
-        f.drift += dt * 0.6;
-        f.y += f.v * dt;
-        f.x += Math.sin(f.drift) * 10 * dt;
-        if (f.y > H + 5) Object.assign(f, make(false));
-        ctx.globalAlpha = f.a;
-        ctx.beginPath();
-        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        ctx.fill();
+  // Three layers of flakes (far, middle, near), each drawn once into a tile
+  // that repeats, then slid down the screen by the GPU with a slow sideways
+  // sway. Nothing is redrawn while it snows, so the snow costs no work per
+  // frame and never competes with the other animations.
+  function Snow(host) {
+    const LAYERS = [
+      { n: 26, r: [0.5, 1.0], a: [0.16, 0.26], speed: 14, sway: 7, swayT: 7.5 },
+      { n: 20, r: [0.9, 1.5], a: [0.22, 0.34], speed: 22, sway: 10, swayT: 6.1 },
+      { n: 12, r: [1.4, 2.2], a: [0.3, 0.42], speed: 33, sway: 13, swayT: 5.2 }
+    ];
+    let on = false, built = "", layers = [];
+    function tile(L, W, T) {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = T;
+      const g = c.getContext("2d");
+      g.fillStyle = "#FFF6EC";
+      const n = Math.round(L.n * Math.min(1.6, Math.max(0.6, (W * T) / (390 * 800))));
+      for (let i = 0; i < n; i++) {
+        const x = Math.random() * W, y = Math.random() * T;
+        const r = L.r[0] + Math.random() * (L.r[1] - L.r[0]);
+        g.globalAlpha = L.a[0] + Math.random() * (L.a[1] - L.a[0]);
+        // drawn again across each edge it touches, so the tile repeats seamlessly
+        const xs = [x], ys = [y];
+        if (x < r) xs.push(x + W); else if (x > W - r) xs.push(x - W);
+        if (y < r) ys.push(y + T); else if (y > T - r) ys.push(y - T);
+        xs.forEach(function (px) { ys.forEach(function (py) { g.beginPath(); g.arc(px, py, r, 0, Math.PI * 2); g.fill(); }); });
       }
-      raf = requestAnimationFrame(frame);
+      return c;
     }
-    let held = false;
-    window.addEventListener("resize", resize);
-    document.addEventListener("visibilitychange", function () {
-      if (!on || held) return;
-      if (document.hidden) cancelAnimationFrame(raf);
-      else run();
-    });
-    function run() { cancelAnimationFrame(raf); last = performance.now(); raf = requestAnimationFrame(frame); }
+    function build() {
+      const W = Math.ceil(window.innerWidth), T = Math.max(640, Math.ceil(Math.max(window.innerHeight, window.innerWidth)));
+      const key = W + "x" + T;
+      // phone toolbars change the height while scrolling: only rebuild when
+      // the width really changes (turning the device)
+      if (key.split("x")[0] === built.split("x")[0]) return;
+      built = key;
+      host.textContent = "";
+      layers = LAYERS.map(function (L) {
+        const sway = document.createElement("div");
+        sway.className = "snow__sway";
+        sway.style.animationDuration = L.swayT + "s";
+        sway.style.setProperty("--sway", L.sway + "px");
+        const fall = document.createElement("div");
+        fall.className = "snow__fall";
+        // the tile twice, one above the other: as it slides down by one tile
+        // height the picture is the same again, so the fall loops seamlessly
+        const a = tile(L, W, T), b = a.cloneNode();
+        b.getContext("2d").drawImage(a, 0, 0);
+        fall.append(a, b);
+        fall.style.height = 2 * T + "px";
+        fall.style.top = -T + "px";
+        fall.style.setProperty("--tile", T + "px");
+        fall.style.animationDuration = (T / L.speed).toFixed(1) + "s";
+        // start each layer at a different point of its fall
+        fall.style.animationDelay = (-Math.random() * T / L.speed).toFixed(1) + "s";
+        sway.appendChild(fall);
+        host.appendChild(sway);
+        return sway;
+      });
+    }
+    window.addEventListener("resize", function () { if (on) build(); });
     return {
       start: function () {
         if (on || reduceMotion) return;
-        on = true; resize(); run();
+        on = true;
+        build();
+        host.classList.add("is-on");
       },
-      // the sky show covers the room: no need to keep the snow falling under it
-      hold: function (h) {
-        if (!on || h === held) return;
-        held = h;
-        if (h) cancelAnimationFrame(raf);
-        else if (!document.hidden) run();
-      }
+      // the sky show covers the room: the snow rests under it
+      hold: function (h) { host.classList.toggle("is-held", !!h); }
     };
   }
   const snow = Snow($("snow"));
@@ -243,11 +251,12 @@
       body.classList.remove("is-opening");
       home.setAttribute("aria-hidden", "false");
       home.classList.add("is-revealed");
-      snow.start();
       // lights come on a moment after the room appears
       setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 250);
     },
     onDone: function () {
+      // the snow begins once the flowers have gone, so the two never compete
+      snow.start();
       // only move focus if it was left inside the (now hidden) opening
       const a = document.activeElement;
       if (a && a.closest && a.closest("#opening")) {
