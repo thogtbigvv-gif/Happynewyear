@@ -317,25 +317,11 @@
     function gift(x, y, w, h, fill, ribbon, lid) {
       const g = el("g", { transform: "translate(" + x + " " + y + ")" }, gifts);
       el("rect", { x: 2, y: 4, width: w, height: h, fill: "#12040A", opacity: ".35", filter: "url(#tinyBlur)" }, g);
-      el("rect", { width: w, height: h, rx: 1.5, fill: fill }, g);
-      // the ribbon crosses the box both ways
-      el("rect", { x: w / 2 - 3.5, y: 0, width: 7, height: h, fill: ribbon }, g);
-      el("rect", { x: 0, y: h * 0.52 - 2.5, width: w, height: 5, fill: ribbon }, g);
-      // the lid, a thin shadow under its edge, and the tree's light on the left side
-      el("rect", { y: 5, width: w, height: 2.5, fill: "#000", opacity: ".14" }, g);
-      el("rect", { y: -4, x: -2, width: w + 4, height: 9, rx: 1.5, fill: lid }, g);
-      el("rect", { x: w / 2 - 3.5, y: -4, width: 7, height: 9, fill: ribbon }, g);
-      el("rect", { y: -4, x: -2, width: w + 4, height: 1.6, rx: .8, fill: "#FFF6E6", opacity: ".22" }, g);
-      el("rect", { x: 0, y: 5, width: 2.5, height: h - 5, fill: "#FFF6E6", opacity: ".14" }, g);
-      el("rect", { x: w * 0.62, y: 5, width: w * 0.38, height: h - 5, fill: "#000", opacity: ".12" }, g);
-      // a bow: two loops, two short tails and a knot
-      const bow = el("g", { transform: "translate(" + w / 2 + " -4)" }, g);
-      el("path", { d: "M0 0 C-5 -11 -16 -12 -15 -5 C-14 0 -6 1 0 0Z", fill: ribbon }, bow);
-      el("path", { d: "M0 0 C5 -11 16 -12 15 -5 C14 0 6 1 0 0Z", fill: ribbon }, bow);
-      el("path", { d: "M-1 0 L-7 8 L-4 8.5 L0 1Z M1 0 L7 8 L4 8.5 L0 1Z", fill: ribbon, opacity: ".9" }, bow);
-      el("path", { d: "M-12 -5 C-9 -8 -5 -6 -2 -1 M12 -5 C9 -8 5 -6 2 -1", fill: "none", stroke: "#000", "stroke-width": ".8", opacity: ".18" }, bow);
-      el("ellipse", { rx: 3, ry: 2.4, fill: ribbon }, bow);
-      el("ellipse", { rx: 3, ry: 2.4, fill: "#000", opacity: ".15" }, bow);
+      el("rect", { width: w, height: h, fill: fill }, g);
+      el("rect", { y: -4, x: -2, width: w + 4, height: 9, fill: lid }, g);
+      el("rect", { x: w / 2 - 3.5, y: -4, width: 7, height: h + 4, fill: ribbon }, g);
+      el("rect", { x: w * 0.62, width: w * 0.38, height: h, fill: "#000", opacity: ".12" }, g);
+      el("path", { d: "M" + w / 2 + " -4 C" + (w / 2 - 14) + " -18 " + (w / 2 - 18) + " -4 " + w / 2 + " -4 C" + (w / 2 + 14) + " -18 " + (w / 2 + 18) + " -4 " + w / 2 + " -4Z", fill: ribbon }, g);
     }
     gift(108, 516, 62, 40, "url(#giftCream)", "#67313B", "#E9D8C8");
     gift(236, 522, 58, 34, "url(#giftWine)", "#D6B98D", "#793F49");
