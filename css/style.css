@@ -1709,3 +1709,44 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   .pola.is-developing .pola__develop, .pola.is-developing .pola__gloss,
   .paper--photos .pola.is-front .pola__shade, .paper--photos .pola.is-front .pola__paper, .paper--photos .pola.is-front .pola__tape { animation: none; }
 }
+
+/* ───────── small touches on the tree ───────── */
+/* a bauble's shine flashes now and then */
+.tree-glint {
+  position: absolute;
+  width: 1.9cqw;
+  aspect-ratio: 1;
+  margin: -.95cqw 0 0 -.95cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4.5 -4.5 9 9'%3E%3Cpath d='M0 -4.5Q.4 -.4 4.5 0Q.4 .4 0 4.5Q-.4 .4 -4.5 0Q-.4 -.4 0 -4.5Z' fill='%23FFF8EC'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.is-lit .tree-glint { animation: baubleGlint var(--t, 9s) var(--d, 0s) ease-in-out infinite; }
+@keyframes baubleGlint {
+  0%, 88%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
+  93% { opacity: .95; transform: scale(1) rotate(30deg); }
+}
+/* gold dust drifting up through the warm light */
+.tree-mote {
+  position: absolute;
+  width: .7cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FBEBCB, rgba(240, 205, 160, 0) 70%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.is-lit .tree-mote { animation: moteRise var(--t, 14s) var(--d, 0s) linear infinite; }
+@keyframes moteRise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: .75; }
+  50% { transform: translate(var(--x, 2cqw), -22cqw); }
+  85% { opacity: .5; }
+  100% { opacity: 0; transform: translate(0, -44cqw); }
+}
+/* the tree's warm light breathes very slightly, like candlelight */
+.is-lit .tree__halo { animation: candle 7.5s 3s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { opacity: 1; } 22% { opacity: .86; } 38% { opacity: .97; } 61% { opacity: .82; } 79% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-lit .tree-glint, .is-lit .tree-mote, .is-lit .tree__halo { animation: none; }
+}

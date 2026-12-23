@@ -249,6 +249,13 @@
       el("ellipse", { cx: 0.8, cy: r + 1.5, rx: r * 0.9, ry: r * 0.35, fill: "#06100B", opacity: ".35", filter: "url(#tinyBlur)" }, g);
       el("rect", { x: -1.6, y: -r - 2.6, width: 3.2, height: 3, rx: 0.6, fill: "#B9A07A" }, g);
       el("circle", { r: r, fill: "url(#" + kind + ")" }, g);
+      // now and then a bauble catches the light: a tiny glint on its shine
+      if (i % 3 === 1) {
+        const gl = document.createElement("span");
+        gl.className = "tree-glint";
+        gl.style.cssText = "left:" + f1((p.x - r * 0.35) / 4) + "%;top:" + f1((p.y - r * 0.4) / 6) + "%;--d:" + (-rnd() * 9).toFixed(2) + "s;--t:" + (7 + rnd() * 5).toFixed(1) + "s";
+        sparks.appendChild(gl);
+      }
       el("ellipse", { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.28, ry: r * 0.18, fill: "#FFF6EA", opacity: ".4", transform: "rotate(-30 " + f1(-r * 0.35) + " " + f1(-r * 0.4) + ")" }, g);
     }
     for (let i = 0; i < 4; i++) {
@@ -259,6 +266,13 @@
         el("ellipse", { rx: 2.6, ry: 4.4, transform: "rotate(" + k * 72 + ") translate(0 -3.8)", fill: k % 2 ? "#E9D8C8" : "#DDC7B5" }, g);
       }
       el("circle", { r: 1.7, fill: "#A77B70" }, g);
+    }
+    // a few motes of gold dust rising slowly in the warmth of the lights
+    for (let i = 0; i < 5; i++) {
+      const m = document.createElement("span");
+      m.className = "tree-mote";
+      m.style.cssText = "left:" + f1(22 + rnd() * 56) + "%;top:" + f1(58 + rnd() * 30) + "%;--d:" + (-rnd() * 14).toFixed(2) + "s;--t:" + (11 + rnd() * 7).toFixed(1) + "s;--x:" + f1((rnd() - 0.5) * 8) + "cqw";
+      sparks.appendChild(m);
     }
     for (let i = 0; i < 4; i++) {
       const p = spot(5, 0);
