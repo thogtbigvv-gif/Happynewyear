@@ -76,7 +76,9 @@
       // a letter with `photos` holds a small stack of photographs instead of text
       const photos = L.photos && L.photos.length && window.Polaroids;
       paper.classList.toggle("paper--photos", !!photos);
-      paper.setAttribute("aria-labelledby", L.greeting ? "paperGreeting" : "paperLabel");
+      // the dialog is named by the greeting, else the letter's name, else "Зургууд"
+      if (L.greeting || L.label) { paper.removeAttribute("aria-label"); paper.setAttribute("aria-labelledby", L.greeting ? "paperGreeting" : "paperLabel"); }
+      else { paper.removeAttribute("aria-labelledby"); paper.setAttribute("aria-label", photos ? "Зургууд" : "Захидал"); }
       if (photos) gallery = window.Polaroids.mount(bodyEl, L.photos, root);
       else bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
       document.getElementById("paperSignoff").textContent = L.signoff || "";

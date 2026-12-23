@@ -19,7 +19,6 @@
   ];
   const TINTS = ["#F2E7D3", "#EFE2CB", "#F3E9D8", "#EEDFC6", "#F1E5CF", "#ECDDC3"];
 
-  function pad(n) { return (n < 10 ? "0" : "") + n; }
 
   // a frame edge that is not quite straight, like old card stock
   function roughEdge(seed) {
@@ -59,7 +58,6 @@
           '<button class="polas__btn" type="button" data-dir="1" aria-label="Дараагийн зураг">' +
             '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></button>' +
         "</div>" +
-        '<p class="polas__end" aria-hidden="true">Сүүлийн зураг</p>' +
       "</div>";
     const root = host.firstChild;
     const stack = root.querySelector(".polas__stack");
@@ -121,7 +119,7 @@
     }
     // the counter and the arrows follow at once, not after the motion
     function ui() {
-      count.textContent = pad(i + 1) + " / " + pad(n);
+      count.textContent = "Зураг " + (i + 1) + " / " + n;
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === n - 1;
       root.classList.toggle("is-last", i === n - 1);
@@ -229,11 +227,6 @@
         // not far enough: it settles back where it was
         glide(d.card, slotTransform(i, 0), 520, EASE_SETTLE);
         if (cards[i + 1]) glide(cards[i + 1], slotTransform(i + 1, 1), 520, EASE_SETTLE);
-        if (i === n - 1 && !cancelled) {
-          root.classList.remove("is-nudged");
-          void root.offsetWidth;
-          root.classList.add("is-nudged");
-        }
       }
     }
     stack.addEventListener("pointerup", function (e) { release(e, false); });

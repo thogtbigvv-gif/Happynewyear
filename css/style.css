@@ -1550,22 +1550,6 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 .polas__count::before { top: 0; }
 .polas__count::after { bottom: 0; }
-/* the end of the stack: a quiet word under the counter, no looping */
-.polas__end {
-  margin: 4px 0 0;
-  font-family: var(--book);
-  font-style: italic;
-  font-size: .92rem;
-  color: #A08070;
-  opacity: 0;
-  transform: translateY(-3px);
-  transition: opacity .6s ease, transform .6s var(--ease-out);
-}
-.polas__end::before, .polas__end::after { content: "✦"; margin: 0 .55em; font-size: .62em; vertical-align: .18em; color: #C69B82; }
-.polas.is-last .polas__end { opacity: 1; transform: none; }
-.polas.is-nudged .polas__end { animation: polasNudge .7s ease; }
-@keyframes polasNudge { 40% { color: var(--letter-hand); } }
-
 /* the enlarged photograph */
 .pola-zoom { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; }
 .pola-zoom__backdrop { position: absolute; inset: 0; background: rgba(36, 14, 20, .72); }
@@ -1592,9 +1576,30 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 .pola-zoom__close svg { display: block; width: 100%; height: 100%; }
 .pola-zoom__close:focus-visible { outline: 1px dashed rgba(233, 216, 200, .6); outline-offset: 2px; }
-@media (prefers-reduced-motion: reduce) {
-  .polas__end { transition: none; transform: none; }
-}
 
 /* the photo letter is only as tall as its photos */
 .paper.paper--photos { min-height: 0; }
+
+/* The photo letter has no sheet of paper: the photographs themselves come
+   out of the envelope and are held up over the dimmed room. */
+.paper.paper--photos {
+  background: none;
+  box-shadow: none;
+  color: #E9D8C8;
+  pointer-events: none;            /* a tap beside the photos closes the letter */
+}
+.paper--photos::before, .paper--photos::after { display: none; }
+.paper--photos .paper__scroll { -webkit-mask-image: none; mask-image: none; padding-left: 12px; padding-right: 12px; }
+.paper--photos .paper__close, .paper--photos .polas__stack, .paper--photos .polas__btn { pointer-events: auto; }
+.paper--photos .paper__close { color: #E9D8C8; opacity: .8; }
+.paper--photos .paper__meta { color: rgba(233, 216, 200, .82); }
+.paper--photos .paper__fold { display: none; }
+.paper--photos .polas__stack { width: min(320px, 80vw); margin-bottom: 34px; }
+.paper--photos .pola__shade { box-shadow: 0 2px 3px rgba(10, 2, 6, .35), 0 12px 24px -6px rgba(10, 2, 6, .55), 0 30px 46px -20px rgba(10, 2, 6, .5); }
+.paper--photos .polas__nav { gap: 72px; }
+.paper--photos .polas__btn { color: #E9D8C8; border-color: rgba(233, 216, 200, .32); background: rgba(233, 216, 200, .06); }
+.paper--photos .polas__btn:hover:not(:disabled) { background: rgba(233, 216, 200, .14); border-color: rgba(233, 216, 200, .55); }
+.paper--photos .polas__btn:focus-visible { outline-color: rgba(233, 216, 200, .6); }
+.paper--photos .pola:focus-visible .pola__paper { outline-color: rgba(233, 216, 200, .7); }
+/* how many photos there are is not shown; it is still read out to screen readers */
+.polas__count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
