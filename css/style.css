@@ -1603,3 +1603,150 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .paper--photos .pola:focus-visible .pola__paper { outline-color: rgba(233, 216, 200, .7); }
 /* how many photos there are is not shown; it is still read out to screen readers */
 .polas__count { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* ───────── gifts under the tree ───────── */
+.tree__gifts { pointer-events: none; }
+.tree-gift__box, .tree-gift__lid { transform-box: fill-box; transform-origin: 50% 100%; }
+.tree-gift.is-hopping .tree-gift__box { animation: giftHop .85s cubic-bezier(.3, .7, .4, 1); }
+.tree-gift.is-hopping .tree-gift__lid { animation: giftLid .85s cubic-bezier(.3, .7, .4, 1); }
+@keyframes giftHop {
+  0% { transform: none; }
+  18% { transform: scale(1.04, .94); }
+  42% { transform: translateY(-7px) rotate(-2deg); }
+  68% { transform: translateY(0) scale(1.03, .97); }
+  84% { transform: translateY(-1.5px); }
+  100% { transform: none; }
+}
+@keyframes giftLid {
+  0% { transform: none; }
+  18% { transform: translateY(2px) scale(1.04, .94); }
+  42% { transform: translateY(-12px) rotate(4deg); }
+  68% { transform: translateY(0); }
+  84% { transform: translateY(-2px) rotate(-1deg); }
+  100% { transform: none; }
+}
+.gift-hit { position: absolute; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gift-spark {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4.5 -4.5 9 9'%3E%3Cpath d='M0 -4.5Q.6 -.6 4.5 0Q.6 .6 0 4.5Q-.6 .6 -4.5 0Q-.6 -.6 0 -4.5Z' fill='%23F3DDB0'/%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 2px rgba(255, 220, 160, .8));
+}
+@media (prefers-reduced-motion: reduce) {
+  .tree-gift.is-hopping .tree-gift__box, .tree-gift.is-hopping .tree-gift__lid { animation: none; }
+}
+
+/* ───────── letter: a wax seal on the top edge, and the words arriving ───────── */
+.paper__seal {
+  position: absolute;
+  z-index: 3;
+  top: -19px;
+  left: 50%;
+  width: 40px;
+  aspect-ratio: 1;
+  margin-left: -20px;
+  background: var(--seal) center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(40, 10, 18, .35));
+  rotate: -8deg;
+  pointer-events: none;
+}
+.paper--photos .paper__seal { display: none; }
+/* as the sheet unfolds, the lines appear one after another, as if the ink
+   were still settling into the paper */
+.paper.is-writing .paper__greeting,
+.paper.is-writing .paper__body > p,
+.paper.is-writing .paper__closing {
+  animation: inkIn .9s calc(380ms + var(--n, 0) * 120ms) cubic-bezier(.22, .8, .24, 1) both;
+}
+.paper.is-writing .paper__seal { animation: sealDrop .6s .25s cubic-bezier(.3, .7, .4, 1.15) both; }
+@keyframes inkIn {
+  from { opacity: 0; transform: translateY(6px); filter: blur(1.2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sealDrop {
+  from { opacity: 0; transform: translateY(-10px) scale(1.15); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper.is-writing .paper__greeting, .paper.is-writing .paper__body > p,
+  .paper.is-writing .paper__closing, .paper.is-writing .paper__seal { animation: none; }
+}
+
+/* ───────── photographs: tape, developing, a passing gleam, a held float ───────── */
+.pola__tape {
+  position: absolute;
+  top: -3.5%;
+  left: 50%;
+  width: 34%;
+  height: 8.5%;
+  margin-left: -17%;
+  translate: var(--tx, 0) 0;
+  rotate: var(--tr, -3deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 5px),
+    linear-gradient(rgba(233, 216, 200, .72), rgba(214, 190, 160, .66));
+  box-shadow: 0 1px 2px rgba(40, 18, 14, .18);
+  /* torn ends */
+  clip-path: polygon(2% 8%, 0 30%, 3% 52%, 0 74%, 2% 100%, 98% 92%, 100% 70%, 97% 48%, 100% 26%, 98% 0);
+  pointer-events: none;
+}
+.pola:nth-child(3n + 2) .pola__tape { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 5px), linear-gradient(rgba(198, 155, 130, .62), rgba(167, 123, 112, .58)); }
+.pola__develop, .pola__gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.pola__develop { background: radial-gradient(ellipse at 50% 45%, #EDE3D2, #CFC2AE); }
+.pola__gloss { background: linear-gradient(105deg, transparent 30%, rgba(255, 250, 238, .4) 48%, transparent 64%); }
+.pola.is-developing .pola__develop { animation: develop 2.2s var(--dd, .35s) cubic-bezier(.4, 0, .3, 1) backwards; }
+.pola.is-developing .pola__gloss { animation: gloss 1.4s var(--gd, .2s) ease-in-out backwards; }
+@keyframes develop { from { opacity: .96; } 40% { opacity: .55; } to { opacity: 0; } }
+@keyframes gloss { from { opacity: 1; transform: translateX(-80%); } to { opacity: 1; transform: translateX(80%); } }
+/* the front photo floats a little, as if held in a hand */
+.paper--photos .pola.is-front:not(.is-held) .pola__shade,
+.paper--photos .pola.is-front:not(.is-held) .pola__paper,
+.paper--photos .pola.is-front:not(.is-held) .pola__tape { animation: held 5.5s 1.2s ease-in-out infinite; }
+@keyframes held { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(.5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pola.is-developing .pola__develop, .pola.is-developing .pola__gloss,
+  .paper--photos .pola.is-front .pola__shade, .paper--photos .pola.is-front .pola__paper, .paper--photos .pola.is-front .pola__tape { animation: none; }
+}
+
+/* ───────── small touches on the tree ───────── */
+/* a bauble's shine flashes now and then */
+.tree-glint {
+  position: absolute;
+  width: 1.9cqw;
+  aspect-ratio: 1;
+  margin: -.95cqw 0 0 -.95cqw;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4.5 -4.5 9 9'%3E%3Cpath d='M0 -4.5Q.4 -.4 4.5 0Q.4 .4 0 4.5Q-.4 .4 -4.5 0Q-.4 -.4 0 -4.5Z' fill='%23FFF8EC'/%3E%3C/svg%3E") center / contain no-repeat;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.is-lit .tree-glint { animation: baubleGlint var(--t, 9s) var(--d, 0s) ease-in-out infinite; }
+@keyframes baubleGlint {
+  0%, 88%, 100% { opacity: 0; transform: scale(.2) rotate(0); }
+  93% { opacity: .95; transform: scale(1) rotate(30deg); }
+}
+/* gold dust drifting up through the warm light */
+.tree-mote {
+  position: absolute;
+  width: .7cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #FBEBCB, rgba(240, 205, 160, 0) 70%);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.is-lit .tree-mote { animation: moteRise var(--t, 14s) var(--d, 0s) linear infinite; }
+@keyframes moteRise {
+  0% { opacity: 0; transform: translate(0, 0); }
+  15% { opacity: .75; }
+  50% { transform: translate(var(--x, 2cqw), -22cqw); }
+  85% { opacity: .5; }
+  100% { opacity: 0; transform: translate(0, -44cqw); }
+}
+/* the tree's warm light breathes very slightly, like candlelight */
+.is-lit .tree__halo { animation: candle 7.5s 3s ease-in-out infinite; }
+@keyframes candle { 0%, 100% { opacity: 1; } 22% { opacity: .86; } 38% { opacity: .97; } 61% { opacity: .82; } 79% { opacity: .95; } }
+@media (prefers-reduced-motion: reduce) {
+  .is-lit .tree-glint, .is-lit .tree-mote, .is-lit .tree__halo { animation: none; }
+}

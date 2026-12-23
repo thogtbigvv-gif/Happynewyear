@@ -29,6 +29,7 @@
     { x: 232, y: 140, len: 10, sway: 6.2 }
   ];
   const SECRET = { x: 238, y: 205, len: 7 };
+  const GIFTS = [];   // where the gifts lie, filled in as they're drawn
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   function el(name, attrs, parent) {
@@ -248,6 +249,13 @@
       el("ellipse", { cx: 0.8, cy: r + 1.5, rx: r * 0.9, ry: r * 0.35, fill: "#06100B", opacity: ".35", filter: "url(#tinyBlur)" }, g);
       el("rect", { x: -1.6, y: -r - 2.6, width: 3.2, height: 3, rx: 0.6, fill: "#B9A07A" }, g);
       el("circle", { r: r, fill: "url(#" + kind + ")" }, g);
+      // now and then a bauble catches the light: a tiny glint on its shine
+      if (i % 3 === 1) {
+        const gl = document.createElement("span");
+        gl.className = "tree-glint";
+        gl.style.cssText = "left:" + f1((p.x - r * 0.35) / 4) + "%;top:" + f1((p.y - r * 0.4) / 6) + "%;--d:" + (-rnd() * 9).toFixed(2) + "s;--t:" + (7 + rnd() * 5).toFixed(1) + "s";
+        sparks.appendChild(gl);
+      }
       el("ellipse", { cx: -r * 0.35, cy: -r * 0.4, rx: r * 0.28, ry: r * 0.18, fill: "#FFF6EA", opacity: ".4", transform: "rotate(-30 " + f1(-r * 0.35) + " " + f1(-r * 0.4) + ")" }, g);
     }
     for (let i = 0; i < 4; i++) {
@@ -258,6 +266,13 @@
         el("ellipse", { rx: 2.6, ry: 4.4, transform: "rotate(" + k * 72 + ") translate(0 -3.8)", fill: k % 2 ? "#E9D8C8" : "#DDC7B5" }, g);
       }
       el("circle", { r: 1.7, fill: "#A77B70" }, g);
+    }
+    // a few motes of gold dust rising slowly in the warmth of the lights
+    for (let i = 0; i < 5; i++) {
+      const m = document.createElement("span");
+      m.className = "tree-mote";
+      m.style.cssText = "left:" + f1(22 + rnd() * 56) + "%;top:" + f1(58 + rnd() * 30) + "%;--d:" + (-rnd() * 14).toFixed(2) + "s;--t:" + (11 + rnd() * 7).toFixed(1) + "s;--x:" + f1((rnd() - 0.5) * 8) + "cqw";
+      sparks.appendChild(m);
     }
     for (let i = 0; i < 4; i++) {
       const p = spot(5, 0);
@@ -313,15 +328,27 @@
     el("circle", { r: 3, fill: "#793F49" }, bow);
 
     // ── gifts ──
-    const gifts = el("g", { class: "tree-gifts" }, svg);
+    // On a small layer of their own, so a gift can hop when tapped without
+    // repainting the tree.
+    const gifts = layer("tree__gifts");
     function gift(x, y, w, h, fill, ribbon, lid) {
-      const g = el("g", { transform: "translate(" + x + " " + y + ")" }, gifts);
-      el("rect", { x: 2, y: 4, width: w, height: h, fill: "#12040A", opacity: ".35", filter: "url(#tinyBlur)" }, g);
-      el("rect", { width: w, height: h, fill: fill }, g);
-      el("rect", { y: -4, x: -2, width: w + 4, height: 9, fill: lid }, g);
-      el("rect", { x: w / 2 - 3.5, y: -4, width: 7, height: h + 4, fill: ribbon }, g);
-      el("rect", { x: w * 0.62, width: w * 0.38, height: h, fill: "#000", opacity: ".12" }, g);
-      el("path", { d: "M" + w / 2 + " -4 C" + (w / 2 - 14) + " -18 " + (w / 2 - 18) + " -4 " + w / 2 + " -4 C" + (w / 2 + 14) + " -18 " + (w / 2 + 18) + " -4 " + w / 2 + " -4Z", fill: ribbon }, g);
+      el("rect", { x: x + 2, y: y + 4, width: w, height: h, fill: "#12040A", opacity: ".35", filter: "url(#tinyBlur)" }, gifts);
+      const g = el("g", { class: "tree-gift", transform: "translate(" + x + " " + y + ")" }, gifts);
+      const box = el("g", { class: "tree-gift__box" }, g);
+      el("rect", { width: w, height: h, fill: fill }, box);
+      el("rect", { x: w / 2 - 3.5, width: 7, height: h, fill: ribbon }, box);
+      el("rect", { x: w * 0.62, width: w * 0.38, height: h, fill: "#000", opacity: ".12" }, box);
+      // the tree's warm light catching the left edge
+      el("rect", { width: 1.6, height: h, fill: "#FFF3DE", opacity: ".16" }, box);
+      el("rect", { y: 5, width: w, height: 2, fill: "#000", opacity: ".1" }, box);
+      const top = el("g", { class: "tree-gift__lid" }, g);
+      el("rect", { y: -4, x: -2, width: w + 4, height: 9, fill: lid }, top);
+      el("rect", { x: w / 2 - 3.5, y: -4, width: 7, height: 9, fill: ribbon }, top);
+      el("rect", { y: -4, x: -2, width: w + 4, height: 1.4, fill: "#FFF6E6", opacity: ".2" }, top);
+      el("path", { d: "M" + w / 2 + " -4 C" + (w / 2 - 14) + " -18 " + (w / 2 - 18) + " -4 " + w / 2 + " -4 C" + (w / 2 + 14) + " -18 " + (w / 2 + 18) + " -4 " + w / 2 + " -4Z", fill: ribbon }, top);
+      el("circle", { cx: w / 2, cy: -4, r: 2.4, fill: ribbon }, top);
+      el("circle", { cx: w / 2, cy: -4, r: 2.4, fill: "#000", opacity: ".14" }, top);
+      GIFTS.push({ x: x - 2, y: y - 16, w: w + 4, h: h + 16 });
     }
     gift(108, 516, 62, 40, "url(#giftCream)", "#67313B", "#E9D8C8");
     gift(236, 522, 58, 34, "url(#giftWine)", "#D6B98D", "#793F49");
@@ -331,6 +358,32 @@
   }
 
   // ───────────── interactive layer ─────────────
+  // a tapped gift gives a little hop, its lid lifts, and a few gold sparks fly
+  function giftHop(svgGift, hit, e) {
+    if (svgGift.classList.contains("is-hopping")) return;
+    svgGift.classList.add("is-hopping");
+    setTimeout(function () { svgGift.classList.remove("is-hopping"); }, 900);
+    if (reduceMotion) return;
+    const host = hit.parentNode;
+    const hr = host.getBoundingClientRect(), br = hit.getBoundingClientRect();
+    const x = (br.left + br.width / 2 - hr.left) / hr.width * 100, y = (br.top + br.height * 0.15 - hr.top) / hr.height * 100;
+    for (let k = 0; k < 7; k++) {
+      const sp = document.createElement("span");
+      sp.className = "gift-spark";
+      sp.style.left = x + "%";
+      sp.style.top = y + "%";
+      host.appendChild(sp);
+      const a = -Math.PI / 2 + (k - 3) * 0.38 + (Math.random() - 0.5) * 0.3;
+      const d = 22 + Math.random() * 22;
+      sp.animate([
+        { transform: "translate(-50%, -50%) scale(.4)", opacity: 0 },
+        { transform: "translate(-50%, -50%) translate(" + (Math.cos(a) * d * 0.5).toFixed(1) + "px," + (Math.sin(a) * d * 0.5).toFixed(1) + "px) scale(1)", opacity: 1, offset: 0.3 },
+        { transform: "translate(-50%, -50%) translate(" + (Math.cos(a) * d).toFixed(1) + "px," + (Math.sin(a) * d + 10).toFixed(1) + "px) scale(.5)", opacity: 0 }
+      ], { duration: 900 + Math.random() * 300, delay: 120, easing: "cubic-bezier(.2,.6,.4,1)", fill: "both" })
+        .finished.then(function () { sp.remove(); }, function () { sp.remove(); });
+    }
+  }
+
   function envelopeMarkup() {
     return (
       '<span class="hanger__ring"></span>' +
@@ -407,6 +460,20 @@
       "</span>";
     s.addEventListener("click", function () { opts.onSecret(s); });
     layer.appendChild(s);
+
+    // gifts under the tree: just for fun, a little hop when tapped
+    const giftEls = svg.parentNode.querySelectorAll(".tree-gift");
+    GIFTS.forEach(function (g, k) {
+      const hit = document.createElement("span");
+      hit.className = "gift-hit";
+      hit.setAttribute("aria-hidden", "true");
+      hit.style.left = (g.x / 4) + "%";
+      hit.style.top = (g.y / 6) + "%";
+      hit.style.width = (g.w / 4) + "%";
+      hit.style.height = (g.h / 6) + "%";
+      hit.addEventListener("click", function (e) { if (giftEls[k]) giftHop(giftEls[k], hit, e); });
+      layer.appendChild(hit);
+    });
 
     // the star on top: starts the fireworks
     const star = document.createElement("button");

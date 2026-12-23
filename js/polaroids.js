@@ -17,6 +17,7 @@
     { r: -2.2, x: -4, y: 0 }, { r: 4.1, x: 7, y: 4 }, { r: -5.6, x: -9, y: 7 },
     { r: 2.9, x: 10, y: 9 }, { r: -3.4, x: -6, y: 12 }, { r: 6.2, x: 8, y: 14 }
   ];
+  const TAPE = [-4, 3, -2, 5, -5, 2];
   const TINTS = ["#F2E7D3", "#EFE2CB", "#F3E9D8", "#EEDFC6", "#F1E5CF", "#ECDDC3"];
 
 
@@ -39,9 +40,11 @@
       : '<span class="pola__empty">[Зураг ' + (k + 1) + "]</span>";
     return '<span class="pola__shade"></span>' +
       '<span class="pola__paper" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '">' +
-      '<span class="pola__photo">' + img + "</span>" +
+      '<span class="pola__photo">' + img + '<span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
       '<span class="pola__caption">' + esc(p.caption || "") + "</span>" +
-      "</span>";
+      "</span>" +
+      // a strip of old paper tape holding it to the next page
+      '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span>';
   }
 
   function mount(host, photos, overlayHost) {
@@ -105,6 +108,8 @@
         c.classList.toggle("is-front", slot === 0);
         c.setAttribute("aria-hidden", slot === 0 ? "false" : "true");
         if (slot === 0) {
+          // the first time a photo reaches the front it develops, like an instant print
+          if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); }
           c.tabIndex = 0;
           c.setAttribute("role", "button");
           c.setAttribute("aria-label", "Зураг " + (k + 1) + ", томруулж харах");
@@ -297,6 +302,8 @@
     }
 
     arrange(null, 0);
+    // the first photo develops once the letter has come out of its envelope
+    if (cards[0]) { cards[0].style.setProperty("--dd", "1.45s"); cards[0].style.setProperty("--gd", "1.3s"); }
     if (!reduceMotion) {
       // the photos settle into a stack as the letter opens
       cards.forEach(function (c, k) {

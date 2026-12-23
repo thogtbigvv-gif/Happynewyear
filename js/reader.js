@@ -83,6 +83,9 @@
       else bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
       document.getElementById("paperSignoff").textContent = L.signoff || "";
       document.getElementById("paperSignature").textContent = L.signature || "";
+      // each line gets its turn to appear as the letter opens
+      paper.querySelectorAll(".paper__greeting, .paper__body > p, .paper__closing").forEach(function (n, k) { n.style.setProperty("--n", k); });
+      paper.classList.remove("is-writing");
       scroller.scrollTop = 0;
     }
 
@@ -149,6 +152,7 @@
         { transform: "translate(0,90px) scale(.92)", opacity: 0 }
       ], { duration: 450, easing: "cubic-bezier(.4,0,.6,1)" });
       paper.style.opacity = "";
+      paper.classList.add("is-writing");
       await anim(paper, [
         { opacity: 0, transform: "perspective(1600px) translateY(-18px) rotateX(-26deg) scale(.94)" },
         { opacity: 1, offset: 0.4 },
