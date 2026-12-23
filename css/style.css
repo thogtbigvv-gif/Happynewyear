@@ -1673,3 +1673,39 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   .paper.is-writing .paper__greeting, .paper.is-writing .paper__body > p,
   .paper.is-writing .paper__closing, .paper.is-writing .paper__seal { animation: none; }
 }
+
+/* ───────── photographs: tape, developing, a passing gleam, a held float ───────── */
+.pola__tape {
+  position: absolute;
+  top: -3.5%;
+  left: 50%;
+  width: 34%;
+  height: 8.5%;
+  margin-left: -17%;
+  translate: var(--tx, 0) 0;
+  rotate: var(--tr, -3deg);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 5px),
+    linear-gradient(rgba(233, 216, 200, .72), rgba(214, 190, 160, .66));
+  box-shadow: 0 1px 2px rgba(40, 18, 14, .18);
+  /* torn ends */
+  clip-path: polygon(2% 8%, 0 30%, 3% 52%, 0 74%, 2% 100%, 98% 92%, 100% 70%, 97% 48%, 100% 26%, 98% 0);
+  pointer-events: none;
+}
+.pola:nth-child(3n + 2) .pola__tape { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 5px), linear-gradient(rgba(198, 155, 130, .62), rgba(167, 123, 112, .58)); }
+.pola__develop, .pola__gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.pola__develop { background: radial-gradient(ellipse at 50% 45%, #EDE3D2, #CFC2AE); }
+.pola__gloss { background: linear-gradient(105deg, transparent 30%, rgba(255, 250, 238, .4) 48%, transparent 64%); }
+.pola.is-developing .pola__develop { animation: develop 2.2s var(--dd, .35s) cubic-bezier(.4, 0, .3, 1) backwards; }
+.pola.is-developing .pola__gloss { animation: gloss 1.4s var(--gd, .2s) ease-in-out backwards; }
+@keyframes develop { from { opacity: .96; } 40% { opacity: .55; } to { opacity: 0; } }
+@keyframes gloss { from { opacity: 1; transform: translateX(-80%); } to { opacity: 1; transform: translateX(80%); } }
+/* the front photo floats a little, as if held in a hand */
+.paper--photos .pola.is-front:not(.is-held) .pola__shade,
+.paper--photos .pola.is-front:not(.is-held) .pola__paper,
+.paper--photos .pola.is-front:not(.is-held) .pola__tape { animation: held 5.5s 1.2s ease-in-out infinite; }
+@keyframes held { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(.5deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .pola.is-developing .pola__develop, .pola.is-developing .pola__gloss,
+  .paper--photos .pola.is-front .pola__shade, .paper--photos .pola.is-front .pola__paper, .paper--photos .pola.is-front .pola__tape { animation: none; }
+}
