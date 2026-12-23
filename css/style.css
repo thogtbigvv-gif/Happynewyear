@@ -1637,3 +1637,39 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .tree-gift.is-hopping .tree-gift__box, .tree-gift.is-hopping .tree-gift__lid { animation: none; }
 }
+
+/* ───────── letter: a wax seal on the top edge, and the words arriving ───────── */
+.paper__seal {
+  position: absolute;
+  z-index: 3;
+  top: -19px;
+  left: 50%;
+  width: 40px;
+  aspect-ratio: 1;
+  margin-left: -20px;
+  background: var(--seal) center / contain no-repeat;
+  filter: drop-shadow(0 3px 3px rgba(40, 10, 18, .35));
+  rotate: -8deg;
+  pointer-events: none;
+}
+.paper--photos .paper__seal { display: none; }
+/* as the sheet unfolds, the lines appear one after another, as if the ink
+   were still settling into the paper */
+.paper.is-writing .paper__greeting,
+.paper.is-writing .paper__body > p,
+.paper.is-writing .paper__closing {
+  animation: inkIn .9s calc(380ms + var(--n, 0) * 120ms) cubic-bezier(.22, .8, .24, 1) both;
+}
+.paper.is-writing .paper__seal { animation: sealDrop .6s .25s cubic-bezier(.3, .7, .4, 1.15) both; }
+@keyframes inkIn {
+  from { opacity: 0; transform: translateY(6px); filter: blur(1.2px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes sealDrop {
+  from { opacity: 0; transform: translateY(-10px) scale(1.15); }
+  to { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .paper.is-writing .paper__greeting, .paper.is-writing .paper__body > p,
+  .paper.is-writing .paper__closing, .paper.is-writing .paper__seal { animation: none; }
+}
