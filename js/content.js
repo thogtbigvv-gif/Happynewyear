@@ -53,12 +53,12 @@ window.GIFT_CONTENT = {
       date: "",
       greeting: "",
       photos: [
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" },
-        { src: "", caption: "", alt: "" }
+        { src: "assets/photos/01.jpg", caption: "", alt: "Сарнай барьсан муур" },
+        { src: "assets/photos/02.jpg", caption: "", alt: "Хамтдаа авахуулсан зураг" },
+        { src: "assets/photos/03.jpg", caption: "", alt: "Хамтдаа авахуулсан зураг" },
+        { src: "assets/photos/04.jpg", caption: "", alt: "Хамтдаа авахуулсан зураг" },
+        { src: "assets/photos/05.jpg", caption: "", alt: "Хамтдаа авахуулсан хар цагаан зураг" },
+        { src: "assets/photos/06.jpg", caption: "", alt: "Хамтдаа авахуулсан шар хүрээтэй зураг" }
       ],
       signoff: "",
       signature: ""
