@@ -329,7 +329,8 @@
       if (img && img.naturalWidth) {
         const ar = img.naturalWidth / img.naturalHeight;
         const capH = list[i].caption ? 0.16 : 0.1;     // the border under the photo
-        const w = Math.min(window.innerWidth * 0.92, 620, (window.innerHeight - 150) / (0.92 / ar + 0.04 + capH));
+        // the overlay keeps 24 px on each side: wider, the grid would push it right
+        const w = Math.min(window.innerWidth - 48, 620, (window.innerHeight - 150) / (0.92 / ar + 0.04 + capH));
         big.classList.add("pola--print");
         big.style.setProperty("--ar", ar.toFixed(4));
         big.style.setProperty("--cap", capH);
