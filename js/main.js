@@ -225,7 +225,7 @@
 
   // ───────── fireworks from the star ─────────
   let fireworks = null;
-  function startFireworks(btn) {
+  function startFireworks(btn, show) {
     // only once the room is lit, and not over an open letter or note
     if (!home.classList.contains("is-lit") || busy()) return;
     fireworks = fireworks || window.Fireworks({
@@ -245,13 +245,57 @@
     });
     closePlayer(false);
     // the music player's mute also silences the fireworks
-    if (fireworks.play(music.muted)) {
+    if (fireworks.play(music.muted, show)) {
       body.classList.add("is-fireworks");
       music.duck(true);                    // the song steps back for the show
       snow.hold(true);
       btn.setAttribute("aria-disabled", "true");
     }
   }
+
+  // ───────── the New Year's moment ─────────
+  // At midnight on 1 January (the visitor's own clock) the sky opens by
+  // itself, with the new year's number over the first bursts. Someone who
+  // arrives in the first minutes of the year sees it too. A letter being
+  // read is never taken away: the show waits until it is folded. The
+  // countdown note, if it is open, shows the year arrive and then steps
+  // aside for the sky.
+  (function newYear() {
+    const CATCH = 10 * 60 * 1000;          // how long after midnight it still begins
+    const starBtn = document.querySelector(".star-btn");
+    const watch = document.querySelector(".hanger--secret");
+    let done = false, timer = 0, noteSeen = 0;
+    const sinceMidnight = (now) => now.getMonth() === 0 && now.getDate() === 1
+      ? now - new Date(now.getFullYear(), 0, 1) : -1;
+    function check() {
+      clearTimeout(timer);
+      const now = new Date();
+      // through January the ornament's hands rest at midnight
+      if (now.getMonth() === 0) watch && watch.classList.add("is-found");
+      const since = sinceMidnight(now);
+      if (!done && since >= 0 && since < CATCH) return begin(now);
+      // otherwise look again just after midnight, or within half a minute
+      // (a sleeping phone's timers drift, so never trust one long wait)
+      const left = new Date(now.getFullYear() + 1, 0, 1) - now;
+      timer = setTimeout(check, Math.max(50, Math.min(left + 60, 30000)));
+    }
+    function begin(now) {
+      const retry = () => { timer = setTimeout(check, 500); };
+      if (!home.classList.contains("is-lit")) return retry();
+      if (secret.isOpen) {
+        // let the year be seen arriving on the card, then fold it away
+        if (!noteSeen) noteSeen = Date.now();
+        if (Date.now() - noteSeen > 2600) secret.close();
+        return retry();
+      }
+      if (busy() || (fireworks && fireworks.running)) return retry();
+      done = true;
+      startFireworks(starBtn, { lead: String(now.getFullYear()) });
+    }
+    check();
+    // a phone woken from sleep: look at once rather than wait for a timer
+    document.addEventListener("visibilitychange", function () { if (!document.hidden && !done) check(); });
+  })();
 
   // ───────── opening → home ─────────
   window.Opening({

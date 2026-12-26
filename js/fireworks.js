@@ -421,7 +421,8 @@
     let lit = 0, wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9, show = SHOW;
     const closeBtn = document.getElementById("skyClose");
     const wordsEl = document.getElementById("skyWords");
-    let words = "", wordsShown = false;
+    const yearEl = document.getElementById("skyYear");
+    let words = "", wordsShown = false, lead = "", leadState = 0;
     const pool = [], live = [], rockets = [], timers = [], flashes = [], smoke = [];
     const NB = NAMES.length * STEPS * NW;
     const buckets = [0, 1, 2, 3].map(function () { const a = []; for (let i = 0; i < NB; i++) a.push([]); return a; });
@@ -740,6 +741,9 @@
           if (reduceMotion) { if (s[4] >= 1 && next % 2) stillBurst(s); }
           else fire(s);
         }
+        // the New Year's show opens with the year itself over the first bursts
+        if (lead && leadState === 0 && clock >= 0.8) { leadState = 1; yearEl.textContent = lead; yearEl.classList.add("is-shown"); }
+        if (leadState === 1 && clock >= (reduceMotion ? 5 : 7)) { leadState = 2; yearEl.classList.remove("is-shown"); }
         if (words && !wordsShown && clock >= (reduceMotion ? 6 : WORDS_AT)) {
           wordsShown = true;
           wordsEl.textContent = words;
@@ -978,6 +982,7 @@
       buckets.forEach(function (layer) { for (let i = 0; i < NB; i++) layer[i].length = 0; });
       canvases.forEach(function (c) { c.width = c.height = 0; });   // give the memory back
       if (wordsEl) { wordsEl.classList.remove("is-shown"); wordsEl.textContent = ""; }
+      if (yearEl) { yearEl.classList.remove("is-shown"); yearEl.textContent = ""; }
       sky.hidden = true;
       opts.onEnd && opts.onEnd();
     }
@@ -986,13 +991,15 @@
       get running() { return running; },
       // the show itself, not counting the last moments of fading back
       get showing() { return running && !ending; },
-      play: function (muted) {
+      // opts.lead: words shown at the start of the show (the New Year's number)
+      play: function (muted, opts) {
         if (running) return false;           // one show at a time
         running = true; ending = false; clock = 0; next = 0; last = 0; slowFrames = 0; adapt = 1;
         wash = 0; fastKeep = slowKeep = 1; fastSeen = slowSeen = -9;
         const c = window.GIFT_CONTENT;
         words = wordsEl && c && c.fireworksText ? String(c.fireworksText).trim() : "";
         wordsShown = false;
+        lead = yearEl && opts && opts.lead ? String(opts.lead) : ""; leadState = 0;
         show = compose();
         wind = R(-0.04, 0.04) * Math.min(window.innerWidth, window.innerHeight);
         if (!muted) sound.start();           // inside the tap: sound is allowed

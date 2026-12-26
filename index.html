@@ -136,6 +136,7 @@
   <div class="sky" id="sky" hidden>
     <span class="sky__ground" aria-hidden="true"></span><span class="sky__light" aria-hidden="true"></span><span class="sky__light" aria-hidden="true"></span><span class="sky__light" aria-hidden="true"></span>
     <canvas id="skySlow" aria-hidden="true"></canvas><canvas id="skyFast" aria-hidden="true"></canvas><canvas id="skyCanvas" aria-hidden="true"></canvas>
+    <p class="sky__year" id="skyYear" aria-hidden="true"></p>
     <p class="sky__words" id="skyWords" aria-live="polite"></p>
     <button class="sky__close" id="skyClose" type="button" aria-label="Салютыг хаах">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -225,7 +226,8 @@
       </svg>
       <p class="secret__title" id="secretTitle"></p>
       <div class="secret__count" id="secretCount" role="timer" aria-label="Шинэ он хүртэл">
-        <p class="secret__count-label">Шинэ он хүртэл</p>
+        <p class="secret__count-label" id="secretLabel">Шинэ он хүртэл</p>
+        <p class="secret__year" id="secretYear"></p>
         <p class="secret__units">
           <span class="secret__unit"><b data-u="d">0</b><small>өдөр</small></span>
           <span class="secret__unit"><b data-u="h">00</b><small>цаг</small></span>

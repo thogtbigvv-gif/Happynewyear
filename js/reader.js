@@ -280,12 +280,27 @@
     let source = null, state = "closed", timer = 0, tick = 0;
 
     // ── the pocket watch counts down to the New Year (1 January, 00:00,
-    // on the visitor's own clock). On New Year's Day itself it rests at zero.
+    // on the visitor's own clock). Through January the year has come: the
+    // card shows the new year's number instead of a count.
     const units = {};
     root.querySelectorAll("[data-u]").forEach(function (b) { units[b.dataset.u] = b; });
+    const countEl = document.getElementById("secretCount");
+    const labelEl = document.getElementById("secretLabel");
+    const yearEl = document.getElementById("secretYear");
+    let arrived = null;
     function remaining(now) {
-      if (now.getMonth() === 0 && now.getDate() === 1) return 0;
       return new Date(now.getFullYear() + 1, 0, 1).getTime() - now.getTime();
+    }
+    function showArrived(yes, now) {
+      if (arrived === yes) return;
+      const live = arrived === false && yes && state === "open";
+      arrived = yes;
+      card.classList.toggle("is-newyear", yes);
+      labelEl.textContent = yes ? "Шинэ он гарлаа" : "Шинэ он хүртэл";
+      yearEl.textContent = yes ? String(now.getFullYear()) : "";
+      countEl.setAttribute("aria-label", yes ? "Шинэ он гарлаа" : "Шинэ он хүртэл");
+      // the very moment, seen on the open card: a shower of sparks
+      if (live) { const r = card.getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height * 0.45); }
     }
     const pad = (n) => (n < 10 ? "0" : "") + n;
     // the watch face: twelve marks, and hands that keep the visitor's time
@@ -307,8 +322,11 @@
       hands.s.style.transform = "rotate(" + sec * 6 + "deg)";
     }
     function render() {
-      setHands(new Date());
-      const left = Math.max(0, Math.floor(remaining(new Date()) / 1000));
+      const now = new Date();
+      setHands(now);
+      showArrived(now.getMonth() === 0, now);
+      if (arrived) return;
+      const left = Math.max(0, Math.floor(remaining(now) / 1000));
       const v = { d: String(Math.floor(left / 86400)), h: pad(Math.floor(left / 3600) % 24), m: pad(Math.floor(left / 60) % 60), s: pad(left % 60) };
       for (const k in v) if (units[k].textContent !== v[k]) units[k].textContent = v[k];
     }
@@ -382,7 +400,7 @@
       if (e.key === "Escape") close();
       if (e.key === "Tab") { e.preventDefault(); root.querySelector(".secret__close").focus(); }
     });
-    return { open: open, get isOpen() { return state !== "closed"; } };
+    return { open: open, close: close, get isOpen() { return state !== "closed"; } };
   }
 
   window.Reader = Reader;
