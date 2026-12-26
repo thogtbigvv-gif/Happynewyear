@@ -896,10 +896,34 @@ main { position: relative; z-index: 2; overflow-x: clip; }
     radial-gradient(ellipse 120% 60% at 50% 105%, rgba(70, 28, 38, .55), transparent 70%),
     linear-gradient(to bottom, #070305 0%, #0C0508 45%, #1A0A10 100%);
   opacity: 0;
-  transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
+  /* the end: the light lingers, then the room comes slowly back */
+  transition: opacity 2.8s cubic-bezier(.5, 0, .3, 1);
   will-change: opacity;
 }
 .sky[hidden] { display: none; }
+/* light from the big bursts on the sky around them and on the ground below */
+.sky__light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* drawn small and blown up: a soft pool of light needs no detail */
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.sky__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
 /* the first shell is already climbing while the room goes dark */
 .sky.is-on { opacity: .97; transition-duration: .9s; }
 /* while the sky fades back, taps already reach the room again */
