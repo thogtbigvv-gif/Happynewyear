@@ -139,9 +139,20 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   border: 0;
   background: none;
   perspective: 900px;
-  animation: envIn .7s var(--ease-out) both;
+  animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both;
 }
-@keyframes envIn { from { opacity: 0; transform: translateY(16px) rotate(-2deg) scale(.96); } }
+/* set down like something with weight: it lands, gives a little, settles */
+@keyframes envIn {
+  0%   { opacity: 0; transform: translateY(-26px) rotate(-3.2deg) scale(1.02); }
+  45%  { opacity: 1; transform: translateY(3px) rotate(.5deg) scale(.995); }
+  70%  { transform: translateY(-1px) rotate(-.15deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* the paper gives under the thumb as the seal breaks, then as the flap lifts */
+.is-sealbreak .env { animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both, envPress .5s cubic-bezier(.3, 0, .3, 1); }
+.is-open .env { animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both, envLift .9s cubic-bezier(.3, .6, .3, 1); }
+@keyframes envPress { 35% { transform: translateY(2px) scale(.992); } }
+@keyframes envLift { 30% { transform: translateY(1.5px) scale(.996); } 65% { transform: translateY(-2px); } }
 
 .env > span { position: absolute; display: block; }
 .env__shadow {
@@ -149,7 +160,10 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   height: 18%;
   background: radial-gradient(closest-side, rgba(20, 6, 10, .55), transparent);
   filter: blur(4px);
+  animation: envShadow 1.15s cubic-bezier(.3, .6, .25, 1) both;
 }
+/* far and faint while it is held up, close and dark once it lies down */
+@keyframes envShadow { 0% { opacity: 0; transform: translateY(26px) scale(1.25); } 45% { opacity: 1; transform: none; } }
 .env__back {
   inset: 0;
   background: #E3D1BE;
@@ -221,7 +235,8 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   height: 62%;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
-  transition: transform .55s cubic-bezier(.55, 0, .25, 1), z-index 0s .26s;
+  /* stiff paper: it resists, then swings over and settles */
+  transition: transform .82s cubic-bezier(.6, 0, .2, 1.04), z-index 0s .4s;
 }
 .env__flap-face {
   position: absolute;
@@ -279,7 +294,9 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
 .bloom-parting canvas { position: absolute; will-change: transform, opacity; }
 #bloomCanvas.is-parting { opacity: 0; transition: opacity .8s ease; }
 .bloom-rest { position: absolute; will-change: opacity; }
-.bloom-rest.is-parting { opacity: 0; transition: opacity 1.3s cubic-bezier(.45, 0, .55, 1) .15s, transform 1.8s cubic-bezier(.4, 0, .6, 1); }
+/* the field beneath lets go after the top blooms have begun to fall, so the
+   pile comes apart from the top down rather than all at once */
+.bloom-rest.is-parting { opacity: 0; transition: opacity 1.6s cubic-bezier(.5, 0, .5, 1) .5s, transform 2.4s cubic-bezier(.4, 0, .6, 1); }
 
 
 /* ═══════════════ HOME ═══════════════ */
@@ -326,7 +343,7 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   background: radial-gradient(ellipse 110% 90% at 50% 45%, transparent 58%, rgba(40, 16, 22, .4));
 }
 
-.snow { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 2s ease; }
+.snow { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 3s cubic-bezier(.3, 0, .3, 1); }
 .snow.is-on { opacity: 1; }
 /* each layer sways slowly from side to side while its tile slides down */
 .snow__sway { position: absolute; inset: 0 -20px; animation: snowSway 6s ease-in-out infinite alternate; }
@@ -409,8 +426,14 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* entrances — the tree is painted (unseen, under the opening) before it
    appears, so its first frame costs nothing */
 .home:not(.is-revealed) .tree { opacity: .001; }
-.is-revealed .tree { animation: treeIn 1.3s var(--ease-out) both; }
-@keyframes treeIn { from { opacity: 0; transform: translateY(14px) scale(.965); } to { opacity: 1; transform: none; } }
+.is-revealed .tree { animation: treeIn 2.6s cubic-bezier(.22, .6, .2, 1) both; }
+/* a slow camera pull-back through the falling flowers: the tree comes out of
+   them a little near and large, and settles back into its place */
+@keyframes treeIn {
+  from { opacity: 0; transform: translateY(2%) scale(1.08); }
+  35%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
 
 /* lights switching on, one after another */
 .tree-light { opacity: 0; transition: opacity .6s calc(var(--i) * 12ms) cubic-bezier(.3, 0, .3, 1); }
@@ -1408,7 +1431,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   .hanger { animation: none; }
   .is-leaving .opening__bloom { opacity: 0; }
   .secret-clock__hour, .secret-clock__min { transition-duration: .01ms !important; }
-  .player, .player__disc, .player__glow { transition-duration: .01ms !important; }
+  .player, .player__disc, .player__glow, .snow { transition-duration: .01ms !important; }
   .sky { transition-duration: .4s !important; }
   .lock__card, .secret__card { transform: none !important; }
 }

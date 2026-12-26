@@ -251,11 +251,13 @@
       body.classList.remove("is-opening");
       home.setAttribute("aria-hidden", "false");
       home.classList.add("is-revealed");
-      // lights come on a moment after the room appears
-      setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 250);
+      // the lights come on as the room settles, and the snow is already
+      // falling softly as the last flowers drift away, so the visitor is
+      // in the room before the opening has quite gone
+      setTimeout(() => home.classList.add("is-lit"), reduceMotion ? 0 : 900);
+      setTimeout(() => snow.start(), reduceMotion ? 0 : 1600);
     },
     onDone: function () {
-      // the snow begins once the flowers have gone, so the two never compete
       snow.start();
       // only move focus if it was left inside the (now hidden) opening
       const a = document.activeElement;
