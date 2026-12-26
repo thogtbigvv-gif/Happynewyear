@@ -130,8 +130,9 @@
       }
     }
 
-    function bus(pan, wet) {
+    function bus(pan, wet, level) {
       const g = ctx.createGain();
+      if (level != null) g.gain.value = level;
       let p = out;
       if (ctx.createStereoPanner) {
         p = ctx.createStereoPanner();
@@ -178,10 +179,10 @@
     }
 
     // the lift charge's dull thump, then the shell hissing as it climbs
-    function launch(dur, pan, whistle, big) {
+    function launch(dur, pan, whistle, big, level) {
       if (!ctx) return;
       try {
-        const at = ctx.currentTime, dest = bus(pan, 0.12);
+        const at = ctx.currentTime, dest = bus(pan, 0.12, level);
         const o = osc("sine", at, R(100, 125), 38, 0.18, at + 0.3), og = ctx.createGain();
         env(og, at, (big ? 0.4 : 0.28), 0.003, 0.24);
         o.connect(og).connect(dest);
@@ -293,8 +294,8 @@
       const c = ctx;
       ctx = null;
       try {
-        out.gain.setTargetAtTime(0, c.currentTime, 0.35);
-        setTimeout(function () { c.close().catch(function () {}); }, 1600);
+        out.gain.setTargetAtTime(0, c.currentTime, 0.7);
+        setTimeout(function () { c.close().catch(function () {}); }, 3200);
       } catch (e) { /* ignore */ }
     }
 
@@ -344,7 +345,7 @@
     // …then one enormous golden kamuro over everything, its willows hanging
     [9.45, "grand", 0.5, 0.3, 1.6, "willow", "champagne"]
   ];
-  const SHOW_END = 13.6;        // seconds: the sky fades back to the room from here
+  const SHOW_END = 13.2;        // seconds: the sky fades back to the room from here
 
   // ── no two shows alike ──
   // Every run takes the score above and varies it: the whole show may be
@@ -368,17 +369,20 @@
     const mirror = rnd() < 0.5, pairs = {}, out = [];
     SHOW.forEach(function (e, n) {
       const finale = e[0] >= 7.5;
-      let kind = e[1], c1 = e[5], c2 = e[6];
+      let kind = e[1], c1 = e[5], c2 = e[6], dist = 0;
       if (kind !== "grand") {
         const key = kind + e[3] + e[4];
         if (!pairs[key]) {
           pairs[key] = {
+            // some shells burst far behind the others: smaller, higher, softer
+            // and heard a moment later. A matching pair stays at one depth.
+            dist: !finale && rnd() < 0.32 ? R(0.45, 0.85) : R(0, 0.18),
             kind: VARIANT[kind] && rnd() < 0.45 ? pick(VARIANT[kind]) : kind,
             c1: NEAR[c1] && rnd() < 0.3 ? pick(NEAR[c1]) : c1,
             c2: NEAR[c2] && rnd() < 0.4 ? pick(NEAR[c2]) : c2
           };
         }
-        kind = pairs[key].kind; c1 = pairs[key].c1; c2 = pairs[key].c2;
+        kind = pairs[key].kind; c1 = pairs[key].c1; c2 = pairs[key].c2; dist = pairs[key].dist;
       }
       let x = clamp(e[2] + R(-0.04, 0.04), 0.06, 0.94);
       if (mirror) x = 1 - x;
@@ -386,16 +390,18 @@
       let lx = 0;
       if (finale) lx = (0.5 - x) * R(0.18, 0.3);
       else if (rnd() < 0.35) lx = R(0.05, 0.12) * (x < 0.5 ? 1 : -1) * (rnd() < 0.7 ? 1 : -1);
+      // sizes and heights vary more from shell to shell; a far one is
+      // smaller and higher in the sky
       out.push([
         Math.max(0, e[0] + (n ? R(-0.08, 0.08) : 0)), kind, x,
-        clamp(e[3] + R(-0.03, 0.03), 0.18, 0.5), e[4] * R(0.95, 1.05), c1, c2, lx
+        clamp(e[3] + R(-0.05, 0.05) - dist * 0.08, 0.12, 0.52), e[4] * R(0.86, 1.12) * (1 - 0.42 * dist), c1, c2, lx, dist
       ]);
     });
     // a couple of small shells in the quieter moments
     const extra = 1 + Math.floor(rnd() * 2), small = ["peony", "split", "crossette", "chrysanthemum"];
     const cols = ["gold", "champagne", "red", "rose", "white", "sea"];
     for (let k = 0; k < extra; k++) {
-      out.push([R(1.6, 6.8), pick(small), R(0.12, 0.88), R(0.24, 0.42), R(0.58, 0.7), pick(cols), pick(cols), 0]);
+      out.push([R(1.6, 6.8), pick(small), R(0.12, 0.88), R(0.16, 0.42), R(0.5, 0.7), pick(cols), pick(cols), 0, R(0.3, 0.7)]);
     }
     return out.sort((a, b) => a[0] - b[0]);
   }
@@ -409,7 +415,7 @@
     const sound = Sound();
     let W = 0, H = 0, dpr = 1, unit = 1, q = 1, adapt = 1, budget = 4000, wind = 0;
     let running = false, raf = 0, last = 0, clock = 0, next = 0, ending = false, endTimer = 0, slowFrames = 0;
-    let wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9, show = SHOW;
+    let lit = 0, wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9, show = SHOW;
     const closeBtn = document.getElementById("skyClose");
     const pool = [], live = [], rockets = [], timers = [], flashes = [], smoke = [];
     const NB = NAMES.length * STEPS * NW;
@@ -479,6 +485,27 @@
       c.vx = p.vx * 0.08 + R(-6, 6); c.vy = p.vy * 0.08 + R(4, 16);
       c.k = 2.5; c.g = unit * 0.35; c.life = p.emitLife * R(0.7, 1.2); c.ramp = p.emitRamp; c.w = p.w > 2 ? 1 : 0;
       if (p.emitRamp === RAMP.glitter) c.strobe = 1;
+    }
+
+    // The light of a big burst falls on the sky around it and on the ground
+    // below: soft pools of colour on their own layers, faded by the GPU.
+    const lights = Array.prototype.slice.call(sky.querySelectorAll(".sky__light"));
+    const ground = sky.querySelector(".sky__ground");
+    let lightN = 0;
+    function light(x, y, ramp, a) {
+      if (!lights.length || reduceMotion) return;
+      const col = RAMPS[ramp] ? RAMPS[ramp][1] : RAMPS.gold[1];
+      const rgb = col[0] + "," + col[1] + "," + col[2];
+      const el = lights[lightN++ % lights.length];
+      el.getAnimations().forEach(function (an) { an.cancel(); });
+      el.style.background = "radial-gradient(closest-side, rgba(" + rgb + ",.34), rgba(" + rgb + ",.1) 45%, transparent)";
+      el.style.transform = "translate(" + x.toFixed(0) + "px," + y.toFixed(0) + "px) scale(" + (Math.max(W, H) * 1.2 / 96).toFixed(2) + ")";
+      el.animate([{ opacity: 0 }, { opacity: a, offset: 0.06 }, { opacity: a * 0.35, offset: 0.35 }, { opacity: 0 }], { duration: 1900, easing: "ease-out" });
+      if (ground) {
+        ground.style.background = "radial-gradient(ellipse 70% 100% at " + ((x / W) * 100).toFixed(0) + "% 100%, rgba(" + rgb + ",.3), transparent 70%)";
+        ground.getAnimations().forEach(function (an) { an.cancel(); });
+        ground.animate([{ opacity: 0 }, { opacity: a, offset: 0.08 }, { opacity: 0 }], { duration: 2100, easing: "ease-out" });
+      }
     }
 
     function later(sec, fn) { timers.push({ at: clock + sec, fn: fn }); }
@@ -632,19 +659,41 @@
         x: x0, y: y0, px: x0, py: y0, bx: x0, vx: (tx - x0) / t, vy: -g * t, g: g, t: t, age: 0,
         // some shells wobble a little on the way up, as real ones do
         wob: rnd() < 0.4 ? R(1.5, 4) : 0, wf: R(9, 15),
-        kind: kind, size: size, c1: entry[5], c2: entry[6], trailT: 0, smokeT: 0, w: kind === "palm" || kind === "grand" ? 3.2 : 2
+        kind: kind, size: size, c1: entry[5], c2: entry[6], trailT: 0, smokeT: 0,
+        dist: entry[8] || 0, w: (kind === "palm" || kind === "grand" ? 3.2 : 2) * (1 - 0.4 * (entry[8] || 0))
       });
-      sound.launch(t, panOf(x0), rnd() < 0.3, size > 1.2);
+      sound.launch(t, panOf(x0), rnd() < 0.3, size > 1.2, 1 - 0.55 * (entry[8] || 0));
     }
 
     function explode(r) {
-      const size = r.size * R(0.96, 1.04), d = unit * size;
+      const size = r.size * R(0.96, 1.04), d = unit * size, far = r.dist || 0;
+      const n0 = live.length;
       const fx = KINDS[r.kind](r.x, r.y, d, r.c1, r.c2, r);
+      // A shell is a sphere, but seen a little from below or at a slant it
+      // reads as a tilted oval; no two bursts keep quite the same shape.
+      if (r.kind !== "ring" && r.kind !== "split" && rnd() < 0.7) {
+        const th = R(-0.6, 0.6), sq = R(0.8, 0.97), c = Math.cos(th), sn = Math.sin(th);
+        const bx = r.vx * 0.2;
+        for (let i = n0; i < live.length; i++) {
+          const p = live[i], vx = p.vx - bx;
+          const u = vx * c + p.vy * sn, v = (-vx * sn + p.vy * c) * sq;
+          p.vx = u * c - v * sn + bx; p.vy = u * sn + v * c;
+        }
+      }
+      // far shells: finer stars
+      if (far > 0.3) for (let i = n0; i < live.length; i++) if (live[i].w > 0) live[i].w--;
       // a soft bloom of light rather than a hard white flash
-      flash(r.x, r.y, d * 0.55 * fx.flash, 0.55, 0.24 + 0.08 * fx.flash);
-      if (size >= 0.95) wash = Math.max(wash, 0.016 + 0.02 * (size - 0.95));
-      // light outruns sound: the bigger, higher shells boom a moment later
-      sound.boom(Math.min(1.7, 0.55 + size * 0.5), panOf(r.x), 0.06 + size * 0.09, fx.sharp);
+      flash(r.x, r.y, d * 0.55 * fx.flash, 0.55 * (1 - 0.4 * far), 0.24 + 0.08 * fx.flash);
+      if (size >= 0.95 && far < 0.3) wash = Math.max(wash, 0.016 + 0.02 * (size - 0.95));
+      // the smoke the burst leaves hangs in the sky, lit by the bursts after it
+      for (let k = 0, m = 3 + Math.round(size * 3); k < m && smoke.length < 160; k++) {
+        const a = R(0, TAU), rr = d * R(0.1, 0.55);
+        smoke.push({ x: r.x + Math.cos(a) * rr, y: r.y + Math.sin(a) * rr * 0.8, r: d * R(0.14, 0.26), age: 0, life: R(3.2, 4.8), cloud: 1 });
+      }
+      if (size >= 0.85 && far < 0.4) light(r.x, r.y, r.c1, Math.min(1, 0.45 + (size - 0.85) * 0.9));
+      // light outruns sound, and the burst is heard as the light peaks: near
+      // shells at once, far ones a beat later and softer
+      sound.boom(Math.min(1.7, 0.55 + size * 0.5) * (1 - 0.35 * far), panOf(r.x), 0.015 + far * 0.16 + (size > 1.3 ? 0.04 : 0), fx.sharp * (1 - 0.5 * far));
     }
 
     // reduced motion: a burst glows where it is and fades; nothing flies
@@ -708,6 +757,10 @@
 
       // the whole sky brightens for an instant after a big burst
       wash *= Math.exp(-dt / 0.22);
+      // how lit the sky is right now, for the smoke
+      lit = lit * Math.exp(-dt / 0.35);
+      for (let i = 0; i < flashes.length; i++) lit = Math.max(lit, flashes[i].a * 0.06 * (1 - flashes[i].age / flashes[i].dur));
+      lit = Math.max(lit, wash);
       if (wash > 0.003) {
         sctx.fillStyle = "rgba(255, 214, 170," + wash.toFixed(3) + ")";
         sctx.fillRect(0, 0, W, H);
@@ -728,9 +781,10 @@
         s.age += dt;
         const u = s.age / s.life;
         if (u >= 1) { smoke[i] = smoke[smoke.length - 1]; smoke.pop(); continue; }
-        s.x += wind * dt; s.y -= 6 * dt;
-        const rr = s.r * (1 + 2.2 * u);
-        sctx.globalAlpha = 0.05 * (1 - u);
+        s.x += wind * dt; s.y -= (s.cloud ? 3 : 6) * dt;
+        const rr = s.r * (1 + (s.cloud ? 0.9 : 2.2) * u);
+        // clouds of smoke: barely there in the dark, lit up by each new burst
+        sctx.globalAlpha = s.cloud ? Math.sin(Math.PI * Math.min(1, u * 3)) * (1 - u) * (0.018 + Math.min(0.07, lit * 1.6)) : 0.05 * (1 - u);
         sctx.drawImage(puff, s.x - rr, s.y - rr, rr * 2, rr * 2);
       }
       sctx.globalAlpha = 1;
@@ -901,7 +955,8 @@
       opts.onFading && opts.onFading();
       sound.stop();
       clearTimeout(endTimer);
-      endTimer = setTimeout(cleanup, reduceMotion ? 400 : 1500);
+      // the last trails go on fading while the sky slowly gives the room back
+      endTimer = setTimeout(cleanup, reduceMotion ? 400 : 2900);
     }
 
     function cleanup() {

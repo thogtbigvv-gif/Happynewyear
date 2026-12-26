@@ -77,39 +77,49 @@
     });
 
     let i = 0, busy = false, zoom = null;
+    // a small random lie for each photo, drawn again whenever it is put back,
+    // so the stack never settles into the same neat fan twice
+    const jit = cards.map(function () { return lie(); });
+    function lie() { return { x: (Math.random() - 0.5) * 9, y: (Math.random() - 0.5) * 6, r: (Math.random() - 0.5) * 5, f: (Math.random() - 0.5) * 1.4 }; }
 
     // where a photo lies when it is `slot` places from the front
     function slotTransform(k, slot, extra) {
-      const s = SCATTER[k % SCATTER.length];
+      const s = SCATTER[k % SCATTER.length], j = jit[k];
       const d = Math.min(slot, 4);
       if (d === 0) {
         const x = extra ? extra.x : 0, lift = extra ? extra.lift : 0, rot = extra ? extra.rot : 0;
-        return "translate(" + x.toFixed(1) + "px," + (-lift).toFixed(1) + "px) rotate(" + (s.r * 0.35 + rot).toFixed(2) + "deg)";
+        // `turn` tips the photo away in depth, as a hand turns it aside
+        const turn = extra && extra.turn ? " rotateY(" + extra.turn.toFixed(1) + "deg)" : "";
+        const sc = extra && extra.scale ? " scale(" + extra.scale.toFixed(3) + ")" : "";
+        return "perspective(1100px) translate(" + x.toFixed(1) + "px," + (-lift).toFixed(1) + "px) rotate(" + (s.r * 0.35 + j.f + rot).toFixed(2) + "deg)" + turn + sc;
       }
       // further back: a little smaller, and fanned out more, so the edges show
-      return "translate(" + (s.x * (1 + d * 0.45)).toFixed(1) + "px," + (s.y * 0.4 + d * 3).toFixed(1) + "px) rotate(" + (s.r * (1.15 + d * 0.2)).toFixed(2) + "deg) scale(" + (1 - d * 0.04).toFixed(3) + ")";
+      return "perspective(1100px) translate(" + (s.x * (1 + d * 0.45) + j.x).toFixed(1) + "px," + (s.y * 0.4 + d * 3 + j.y).toFixed(1) + "px) rotate(" + (s.r * (1.15 + d * 0.2) + j.r).toFixed(2) + "deg) scale(" + (1 - d * 0.04).toFixed(3) + ")";
     }
     function slotOf(k) { return (k - i + n) % n; }
 
     // move to a new place from wherever it is now, even mid-way
-    function glide(el, to, dur, easing) {
+    function glide(el, to, dur, easing, delay) {
       const from = getComputedStyle(el).transform;
       el.getAnimations().forEach(function (a) { a.cancel(); });
       el.style.transform = to;
       if (reduceMotion || !dur) return Promise.resolve();
-      return el.animate([{ transform: from }, { transform: to }], { duration: dur, easing: easing })
+      return el.animate([{ transform: from }, { transform: to }], { duration: dur, easing: easing, delay: delay || 0, fill: "backwards" })
         .finished.catch(function () {});
     }
 
-    function arrange(skip, dur) {
+    function develop(c) { if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); } }
+    // which photo is in front (for taps, the keyboard and screen readers)
+    // changes at once, not when the motion ends
+    function roles() {
       cards.forEach(function (c, k) {
         const slot = slotOf(k);
-        c.style.zIndex = String(n - slot);
+        c.style.setProperty("--depth", String(Math.min(slot, 4)));
         c.classList.toggle("is-front", slot === 0);
         c.setAttribute("aria-hidden", slot === 0 ? "false" : "true");
         if (slot === 0) {
           // the first time a photo reaches the front it develops, like an instant print
-          if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); }
+          develop(c);
           c.tabIndex = 0;
           c.setAttribute("role", "button");
           c.setAttribute("aria-label", "Зураг " + (k + 1) + ", томруулж харах");
@@ -118,6 +128,13 @@
           c.removeAttribute("role");
           c.removeAttribute("aria-label");
         }
+      });
+    }
+    function arrange(skip, dur) {
+      roles();
+      cards.forEach(function (c, k) {
+        const slot = slotOf(k);
+        c.style.zIndex = String(n - slot);
         if (c !== skip) glide(c, slotTransform(k, slot), dur, EASE_SETTLE);
       });
       ui();
@@ -131,27 +148,54 @@
     }
 
     // the front photo swings out to one side, then tucks in at the back
-    async function forward(dir, fromX) {
+    async function forward(dir, fromX, vel) {
       if (busy || i >= n - 1) return;
       busy = true;
       const card = cards[i], k = i, W = stack.offsetWidth;
+      const speed = Math.min(2.2, Math.abs(vel || 0));   // px per ms at release
       i++;
       ui();
+      const focused = card.contains(document.activeElement);
+      roles();
+      card.classList.remove("is-front");
+      if (focused) cards[i].focus({ preventScroll: true });
       if (reduceMotion) {
         arrange(null, 0);
         card.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 220 });
         busy = false;
         return;
       }
-      const out = slotTransform(k, 0, { x: dir * W * 0.92, lift: 18, rot: dir * 15 });
+      // a harder flick carries it further and faster, then it slows by itself
+      const reach = W * (0.88 + speed * 0.12);
+      const out = slotTransform(k, 0, { x: dir * reach, lift: 20 + speed * 6, rot: dir * (13 + speed * 3), turn: -dir * 24, scale: 1.03 });
       card.style.zIndex = String(n + 1);   // stays on top while it swings out
       card.classList.remove("is-front");
-      // the others move up while it is out
-      cards.forEach(function (c, j) { if (c !== card) { c.style.zIndex = String(n - slotOf(j)); glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); } });
-      const far = Math.abs(fromX || 0) / (W * 0.92);
-      await glide(card, out, 300 * (1 - far * 0.5), "cubic-bezier(.25, .6, .35, 1)");
+      card.classList.add("is-flying");
+      // the next photo is lifted a little toward the viewer and set down in
+      // front; the rest shuffle up one after another, not all at once
+      cards.forEach(function (c, j) {
+        if (c === card) return;
+        const sl = slotOf(j);
+        c.style.zIndex = String(n - sl);
+        if (sl === 0) {
+          const from = getComputedStyle(c).transform;
+          c.getAnimations().forEach(function (a) { a.cancel(); });
+          c.style.transform = slotTransform(j, 0);
+          c.animate([
+            { transform: from },
+            { transform: slotTransform(j, 0, { x: -dir * 4, lift: 10, rot: -dir * 1.5, turn: dir * 6, scale: 1.035 }), offset: 0.45 },
+            { transform: slotTransform(j, 0) }
+          ], { duration: 760, easing: "cubic-bezier(.3, .6, .3, 1)" });
+        } else {
+          glide(c, slotTransform(j, sl), 640, EASE_SETTLE, sl * 45);
+        }
+      });
+      const far = Math.abs(fromX || 0) / reach;
+      await glide(card, out, Math.max(190, (340 - speed * 70) * (1 - far * 0.45)), "cubic-bezier(.15, .7, .3, 1)");
       card.style.zIndex = "0";
-      await glide(card, slotTransform(k, slotOf(k)), 520, EASE_TUCK);
+      jit[k] = lie();                       // it lands a little differently each time
+      await glide(card, slotTransform(k, slotOf(k)), 560, EASE_TUCK);
+      card.classList.remove("is-flying");
       arrange(null, 0);
       busy = false;
     }
@@ -163,11 +207,16 @@
       i--;
       ui();
       const card = cards[i], W = stack.offsetWidth;
+      const focused = cards[i + 1].contains(document.activeElement);
+      roles();
+      if (focused) card.focus({ preventScroll: true });
       if (reduceMotion) { arrange(null, 0); busy = false; return; }
-      cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); });
-      await glide(card, slotTransform(i, 0, { x: -W * 0.92, lift: 18, rot: -15 }), 320, EASE_TUCK);
+      cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 640, EASE_SETTLE, (slotOf(j) - 1) * 40); });
+      card.classList.add("is-flying");
+      await glide(card, slotTransform(i, 0, { x: -W * 0.9, lift: 20, rot: -14, turn: 24, scale: 1.03 }), 340, EASE_TUCK);
       card.style.zIndex = String(n + 1);
-      await glide(card, slotTransform(i, 0), 520, EASE_SETTLE);
+      await glide(card, slotTransform(i, 0), 600, EASE_SETTLE);
+      card.classList.remove("is-flying");
       arrange(null, 0);
       busy = false;
     }
@@ -181,7 +230,7 @@
       const atEnd = i === n - 1;
       const dx = atEnd ? x * 0.3 : x;
       const rot = Math.max(-14, Math.min(14, dx * 0.07));
-      card.style.transform = slotTransform(i, 0, { x: dx, lift: Math.min(14, Math.abs(dx) * 0.05), rot: rot });
+      card.style.transform = slotTransform(i, 0, { x: dx, lift: 4 + Math.min(14, Math.abs(dx) * 0.05), rot: rot, turn: Math.max(-16, Math.min(16, -dx * 0.06)), scale: 1.02 });
       // the next photo rises a little as the front one moves away
       if (!atEnd) {
         const p = Math.min(1, Math.abs(dx) / (W * 0.6));
@@ -227,10 +276,19 @@
       const far = Math.abs(d.x) > Math.min(110, W * 0.32);
       const flung = Math.abs(v) > 0.5 && Math.sign(v) === Math.sign(d.x) && Math.abs(d.x) > 24;
       if (!cancelled && i < n - 1 && (far || flung)) {
-        forward(Math.sign(d.x) || 1, d.shown || d.x);
+        forward(Math.sign(d.x) || 1, d.shown || d.x, v);
       } else {
         // not far enough: it settles back where it was
-        glide(d.card, slotTransform(i, 0), 520, EASE_SETTLE);
+        // a soft spring back: a touch past centre, then at rest
+        const back = -Math.sign(d.x) * Math.min(6, Math.abs(d.x) * 0.06);
+        d.card.getAnimations().forEach(function (a) { a.cancel(); });
+        const from = getComputedStyle(d.card).transform;
+        d.card.style.transform = slotTransform(i, 0);
+        if (!reduceMotion) d.card.animate([
+          { transform: from },
+          { transform: slotTransform(i, 0, { x: back, lift: 1, rot: back * 0.15 }), offset: 0.6 },
+          { transform: slotTransform(i, 0) }
+        ], { duration: 640, easing: "cubic-bezier(.25, .8, .35, 1)" });
         if (cards[i + 1]) glide(cards[i + 1], slotTransform(i + 1, 1), 520, EASE_SETTLE);
       }
     }
@@ -271,15 +329,21 @@
       el.querySelector(".pola-zoom__close").focus({ preventScroll: true });
       el.addEventListener("click", function (e) { if (e.target.closest("[data-zoom-close]")) closeZoom(); });
       if (reduceMotion) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
-      el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
-      el.querySelector(".pola-zoom__close").animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 560 });
-      big.animate([{ transform: from }, { transform: "none" }], { duration: 560, easing: EASE_SETTLE });
+      // the photo is drawn up toward the viewer: it lifts, grows past its
+      // place by a hair and settles, while the room dims behind it
+      el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "cubic-bezier(.3, 0, .3, 1)" });
+      el.querySelector(".pola-zoom__close").animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 760 });
+      big.animate([
+        { transform: from },
+        { transform: "translateY(-6px) scale(1.012)", offset: 0.72 },
+        { transform: "none" }
+      ], { duration: 780, easing: "cubic-bezier(.2, .75, .3, 1)" });
     }
     // the transform that puts the big photo exactly over the small one
     function flight(card, big) {
       const a = card.getBoundingClientRect(), b = big.getBoundingClientRect();
       const s = card.offsetWidth / big.offsetWidth;
-      const r = SCATTER[zoom.k % SCATTER.length].r * 0.35;
+      const r = SCATTER[zoom.k % SCATTER.length].r * 0.35 + jit[zoom.k].f;
       return "translate(" + ((a.left + a.width / 2) - (b.left + b.width / 2)).toFixed(1) + "px," +
         ((a.top + a.height / 2) - (b.top + b.height / 2)).toFixed(1) + "px) rotate(" + r + "deg) scale(" + s.toFixed(4) + ")";
     }
@@ -290,8 +354,12 @@
       if (!instant && !reduceMotion) {
         const to = flight(z.card, z.big);
         z.el.querySelector(".pola-zoom__close").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
-        z.el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-in", fill: "forwards" });
-        await z.big.animate([{ transform: "none" }, { transform: to }], { duration: 440, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }).finished.catch(function () {});
+        z.el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" });
+        await z.big.animate([
+          { transform: "none" },
+          { transform: "translateY(-4px) scale(1.008)", offset: 0.18 },
+          { transform: to }
+        ], { duration: 600, easing: "cubic-bezier(.5, 0, .25, 1)", fill: "forwards" }).finished.catch(function () {});
       } else if (!instant) {
         await z.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.catch(function () {});
       }

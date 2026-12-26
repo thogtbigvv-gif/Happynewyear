@@ -139,9 +139,20 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   border: 0;
   background: none;
   perspective: 900px;
-  animation: envIn .7s var(--ease-out) both;
+  animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both;
 }
-@keyframes envIn { from { opacity: 0; transform: translateY(16px) rotate(-2deg) scale(.96); } }
+/* set down like something with weight: it lands, gives a little, settles */
+@keyframes envIn {
+  0%   { opacity: 0; transform: translateY(-26px) rotate(-3.2deg) scale(1.02); }
+  45%  { opacity: 1; transform: translateY(3px) rotate(.5deg) scale(.995); }
+  70%  { transform: translateY(-1px) rotate(-.15deg); }
+  100% { opacity: 1; transform: none; }
+}
+/* the paper gives under the thumb as the seal breaks, then as the flap lifts */
+.is-sealbreak .env { animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both, envPress .5s cubic-bezier(.3, 0, .3, 1); }
+.is-open .env { animation: envIn 1.15s cubic-bezier(.3, .6, .25, 1) both, envLift .9s cubic-bezier(.3, .6, .3, 1); }
+@keyframes envPress { 35% { transform: translateY(2px) scale(.992); } }
+@keyframes envLift { 30% { transform: translateY(1.5px) scale(.996); } 65% { transform: translateY(-2px); } }
 
 .env > span { position: absolute; display: block; }
 .env__shadow {
@@ -149,7 +160,10 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   height: 18%;
   background: radial-gradient(closest-side, rgba(20, 6, 10, .55), transparent);
   filter: blur(4px);
+  animation: envShadow 1.15s cubic-bezier(.3, .6, .25, 1) both;
 }
+/* far and faint while it is held up, close and dark once it lies down */
+@keyframes envShadow { 0% { opacity: 0; transform: translateY(26px) scale(1.25); } 45% { opacity: 1; transform: none; } }
 .env__back {
   inset: 0;
   background: #E3D1BE;
@@ -221,7 +235,8 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   height: 62%;
   transform-origin: 50% 0;
   transform-style: preserve-3d;
-  transition: transform .55s cubic-bezier(.55, 0, .25, 1), z-index 0s .26s;
+  /* stiff paper: it resists, then swings over and settles */
+  transition: transform .82s cubic-bezier(.6, 0, .2, 1.04), z-index 0s .4s;
 }
 .env__flap-face {
   position: absolute;
@@ -279,7 +294,9 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
 .bloom-parting canvas { position: absolute; will-change: transform, opacity; }
 #bloomCanvas.is-parting { opacity: 0; transition: opacity .8s ease; }
 .bloom-rest { position: absolute; will-change: opacity; }
-.bloom-rest.is-parting { opacity: 0; transition: opacity 1.3s cubic-bezier(.45, 0, .55, 1) .15s, transform 1.8s cubic-bezier(.4, 0, .6, 1); }
+/* the field beneath lets go after the top blooms have begun to fall, so the
+   pile comes apart from the top down rather than all at once */
+.bloom-rest.is-parting { opacity: 0; transition: opacity 1.6s cubic-bezier(.5, 0, .5, 1) .5s, transform 2.4s cubic-bezier(.4, 0, .6, 1); }
 
 
 /* ═══════════════ HOME ═══════════════ */
@@ -326,7 +343,7 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
   background: radial-gradient(ellipse 110% 90% at 50% 45%, transparent 58%, rgba(40, 16, 22, .4));
 }
 
-.snow { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 2s ease; }
+.snow { position: fixed; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity 3s cubic-bezier(.3, 0, .3, 1); }
 .snow.is-on { opacity: 1; }
 /* each layer sways slowly from side to side while its tile slides down */
 .snow__sway { position: absolute; inset: 0 -20px; animation: snowSway 6s ease-in-out infinite alternate; }
@@ -409,8 +426,14 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* entrances — the tree is painted (unseen, under the opening) before it
    appears, so its first frame costs nothing */
 .home:not(.is-revealed) .tree { opacity: .001; }
-.is-revealed .tree { animation: treeIn 1.3s var(--ease-out) both; }
-@keyframes treeIn { from { opacity: 0; transform: translateY(14px) scale(.965); } to { opacity: 1; transform: none; } }
+.is-revealed .tree { animation: treeIn 2.6s cubic-bezier(.22, .6, .2, 1) both; }
+/* a slow camera pull-back through the falling flowers: the tree comes out of
+   them a little near and large, and settles back into its place */
+@keyframes treeIn {
+  from { opacity: 0; transform: translateY(2%) scale(1.08); }
+  35%  { opacity: 1; }
+  to   { opacity: 1; transform: none; }
+}
 
 /* lights switching on, one after another */
 .tree-light { opacity: 0; transition: opacity .6s calc(var(--i) * 12ms) cubic-bezier(.3, 0, .3, 1); }
@@ -665,7 +688,8 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   position: absolute;
   inset: 32%;
   border-radius: 50%;
-  background: url("../assets/music/cover.jpg") 62% 45% / 220% auto;
+  /* the colour stays if the picture can't be loaded */
+  background: #793F49 url("../assets/music/cover.jpg") 62% 45% / 220% auto;
   box-shadow: 0 0 0 1px rgba(233, 216, 200, .5);
   will-change: transform;
 }
@@ -815,12 +839,47 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .player.is-loading .player__icon--play { opacity: 0; scale: .7; }
 .player.is-playing .player__icon--pause,
 .player.is-loading .player__icon--pause { opacity: 1; scale: 1; }
-.player.is-loading .player__play { opacity: .75; }
+.player.is-loading .player__play { opacity: .85; }
+/* while the song is on its way: a thin ring turns round the button, so the
+   wait reads as loading, not as a dead control */
+.player__play::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: var(--champagne);
+  border-right-color: rgba(214, 185, 141, .35);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.player.is-loading .player__play::after { opacity: 1; animation: playerWait 1s linear infinite; }
+@keyframes playerWait { to { transform: rotate(360deg); } }
+/* the song can't be played: a calm note instead of a broken control */
+.player.is-error .player__play,
+.player.is-error .player__mute { display: none; }
+.player.is-error .player__sub { color: rgba(233, 216, 200, .6); letter-spacing: .04em; text-transform: none; font-size: .74rem; line-height: 1.35; white-space: normal; margin-top: 4px; }
+.player.is-error .player__disc { filter: grayscale(.5) brightness(.8); }
 .player__cross { opacity: 0; transition: opacity .2s; }
 .player__waves { transition: opacity .2s; }
 .player.is-muted .player__waves { opacity: 0; }
 .player.is-muted .player__cross { opacity: 1; }
 
+/* on a phone the open player sits low, over the empty floor in front of the
+   tree, so it never covers the star or the letters */
+@media (max-width: 600px) {
+  .player {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    translate: -50% 0;
+    width: min(300px, calc(100vw - 32px));
+    transform: translateY(10px) scale(.97);
+    transform-origin: 50% 100%;
+  }
+  .player.is-open { transform: none; }
+}
 @media (max-width: 380px) {
   .player { gap: 10px; padding: 10px 10px 10px 10px; }
   .player__deck { width: 96px; height: 64px; }
@@ -873,10 +932,34 @@ main { position: relative; z-index: 2; overflow-x: clip; }
     radial-gradient(ellipse 120% 60% at 50% 105%, rgba(70, 28, 38, .55), transparent 70%),
     linear-gradient(to bottom, #070305 0%, #0C0508 45%, #1A0A10 100%);
   opacity: 0;
-  transition: opacity 1.4s cubic-bezier(.4, 0, .2, 1);
+  /* the end: the light lingers, then the room comes slowly back */
+  transition: opacity 2.8s cubic-bezier(.5, 0, .3, 1);
   will-change: opacity;
 }
 .sky[hidden] { display: none; }
+/* light from the big bursts on the sky around them and on the ground below */
+.sky__light {
+  position: absolute;
+  left: 0;
+  top: 0;
+  /* drawn small and blown up: a soft pool of light needs no detail */
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  opacity: 0;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+.sky__ground {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 38%;
+  opacity: 0;
+  pointer-events: none;
+  will-change: opacity;
+}
 /* the first shell is already climbing while the room goes dark */
 .sky.is-on { opacity: .97; transition-duration: .9s; }
 /* while the sky fades back, taps already reach the room again */
@@ -1408,7 +1491,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   .hanger { animation: none; }
   .is-leaving .opening__bloom { opacity: 0; }
   .secret-clock__hour, .secret-clock__min { transition-duration: .01ms !important; }
-  .player, .player__disc, .player__glow { transition-duration: .01ms !important; }
+  .player, .player__disc, .player__glow, .snow { transition-duration: .01ms !important; }
   .sky { transition-duration: .4s !important; }
   .lock__card, .secret__card { transform: none !important; }
 }
@@ -1750,3 +1833,29 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .is-lit .tree-glint, .is-lit .tree-mote, .is-lit .tree__halo { animation: none; }
 }
+
+/* ───────── photographs: depth, a lifted shadow, aged paper ───────── */
+/* photos further down the pile lie in a little shadow of the ones above */
+.pola__paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(36, 14, 12, .07);
+  opacity: calc(var(--depth, 0) * 1);
+  transition: opacity .6s ease;
+}
+/* old card: edges a shade more yellowed than the middle */
+.pola__paper { box-shadow: inset 0 0 18px rgba(170, 125, 70, .16), inset 0 0 3px rgba(150, 105, 60, .22), inset 0 0 0 .5px rgba(130, 92, 56, .22); }
+/* the print's faint glossy surface */
+.pola__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 250, 240, .1), transparent 38%, transparent 70%, rgba(255, 250, 240, .05));
+}
+/* lifted off the pile: the shadow falls further away and softer */
+.pola__shade { transition: transform .45s cubic-bezier(.3, .7, .3, 1), opacity .45s ease; }
+.pola.is-held .pola__shade, .pola.is-flying .pola__shade { transform: translate(5px, 12px) scale(1.04); opacity: .72; }

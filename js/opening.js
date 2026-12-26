@@ -219,7 +219,7 @@
       const maxD = Math.hypot(Math.max(origin.x, W - origin.x), Math.max(origin.y, H - origin.y));
       const types = { peony: 0.3, rose: 0.2, hydrangea: 0.16, lily: 0.14, blossom: 0.14, dahlia: 0.06 };
       const pals = { crimson: 0.2, wine: 0.16, ivory: 0.24, champagne: 0.08, blush: 0.16, petal: 0.16 };
-      const SPREAD = 1050;
+      const SPREAD = 820;
       const list = [];
 
       function add(x, y, size, delay, typeTable) {
@@ -234,7 +234,7 @@
           type: pick(r, typeTable || types),
           palette: pick(r, pals),
           start: d * SPREAD + r() * 180 + (delay || 0),
-          dur: 760 + r() * 280,
+          dur: 660 + r() * 240,
           leaves: leaves
         });
       }
@@ -393,8 +393,12 @@
       flowers.forEach(function (f) { if (f.start <= now0 && !chosen.has(f)) paint(rg, f, done(f)); });
       rest.style.visibility = "hidden";
       baked.parentNode.insertBefore(rest, baked.nextSibling);
+      // how high in the pile each loose bloom lies: 0 at the bottom, 1 on top
+      const loose = onScreen.filter(function (f) { return chosen.has(f); });
+      const rankOf = new Map(loose.map(function (f, k) { return [f, loose.length > 1 ? k / (loose.length - 1) : 1]; }));
       onScreen.forEach(function (f) {
         if (!chosen.has(f)) return;
+        const rank = rankOf.get(f);
         // drawn exactly as in the field (shadow, leaves, turn), on its own layer
         const w = f.size * 1.9;
         const c = document.createElement("canvas");
@@ -407,13 +411,17 @@
         c.style.top = (f.y - w / 2).toFixed(1) + "px";
         layer.appendChild(c);
         const dx = f.x - origin.x, dy = f.y - origin.y, d = Math.hypot(dx, dy) || 1;
+        // The pile comes apart layer by layer: the blooms on top let go
+        // first and, being nearest, fall further and grow a little as they
+        // pass the camera; those beneath follow, drift less and recede.
         items.push({
           el: c, rot: 0,
-          delay: Math.min(1, d / maxD) * 560 + r() * 240,
-          life: 1250 + r() * 500,
+          delay: (1 - rank) * 620 + Math.min(1, d / maxD) * 260 + r() * 140,
+          life: 1300 + rank * 250 + r() * 400,
           // outward, a little more sideways than up or down
-          ox: (dx / d) * (26 + r() * 54), oy: (dy / d) * (14 + r() * 30),
-          fall: 70 + r() * 110, spin: (r() - 0.5) * 0.9, sway: 4 + r() * 7, ph: r() * 6.28
+          ox: (dx / d) * (22 + rank * 46 + r() * 30), oy: (dy / d) * (12 + rank * 24 + r() * 16),
+          fall: 50 + rank * 130 + r() * 70, spin: (r() - 0.5) * (0.5 + rank * 0.7), sway: 3 + rank * 6 + r() * 4, ph: r() * 6.28,
+          grow: (rank - 0.55) * 0.22
         });
       });
       layer.style.visibility = "hidden";
@@ -448,7 +456,7 @@
           const x = it.ox * e + Math.sin(it.ph + u * 3.2) * it.sway * u;
           const y = it.oy * e + it.fall * u * u;
           frames.push({
-            transform: "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + (it.rot + it.spin * e).toFixed(3) + "rad) scale(" + (1 - 0.14 * e).toFixed(3) + ")",
+            transform: "translate(" + x.toFixed(1) + "px," + y.toFixed(1) + "px) rotate(" + (it.rot + it.spin * e).toFixed(3) + "rad) scale(" + (1 + (it.grow - 0.08) * e).toFixed(3) + ")",
             opacity: Math.max(0, 1 - Math.pow(u, 1.35) * (1.6 - 0.6 * u)).toFixed(3)
           });
         }
@@ -538,21 +546,21 @@
       setTimeout(function () { if (alive()) { F.warm(); flood.prepare(); } }, 60);
       // let the envelope settle in (and the lettering font arrive)
       await Promise.race([
-        Promise.all([wait(550), document.fonts ? document.fonts.ready : null]),
-        wait(950)
+        Promise.all([wait(900), document.fonts ? document.fonts.ready : null]),
+        wait(1200)
       ]);
       if (!alive()) return;
       root.classList.add("is-sealbreak");
-      await wait(240);
+      await wait(300);
       if (!alive()) return;
       root.classList.add("is-open");          // flap swings open
-      await wait(480);
+      await wait(620);
       if (!alive()) return;
       root.classList.add("is-rising");        // the flower rises out
       await wait(520);
       if (!alive()) return;
       root.classList.add("is-bloom");         // petals unfurl
-      await wait(760);
+      await wait(640);
       if (!alive()) return;
 
       // flood: bloom outward from the flower's head
@@ -563,10 +571,10 @@
       setTimeout(function () { if (alive()) root.classList.add("is-deep"); }, total * 0.4);
       // hold the full field of flowers for a breath while the camera drifts;
       // meanwhile each bloom is readied for the farewell
-      await wait(total + 80);
+      await wait(total);
       if (!alive()) return;
       flood.prepareScatter(canvas.parentNode);
-      await wait(340);
+      await wait(220);
       if (alive()) finish();
     }
 
