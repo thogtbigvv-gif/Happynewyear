@@ -18,6 +18,7 @@ All the personal text is in **`js/content.js`**. Every personal field currently 
 | --- | --- |
 | `letters` | 4 placeholder letters (up to 6 fit on the tree): `label`, `password`, `date` (leave `""` to hide it), `greeting`, `body` (paragraphs), `signoff`, `signature` |
 | `secret` | the note behind the tiny pocket-watch ornament |
+| `fireworksText` | the words written across the sky as the fireworks end (empty: none) |
 
 **The pocket watch (countdown added at the owner's request):** tapping the little watch on the tree opens its note, which now counts down to the New Year: days, hours, minutes and seconds until 1 January, 00:00, on the visitor's own clock. It ticks every second while the note is open, and rests at zero on New Year's Day.
 

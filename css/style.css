@@ -966,6 +966,38 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* long trails lose a little colour as they fade (8-bit rounding); warm them back to gold */
 #skySlow { filter: saturate(1.4); }
+/* the words at the end of the show, written by hand across the dark sky
+   while the last golden streams hang over them */
+.sky__words {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 54%;
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-family: var(--script);
+  font-size: clamp(2.9rem, 13vw, 5.4rem);
+  line-height: 1.2;
+  color: #F8E8CC;
+  text-shadow: 0 0 14px rgba(255, 206, 140, .6), 0 0 38px rgba(255, 168, 96, .32);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px) scale(.97);
+  /* written from left to right; the glow may spill past the box */
+  clip-path: inset(-60px 100% -60px -60px);
+}
+.sky__words.is-shown {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-60px -60px -60px -60px);
+  transition: opacity 1.4s ease-out, transform 3.2s cubic-bezier(.2, .7, .3, 1), clip-path 2.6s cubic-bezier(.45, .1, .35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky__words { transform: none; clip-path: none; }
+  .sky__words.is-shown { transition: opacity 1.2s; }
+}
 .sky__close {
   position: absolute;
   z-index: 2;
@@ -1612,7 +1644,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .polas__btn:focus-visible { outline: 1px dashed rgba(103, 49, 59, .5); outline-offset: 1px; opacity: 1; }
 /* the enlarged photograph */
 .pola-zoom { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; }
-.pola-zoom__backdrop { position: absolute; inset: 0; background: rgba(26, 10, 14, .86); }
+.pola-zoom__backdrop { position: absolute; inset: 0; background: rgba(22, 8, 12, .92); }
 .pola--big {
   position: relative;
   inset: auto;
@@ -1657,7 +1689,31 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .paper--photos::before, .paper--photos::after { display: none; }
 .paper--photos .paper__scroll { -webkit-mask-image: none; mask-image: none; padding-left: 12px; padding-right: 12px; }
 .paper--photos .paper__close, .paper--photos .polas__stack, .paper--photos .polas__btn { pointer-events: auto; }
-.paper--photos .paper__close { color: #E9D8C8; opacity: .8; }
+/* over the dim room the close is a small glass button, like the arrows,
+   so it reads as a control and not a stray mark */
+.paper--photos .paper__close {
+  width: 44px;
+  height: 44px;
+  padding: 13px;
+  border: 1px solid rgba(233, 216, 200, .32);
+  border-radius: 50%;
+  color: #E9D8C8;
+  background: rgba(46, 20, 27, .45);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  opacity: .9;
+  transition: opacity .35s, rotate .4s var(--ease-out);
+}
+/* the photo letter dims the room further, so the tree behind doesn't show
+   through between the photos and the arrows */
+.reader:has(.paper--photos) .reader__backdrop {
+  background: radial-gradient(ellipse at 50% 45%, rgba(62, 26, 35, .9), rgba(24, 9, 13, .97));
+}
+/* while a photo is enlarged, the letter's own close and arrows step back:
+   only one close is in view */
+.paper--photos .polas__nav { transition: opacity .35s; }
+.reader:has(> .pola-zoom) .paper--photos .paper__close,
+.reader:has(> .pola-zoom) .paper--photos .polas__nav { opacity: 0; pointer-events: none; }
 .paper--photos .paper__meta { color: rgba(233, 216, 200, .82); }
 .paper--photos .paper__fold { display: none; }
 .paper--photos .polas__stack { width: min(320px, 74vw); margin-bottom: 38px; }
