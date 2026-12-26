@@ -11,9 +11,12 @@
   const secret = window.Secret();
   const lock = window.Lock();
   // nothing new opens while the sky show is on or another overlay is up
-  // (a letter that is already folding away, or a sky that is already fading
-  // back to the room, no longer counts: a tap then is kept, not lost)
-  const busy = () => (fireworks && fireworks.showing) || lock.isOpen || secret.isOpen || reader.isOpen;
+  // A letter already folding away, or a sky already fading back to the room,
+  // no longer counts: a tap then is kept, not lost. A letter tapped but still
+  // on its little tug before it flies (0.2 s) does count, so a quick tap on
+  // the star or the watch in that moment can't open something under it.
+  let tugging = false;
+  const busy = () => tugging || (fireworks && fireworks.showing) || lock.isOpen || secret.isOpen || reader.isOpen;
   const tree = window.Tree.build({
     onLetterTap: function (i, btn) {
       if (busy()) return false;
@@ -22,9 +25,10 @@
         lock.open(i, btn, (n, b) => reader.open(n, b));
         return false;
       }
+      tugging = true;
       return true;
     },
-    onLetter: (i, btn) => reader.open(i, btn),
+    onLetter: function (i, btn) { tugging = false; reader.open(i, btn); },
     onSecret: (btn) => { if (!busy()) secret.open(btn); },
     onStar: (btn) => startFireworks(btn)
   });
@@ -57,7 +61,7 @@
       { n: 20, r: [0.9, 1.5], a: [0.22, 0.34], speed: 22, sway: 10, swayT: 6.1 },
       { n: 12, r: [1.4, 2.2], a: [0.3, 0.42], speed: 33, sway: 13, swayT: 5.2 }
     ];
-    let on = false, built = "", layers = [];
+    let on = false, built = "";
     function tile(L, W, T) {
       const c = document.createElement("canvas");
       c.width = W; c.height = T;
@@ -84,7 +88,7 @@
       if (key.split("x")[0] === built.split("x")[0]) return;
       built = key;
       host.textContent = "";
-      layers = LAYERS.map(function (L) {
+      LAYERS.forEach(function (L) {
         const sway = document.createElement("div");
         sway.className = "snow__sway";
         sway.style.animationDuration = L.swayT + "s";
@@ -104,7 +108,6 @@
         fall.style.animationDelay = (-Math.random() * T / L.speed).toFixed(1) + "s";
         sway.appendChild(fall);
         host.appendChild(sway);
-        return sway;
       });
     }
     window.addEventListener("resize", function () { if (on) build(); });
@@ -163,17 +166,17 @@
   }
 
   function render() {
-    const st = music.state, on = st === "playing", busy = st === "loading";
+    const st = music.state, on = st === "playing", loading = st === "loading";
     mbtn.classList.toggle("is-playing", on);
     panel.classList.toggle("is-playing", on);
-    panel.classList.toggle("is-loading", busy);
+    panel.classList.toggle("is-loading", loading);
     panel.classList.toggle("is-muted", music.muted);
     panel.classList.toggle("is-error", st === "error");
     titleEl.textContent = music.title;
     subEl.textContent = st === "error" ? "Одоохондоо тоглуулах боломжгүй" : music.subtitle;
     playBtn.disabled = st === "error";
-    playBtn.setAttribute("aria-label", on || busy ? "Түр зогсоох" : "Тоглуулах");
-    playBtn.setAttribute("aria-busy", String(busy));
+    playBtn.setAttribute("aria-label", on || loading ? "Түр зогсоох" : "Тоглуулах");
+    playBtn.setAttribute("aria-busy", String(loading));
     muteBtn.setAttribute("aria-pressed", String(music.muted));
     muteBtn.setAttribute("aria-label", music.muted ? "Дууг нээх" : "Дууг хаах");
     const label = on ? "Хөгжим, тоглож байна" : "Хөгжим";

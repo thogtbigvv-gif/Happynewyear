@@ -359,7 +359,7 @@
 
   // ───────────── interactive layer ─────────────
   // a tapped gift gives a little hop, its lid lifts, and a few gold sparks fly
-  function giftHop(svgGift, hit, e) {
+  function giftHop(svgGift, hit) {
     if (svgGift.classList.contains("is-hopping")) return;
     svgGift.classList.add("is-hopping");
     setTimeout(function () { svgGift.classList.remove("is-hopping"); }, 900);
@@ -413,7 +413,7 @@
       b.style.setProperty("--len", h.len);
       b.style.setProperty("--sway", h.sway + "s");
       b.style.setProperty("--i", i);
-      b.setAttribute("aria-label", "Захидал " + (i + 1) + ": " + letter.label + " — нээх");
+      b.setAttribute("aria-label", "Захидал " + (i + 1) + (letter.label ? ": " + letter.label : "") + " — нээх");
       b.innerHTML = envelopeMarkup();
       b.addEventListener("click", function () {
         // a small tug on the thread before the envelope lifts away
@@ -485,8 +485,7 @@
 
     return {
       buttons: buttons,
-      count: letters.length,
-      markRead: function (i) { buttons[i] && buttons[i].classList.add("is-read"); }
+      count: letters.length
     };
   }
 

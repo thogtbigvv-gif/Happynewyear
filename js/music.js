@@ -113,7 +113,7 @@
       // a system interruption (a call, another app) can stop the sound
       // without us asking; keep the controls honest when it does
       ctx.onstatechange = function () {
-        if (ctx.state !== "running" && api.state === "playing") stopScheduling(), set("paused");
+        if (ctx.state !== "running" && api.state === "playing") { stopScheduling(); set("paused"); }
       };
       muteGain = ctx.createGain();
       muteGain.connect(ctx.destination);
@@ -340,6 +340,10 @@
       // resumed while still fading out: simply come back up from here
       if (!fadeIn) glide(target(), 1.2);
       if (p && p.catch) p.catch(function (e) {
+        // Pausing while the song is still loading interrupts this start
+        // (AbortError): that is the visitor's own choice, not a broken file.
+        // A file that really can't be played is reported by "error" below.
+        if (!wanted || (e && e.name === "AbortError")) return;
         wanted = false;
         // a blocked or failed start: back to rest, or to the music box
         if (e && e.name === "NotAllowedError") set("paused");

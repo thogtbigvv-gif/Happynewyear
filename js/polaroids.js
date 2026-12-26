@@ -145,7 +145,6 @@
       count.textContent = "Зураг " + (i + 1) + " / " + n;
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === n - 1;
-      root.classList.toggle("is-last", i === n - 1);
     }
 
     // the front photo swings out to one side, then tucks in at the back
@@ -243,7 +242,7 @@
     }
     stack.addEventListener("pointerdown", function (e) {
       const card = e.target.closest(".pola");
-      if (!card || card !== cards[i] || busy || zoom || (e.button && e.button !== 0)) return;
+      if (!card || card !== cards[i] || busy || zoom || drag || (e.button && e.button !== 0)) return;
       card.getAnimations().forEach(function (a) { a.cancel(); });
       if (cards[i + 1]) cards[i + 1].getAnimations().forEach(function (a) { a.cancel(); });
       drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), x: 0, moved: false, hist: [[performance.now(), e.clientX]], card: card };
@@ -281,13 +280,13 @@
       } else {
         // not far enough: it settles back where it was
         // a soft spring back: a touch past centre, then at rest
-        const back = -Math.sign(d.x) * Math.min(6, Math.abs(d.x) * 0.06);
+        const kick = -Math.sign(d.x) * Math.min(6, Math.abs(d.x) * 0.06);
         d.card.getAnimations().forEach(function (a) { a.cancel(); });
         const from = getComputedStyle(d.card).transform;
         d.card.style.transform = slotTransform(i, 0);
         if (!reduceMotion) d.card.animate([
           { transform: from },
-          { transform: slotTransform(i, 0, { x: back, lift: 1, rot: back * 0.15 }), offset: 0.6 },
+          { transform: slotTransform(i, 0, { x: kick, lift: 1, rot: kick * 0.15 }), offset: 0.6 },
           { transform: slotTransform(i, 0) }
         ], { duration: 640, easing: "cubic-bezier(.25, .8, .35, 1)" });
         if (cards[i + 1]) glide(cards[i + 1], slotTransform(i + 1, 1), 520, EASE_SETTLE);

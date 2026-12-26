@@ -45,7 +45,10 @@
   }
 
   function trapFocus(container, e) {
-    const f = container.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])");
+    // only what can really take focus now: not disabled, not hidden
+    const f = Array.prototype.filter.call(
+      container.querySelectorAll("button, [href], [tabindex]:not([tabindex='-1'])"),
+      function (el) { return !el.disabled && el.getClientRects().length > 0 && !el.closest("[aria-hidden='true']"); });
     if (!f.length) return;
     const first = f[0], last = f[f.length - 1];
     if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
@@ -327,11 +330,11 @@
         document.body.appendChild(s);
         const a = (i / n) * Math.PI * 2 + Math.random() * 0.4;
         const r = 40 + Math.random() * 60;
-        const anim = s.animate([
+        const fly = s.animate([
           { transform: "translate(-50%,-50%) scale(1)", opacity: 1 },
           { transform: "translate(calc(-50% + " + Math.cos(a) * r + "px), calc(-50% + " + (Math.sin(a) * r + 20) + "px)) scale(.2)", opacity: 0 }
         ], { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.1,.7,.3,1)" });
-        anim.onfinish = () => s.remove();
+        fly.onfinish = () => s.remove();
       }
     }
 
