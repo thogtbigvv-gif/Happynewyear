@@ -1750,3 +1750,29 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 @media (prefers-reduced-motion: reduce) {
   .is-lit .tree-glint, .is-lit .tree-mote, .is-lit .tree__halo { animation: none; }
 }
+
+/* ───────── photographs: depth, a lifted shadow, aged paper ───────── */
+/* photos further down the pile lie in a little shadow of the ones above */
+.pola__paper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: rgba(36, 14, 12, .07);
+  opacity: calc(var(--depth, 0) * 1);
+  transition: opacity .6s ease;
+}
+/* old card: edges a shade more yellowed than the middle */
+.pola__paper { box-shadow: inset 0 0 18px rgba(170, 125, 70, .16), inset 0 0 3px rgba(150, 105, 60, .22), inset 0 0 0 .5px rgba(130, 92, 56, .22); }
+/* the print's faint glossy surface */
+.pola__photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(125deg, rgba(255, 250, 240, .1), transparent 38%, transparent 70%, rgba(255, 250, 240, .05));
+}
+/* lifted off the pile: the shadow falls further away and softer */
+.pola__shade { transition: transform .45s cubic-bezier(.3, .7, .3, 1), opacity .45s ease; }
+.pola.is-held .pola__shade, .pola.is-flying .pola__shade { transform: translate(5px, 12px) scale(1.04); opacity: .72; }
