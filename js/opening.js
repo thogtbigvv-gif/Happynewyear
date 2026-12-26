@@ -500,7 +500,6 @@
   // ───────────────── orchestration ─────────────────
   function Opening(opts) {
     const root = document.getElementById("opening");
-    const env = document.getElementById("openingEnvelope");
     const canvas = document.getElementById("bloomCanvas");
     const bakedCanvas = document.getElementById("bloomBaked");
     const hero = document.getElementById("heroFlower");
