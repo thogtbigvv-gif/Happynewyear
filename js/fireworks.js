@@ -973,6 +973,8 @@
 
     return {
       get running() { return running; },
+      // the show itself, not counting the last moments of fading back
+      get showing() { return running && !ending; },
       play: function (muted) {
         if (running) return false;           // one show at a time
         running = true; ending = false; clock = 0; next = 0; last = 0; slowFrames = 0; adapt = 1;

@@ -1635,7 +1635,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .polas__count::after { bottom: 0; }
 /* the enlarged photograph */
 .pola-zoom { position: fixed; inset: 0; z-index: 6; display: grid; place-items: center; padding: 24px; }
-.pola-zoom__backdrop { position: absolute; inset: 0; background: rgba(36, 14, 20, .72); }
+.pola-zoom__backdrop { position: absolute; inset: 0; background: rgba(26, 10, 14, .86); }
 .pola--big {
   position: relative;
   inset: auto;
@@ -1644,6 +1644,14 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   cursor: default;
 }
 .pola--big .pola__caption { font-size: clamp(1.2rem, 5.4vw, 1.6rem); }
+/* enlarged: the whole photo in its own shape, on a print with a narrow border */
+.pola--big.pola--print { aspect-ratio: auto; height: auto; }
+.pola--print .pola__shade { inset: .6% .4%; }
+.pola--print .pola__paper { position: relative; padding: 4% 4% calc(var(--cap) * 100%); }
+.pola--print .pola__photo { position: relative; left: auto; right: auto; top: auto; aspect-ratio: var(--ar); }
+.pola--print .pola__photo img { filter: sepia(.1) saturate(.95) contrast(.97) brightness(1.01); }
+.pola--print .pola__caption { left: 0; right: 0; bottom: 0; height: auto; aspect-ratio: calc(1 / var(--cap)); padding: 0 8%; }
+.pola--print .pola__tape { width: 22%; }
 .pola-zoom__close {
   position: absolute;
   top: max(14px, env(safe-area-inset-top));
@@ -1677,10 +1685,21 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .paper--photos .paper__close { color: #E9D8C8; opacity: .8; }
 .paper--photos .paper__meta { color: rgba(233, 216, 200, .82); }
 .paper--photos .paper__fold { display: none; }
-.paper--photos .polas__stack { width: min(320px, 80vw); margin-bottom: 34px; }
+.paper--photos .polas__stack { width: min(320px, 74vw); margin-bottom: 38px; }
 .paper--photos .pola__shade { box-shadow: 0 2px 3px rgba(10, 2, 6, .35), 0 12px 24px -6px rgba(10, 2, 6, .55), 0 30px 46px -20px rgba(10, 2, 6, .5); }
-.paper--photos .polas__nav { gap: 72px; }
-.paper--photos .polas__btn { color: #E9D8C8; border-color: rgba(233, 216, 200, .32); background: rgba(233, 216, 200, .06); }
+.paper--photos .polas__nav { gap: 64px; }
+.paper--photos .polas__btn {
+  width: 48px;
+  height: 48px;
+  padding: 13px;
+  color: #F3E7D0;
+  border-color: rgba(233, 216, 200, .42);
+  background: rgba(46, 20, 27, .45);
+  box-shadow: 0 6px 16px -8px rgba(10, 2, 6, .7), inset 0 1px 0 rgba(255, 240, 225, .08);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.paper--photos .polas__btn:disabled { opacity: .22; }
 .paper--photos .polas__btn:hover:not(:disabled) { background: rgba(233, 216, 200, .14); border-color: rgba(233, 216, 200, .55); }
 .paper--photos .polas__btn:focus-visible { outline-color: rgba(233, 216, 200, .6); }
 .paper--photos .pola:focus-visible .pola__paper { outline-color: rgba(233, 216, 200, .7); }

@@ -257,7 +257,12 @@
       if (e.key === "Tab") trapFocus(paper, e);
     });
 
-    return { open: open, close: close };
+    return {
+      open: open,
+      close: close,
+      // open and not already on its way out
+      get isOpen() { return !root.hidden && !root.classList.contains("is-closing"); }
+    };
   }
 
   // ───────────── the hidden ornament ─────────────
@@ -363,6 +368,13 @@
     }
     root.addEventListener("click", (e) => { if (e.target.closest("[data-close]")) close(); });
     document.addEventListener("keydown", (e) => {
+      // Esc in the moment before the note appears: it simply doesn't open
+      if (state === "opening" && e.key === "Escape") {
+        clearTimeout(timer);
+        stopTicking();
+        state = "closed";
+        return;
+      }
       if (state !== "open") return;
       if (e.key === "Escape") close();
       if (e.key === "Tab") { e.preventDefault(); root.querySelector(".secret__close").focus(); }

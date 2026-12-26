@@ -11,7 +11,9 @@
   const secret = window.Secret();
   const lock = window.Lock();
   // nothing new opens while the sky show is on or another overlay is up
-  const busy = () => (fireworks && fireworks.running) || lock.isOpen || secret.isOpen || !$("reader").hidden;
+  // (a letter that is already folding away, or a sky that is already fading
+  // back to the room, no longer counts: a tap then is kept, not lost)
+  const busy = () => (fireworks && fireworks.showing) || lock.isOpen || secret.isOpen || reader.isOpen;
   const tree = window.Tree.build({
     onLetterTap: function (i, btn) {
       if (busy()) return false;

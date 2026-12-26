@@ -47,6 +47,7 @@
       '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span>';
   }
 
+  let hinted = false;      // the turning hint plays once per visit
   function mount(host, photos, overlayHost) {
     const esc = window.Tree.escapeHtml;
     const list = (photos || []).filter(Boolean).slice(0, 8);
@@ -323,6 +324,18 @@
       el.setAttribute("aria-label", "Зураг " + (i + 1));
       overlayHost.appendChild(el);
       const big = el.querySelector(".pola--big");
+      // Enlarged, the photo is shown whole, in its own shape, as a print
+      // with a narrow border: the stack crops every photo to a square.
+      const img = card.querySelector("img");
+      if (img && img.naturalWidth) {
+        const ar = img.naturalWidth / img.naturalHeight;
+        const capH = list[i].caption ? 0.16 : 0.1;     // the border under the photo
+        const w = Math.min(window.innerWidth * 0.92, 620, (window.innerHeight - 150) / (0.92 / ar + 0.04 + capH));
+        big.classList.add("pola--print");
+        big.style.setProperty("--ar", ar.toFixed(4));
+        big.style.setProperty("--cap", capH);
+        big.style.width = w.toFixed(0) + "px";
+      }
       zoom = { el: el, big: big, card: card, k: i, closing: false };
       const from = flight(card, big);
       card.style.visibility = "hidden";
@@ -370,6 +383,28 @@
     }
 
     arrange(null, 0);
+    // Once, a little after the first photo has developed, it is lifted aside
+    // a touch and set back, showing the one beneath: the photos can be turned.
+    let hintTimer = 0;
+    if (!reduceMotion && n > 1 && !hinted) {
+      hintTimer = setTimeout(function () {
+        if (busy || drag || zoom || i !== 0 || !document.body.contains(stack)) return;
+        hinted = true;
+        const c = cards[0], nx = cards[1];
+        c.animate([
+          { transform: slotTransform(0, 0) },
+          { transform: slotTransform(0, 0, { x: -34, lift: 8, rot: -4, turn: 6, scale: 1.015 }), offset: 0.42 },
+          { transform: slotTransform(0, 0, { x: 3, lift: 0, rot: 0.4 }), offset: 0.8 },
+          { transform: slotTransform(0, 0) }
+        ], { duration: 1500, easing: "cubic-bezier(.45, 0, .3, 1)" });
+        nx.animate([
+          { transform: slotTransform(1, 1) },
+          { transform: slotTransform(1, 1) + " translateY(-3px) scale(1.02)", offset: 0.42 },
+          { transform: slotTransform(1, 1) }
+        ], { duration: 1500, easing: "cubic-bezier(.45, 0, .3, 1)" });
+      }, 3600);
+    }
+    stack.addEventListener("pointerdown", function () { clearTimeout(hintTimer); }, true);
     // the first photo develops once the letter has come out of its envelope
     if (cards[0]) { cards[0].style.setProperty("--dd", "1.45s"); cards[0].style.setProperty("--gd", "1.3s"); }
     if (!reduceMotion) {
@@ -383,12 +418,13 @@
     return {
       // the letter's own keys: Esc and Tab belong to the enlarged photo while it is open
       key: function (e) {
-        if (!zoom) return false;
+        // once the photo is already going back, a second Esc closes the letter
+        if (!zoom || zoom.closing) return false;
         if (e.key === "Escape") { e.preventDefault(); closeZoom(); return true; }
         if (e.key === "Tab") { e.preventDefault(); zoom.el.querySelector(".pola-zoom__close").focus(); return true; }
         return false;
       },
-      destroy: function () { closeZoom(true); }
+      destroy: function () { clearTimeout(hintTimer); closeZoom(true); }
     };
   }
 
