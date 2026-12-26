@@ -109,10 +109,11 @@
     }
 
     function develop(c) { if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); } }
-    function arrange(skip, dur) {
+    // which photo is in front (for taps, the keyboard and screen readers)
+    // changes at once, not when the motion ends
+    function roles() {
       cards.forEach(function (c, k) {
         const slot = slotOf(k);
-        c.style.zIndex = String(n - slot);
         c.style.setProperty("--depth", String(Math.min(slot, 4)));
         c.classList.toggle("is-front", slot === 0);
         c.setAttribute("aria-hidden", slot === 0 ? "false" : "true");
@@ -127,6 +128,13 @@
           c.removeAttribute("role");
           c.removeAttribute("aria-label");
         }
+      });
+    }
+    function arrange(skip, dur) {
+      roles();
+      cards.forEach(function (c, k) {
+        const slot = slotOf(k);
+        c.style.zIndex = String(n - slot);
         if (c !== skip) glide(c, slotTransform(k, slot), dur, EASE_SETTLE);
       });
       ui();
@@ -147,7 +155,10 @@
       const speed = Math.min(2.2, Math.abs(vel || 0));   // px per ms at release
       i++;
       ui();
-      develop(cards[i]);
+      const focused = card.contains(document.activeElement);
+      roles();
+      card.classList.remove("is-front");
+      if (focused) cards[i].focus({ preventScroll: true });
       if (reduceMotion) {
         arrange(null, 0);
         card.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 220 });
@@ -196,6 +207,9 @@
       i--;
       ui();
       const card = cards[i], W = stack.offsetWidth;
+      const focused = cards[i + 1].contains(document.activeElement);
+      roles();
+      if (focused) card.focus({ preventScroll: true });
       if (reduceMotion) { arrange(null, 0); busy = false; return; }
       cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 640, EASE_SETTLE, (slotOf(j) - 1) * 40); });
       card.classList.add("is-flying");
