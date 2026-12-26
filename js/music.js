@@ -230,7 +230,7 @@
         if (ctx.state !== "running") { set("paused"); return; }
         // carry on from where the tune was paused
         nextTime = ctx.currentTime + 0.12;
-        fade(master.gain, level(), 1.4);
+        fade(master.gain, level(), 2.2);
         fade(crackle.gain, 0.05, 1.4);
         stopScheduling();
         timer = setInterval(schedule, 120);
@@ -278,7 +278,7 @@
     a.volume = 0.6;
     const canFade = Math.abs(a.volume - 0.6) < 0.01;
     const FULL = 0.6, LOW = 0.2;
-    let wanted = false, ducked = false, ramp = 0, stopTimer = 0;
+    let wanted = false, ducked = false, ramp = 0, stopTimer = 0, fadeIn = false;
     const api = {
       state: "idle",
       muted: false,
@@ -298,7 +298,12 @@
       api.onchange && api.onchange(api);
     }
     // the element's own events decide what the controls show
-    a.addEventListener("playing", function () { set("playing"); });
+    a.addEventListener("playing", function () {
+      // the fade begins when the sound really does, not when play was
+      // pressed: a slow download never eats the fade-in
+      if (fadeIn && wanted) { fadeIn = false; glide(target(), 2.6, null, true); }
+      set("playing");
+    });
     a.addEventListener("waiting", function () { if (wanted) set("loading"); });
     a.addEventListener("pause", function () { if (!a.ended) set("paused"); });
     a.addEventListener("error", function () {
@@ -309,13 +314,15 @@
     });
 
     // move the volume smoothly to `to` over `seconds`, then call done
-    function glide(to, seconds, done) {
+    function glide(to, seconds, done, rise) {
       cancelAnimationFrame(ramp);
       if (!canFade) { done && done(); return; }
       const from = a.volume, t0 = performance.now();
       (function step(now) {
         const u = Math.min(1, (now - t0) / (seconds * 1000));
-        a.volume = from + (to - from) * u * u * (3 - 2 * u);
+        // rising from silence the ear hears a squared curve as an even swell
+        const e = rise ? u * u : u * u * (3 - 2 * u);
+        a.volume = from + (to - from) * e;
         if (u < 1) ramp = requestAnimationFrame(step); else done && done();
       })(t0);
     }
@@ -328,9 +335,10 @@
       if (!a.src) a.src = src;
       clearTimeout(stopTimer);
       set("loading");
-      if (canFade && a.paused) a.volume = 0;
+      if (canFade && a.paused) { cancelAnimationFrame(ramp); a.volume = 0; fadeIn = true; }
       const p = a.play();
-      glide(target(), 1.6);
+      // resumed while still fading out: simply come back up from here
+      if (!fadeIn) glide(target(), 1.2);
       if (p && p.catch) p.catch(function (e) {
         wanted = false;
         // a blocked or failed start: back to rest, or to the music box
@@ -340,6 +348,7 @@
     }
     function pause() {
       wanted = false;
+      fadeIn = false;
       if (api.state === "loading" || api.state === "playing") set("paused");
       // a short fade, then really pause (unless play was pressed again)
       glide(0, 0.7, function () { if (!wanted) a.pause(); });

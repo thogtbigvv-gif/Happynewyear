@@ -688,7 +688,8 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   position: absolute;
   inset: 32%;
   border-radius: 50%;
-  background: url("../assets/music/cover.jpg") 62% 45% / 220% auto;
+  /* the colour stays if the picture can't be loaded */
+  background: #793F49 url("../assets/music/cover.jpg") 62% 45% / 220% auto;
   box-shadow: 0 0 0 1px rgba(233, 216, 200, .5);
   will-change: transform;
 }
@@ -838,12 +839,47 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .player.is-loading .player__icon--play { opacity: 0; scale: .7; }
 .player.is-playing .player__icon--pause,
 .player.is-loading .player__icon--pause { opacity: 1; scale: 1; }
-.player.is-loading .player__play { opacity: .75; }
+.player.is-loading .player__play { opacity: .85; }
+/* while the song is on its way: a thin ring turns round the button, so the
+   wait reads as loading, not as a dead control */
+.player__play::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid transparent;
+  border-top-color: var(--champagne);
+  border-right-color: rgba(214, 185, 141, .35);
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.player.is-loading .player__play::after { opacity: 1; animation: playerWait 1s linear infinite; }
+@keyframes playerWait { to { transform: rotate(360deg); } }
+/* the song can't be played: a calm note instead of a broken control */
+.player.is-error .player__play,
+.player.is-error .player__mute { display: none; }
+.player.is-error .player__sub { color: rgba(233, 216, 200, .6); letter-spacing: .04em; text-transform: none; font-size: .74rem; line-height: 1.35; white-space: normal; margin-top: 4px; }
+.player.is-error .player__disc { filter: grayscale(.5) brightness(.8); }
 .player__cross { opacity: 0; transition: opacity .2s; }
 .player__waves { transition: opacity .2s; }
 .player.is-muted .player__waves { opacity: 0; }
 .player.is-muted .player__cross { opacity: 1; }
 
+/* on a phone the open player sits low, over the empty floor in front of the
+   tree, so it never covers the star or the letters */
+@media (max-width: 600px) {
+  .player {
+    top: auto;
+    right: auto;
+    left: 50%;
+    bottom: max(16px, calc(env(safe-area-inset-bottom) + 8px));
+    translate: -50% 0;
+    width: min(300px, calc(100vw - 32px));
+    transform: translateY(10px) scale(.97);
+    transform-origin: 50% 100%;
+  }
+  .player.is-open { transform: none; }
+}
 @media (max-width: 380px) {
   .player { gap: 10px; padding: 10px 10px 10px 10px; }
   .player__deck { width: 96px; height: 64px; }

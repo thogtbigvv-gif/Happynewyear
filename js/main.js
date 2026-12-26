@@ -128,8 +128,9 @@
   const titleEl = $("playerTitle");
   const subEl = $("playerSub");
 
-  // The records turn at about 5 s a turn. They speed up and slow down like
-  // a real turntable instead of starting or stopping dead.
+  // The records turn at an even 5.2 s a turn while the sound is heard. They
+  // come up to speed with the song's fade-in and run down with its fade-out,
+  // like a real turntable, and wait while the song is still loading.
   const spins = [mbtn.querySelector(".music__label"), panel.querySelector(".player__label")]
     .map(function (el) {
       if (!el.animate || reduceMotion) return null;
@@ -142,11 +143,12 @@
   function spinStep(ts) {
     const dt = Math.min(0.05, (ts - (spinLast || ts)) / 1000);
     spinLast = ts;
-    rate += (target - rate) * (1 - Math.exp(-dt / (target > rate ? 0.45 : 0.32)));
-    if (Math.abs(target - rate) < 0.02) rate = target;
+    rate += (target - rate) * (1 - Math.exp(-dt / (target > rate ? 0.85 : 0.24)));
+    if (Math.abs(target - rate) < 0.01) rate = target;
     spins.forEach(function (a) {
       if (rate <= 0) { a.pause(); return; }
-      a.playbackRate = rate;
+      // a smooth change of speed, without the turn jumping
+      if (a.updatePlaybackRate) a.updatePlaybackRate(rate); else a.playbackRate = rate;
       if (a.playState !== "running") a.play();
     });
     spinRaf = rate === target ? 0 : requestAnimationFrame(spinStep);
@@ -164,8 +166,9 @@
     panel.classList.toggle("is-playing", on);
     panel.classList.toggle("is-loading", busy);
     panel.classList.toggle("is-muted", music.muted);
+    panel.classList.toggle("is-error", st === "error");
     titleEl.textContent = music.title;
-    subEl.textContent = st === "error" ? "тоглуулах боломжгүй" : music.subtitle;
+    subEl.textContent = st === "error" ? "Одоохондоо тоглуулах боломжгүй" : music.subtitle;
     playBtn.disabled = st === "error";
     playBtn.setAttribute("aria-label", on || busy ? "Түр зогсоох" : "Тоглуулах");
     playBtn.setAttribute("aria-busy", String(busy));
