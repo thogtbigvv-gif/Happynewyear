@@ -346,6 +346,9 @@
     [9.45, "grand", 0.5, 0.3, 1.6, "willow", "champagne"]
   ];
   const SHOW_END = 13.2;        // seconds: the sky fades back to the room from here
+  // With words to show, they are written as the golden streams of the last
+  // burst hang over the sky, and the sky stays a while longer for them.
+  const WORDS_AT = 10.9, WORDS_END = 16.2;
 
   // ── no two shows alike ──
   // Every run takes the score above and varies it: the whole show may be
@@ -417,6 +420,8 @@
     let running = false, raf = 0, last = 0, clock = 0, next = 0, ending = false, endTimer = 0, slowFrames = 0;
     let lit = 0, wash = 0, fastKeep = 1, slowKeep = 1, fastSeen = -9, slowSeen = -9, show = SHOW;
     const closeBtn = document.getElementById("skyClose");
+    const wordsEl = document.getElementById("skyWords");
+    let words = "", wordsShown = false;
     const pool = [], live = [], rockets = [], timers = [], flashes = [], smoke = [];
     const NB = NAMES.length * STEPS * NW;
     const buckets = [0, 1, 2, 3].map(function () { const a = []; for (let i = 0; i < NB; i++) a.push([]); return a; });
@@ -735,7 +740,12 @@
           if (reduceMotion) { if (s[4] >= 1 && next % 2) stillBurst(s); }
           else fire(s);
         }
-        if (clock >= (reduceMotion ? 11 : SHOW_END)) finish();
+        if (words && !wordsShown && clock >= (reduceMotion ? 6 : WORDS_AT)) {
+          wordsShown = true;
+          wordsEl.textContent = words;
+          wordsEl.classList.add("is-shown");
+        }
+        if (clock >= (reduceMotion ? (words ? 12.5 : 11) : (words ? WORDS_END : SHOW_END))) finish();
       }
       for (let i = timers.length - 1; i >= 0; i--) {
         if (clock >= timers[i].at) { const t = timers[i]; timers.splice(i, 1); t.fn(); }
@@ -967,6 +977,7 @@
       live.length = 0; rockets.length = 0; timers.length = 0; flashes.length = 0; smoke.length = 0; pool.length = 0;
       buckets.forEach(function (layer) { for (let i = 0; i < NB; i++) layer[i].length = 0; });
       canvases.forEach(function (c) { c.width = c.height = 0; });   // give the memory back
+      if (wordsEl) { wordsEl.classList.remove("is-shown"); wordsEl.textContent = ""; }
       sky.hidden = true;
       opts.onEnd && opts.onEnd();
     }
@@ -979,6 +990,9 @@
         if (running) return false;           // one show at a time
         running = true; ending = false; clock = 0; next = 0; last = 0; slowFrames = 0; adapt = 1;
         wash = 0; fastKeep = slowKeep = 1; fastSeen = slowSeen = -9;
+        const c = window.GIFT_CONTENT;
+        words = wordsEl && c && c.fireworksText ? String(c.fireworksText).trim() : "";
+        wordsShown = false;
         show = compose();
         wind = R(-0.04, 0.04) * Math.min(window.innerWidth, window.innerHeight);
         if (!muted) sound.start();           // inside the tap: sound is allowed

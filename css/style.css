@@ -966,6 +966,38 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* long trails lose a little colour as they fade (8-bit rounding); warm them back to gold */
 #skySlow { filter: saturate(1.4); }
+/* the words at the end of the show, written by hand across the dark sky
+   while the last golden streams hang over them */
+.sky__words {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 54%;
+  margin: 0;
+  padding: 0 20px;
+  text-align: center;
+  font-family: var(--script);
+  font-size: clamp(2.9rem, 13vw, 5.4rem);
+  line-height: 1.2;
+  color: #F8E8CC;
+  text-shadow: 0 0 14px rgba(255, 206, 140, .6), 0 0 38px rgba(255, 168, 96, .32);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(12px) scale(.97);
+  /* written from left to right; the glow may spill past the box */
+  clip-path: inset(-60px 100% -60px -60px);
+}
+.sky__words.is-shown {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(-60px -60px -60px -60px);
+  transition: opacity 1.4s ease-out, transform 3.2s cubic-bezier(.2, .7, .3, 1), clip-path 2.6s cubic-bezier(.45, .1, .35, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .sky__words { transform: none; clip-path: none; }
+  .sky__words.is-shown { transition: opacity 1.2s; }
+}
 .sky__close {
   position: absolute;
   z-index: 2;
