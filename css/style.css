@@ -1735,6 +1735,10 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* The photo letter has no sheet of paper: the photographs themselves come
    out of the envelope and are held up over the dimmed room. */
 .paper.paper--photos {
+  /* the photos have no sheet: the letter spans the screen, so a photo
+     swept aside or lifted is never cut off at an invisible edge (on a
+     tablet the 540 px sheet used to clip it with a hard straight line) */
+  width: 100%;
   min-height: 0;                   /* only as tall as its photos */
   background: none;
   box-shadow: none;
@@ -1747,6 +1751,8 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* over the dim room the close is a small glass button, like the arrows,
    so it reads as a control and not a stray mark */
 .paper--photos .paper__close {
+  /* kept beside the photos' top corner, not out at the screen's edge */
+  right: max(18px, calc(50% - 224px));
   width: 44px;
   height: 44px;
   padding: 13px;
