@@ -520,6 +520,17 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   transform-origin: 50% 0;
   transition: transform .5s var(--ease-out), box-shadow .5s;
 }
+/* on a phone the envelopes are drawn small: each answers to a touch over
+   at least 44 px around it, without drawing any bigger */
+.hanger__env::after, .secret-clock__wrap::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: max(100%, 44px);
+  height: max(100%, 44px);
+  transform: translate(-50%, -50%);
+}
 .hanger__env::before {
   content: "";
   position: absolute;
@@ -966,6 +977,30 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .sky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 /* long trails lose a little colour as they fade (8-bit rounding); warm them back to gold */
 #skySlow { filter: saturate(1.4); }
+/* the new year's number over the first bursts of the midnight show */
+.sky__year {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+  right: 0;
+  top: 46%;
+  margin: 0;
+  text-align: center;
+  font-family: var(--display);
+  font-weight: 300;
+  font-size: clamp(4.4rem, 24vw, 9rem);
+  line-height: 1;
+  letter-spacing: .08em;
+  color: #F8E8CC;
+  text-shadow: 0 0 16px rgba(255, 206, 140, .55), 0 0 44px rgba(255, 168, 96, .3);
+  font-variant-numeric: lining-nums;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(14px) scale(.94);
+  transition: opacity 1.4s ease, transform 2.6s cubic-bezier(.2, .7, .3, 1);
+}
+.sky__year.is-shown { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) { .sky__year { transform: none; } }
 /* the words at the end of the show, written by hand across the dark sky
    while the last golden streams hang over them */
 .sky__words {
@@ -1327,6 +1362,23 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .secret__text:empty, .secret__title:empty { display: none; }
 /* the watch's countdown to the New Year */
 .secret__count-label { margin: 0 0 16px; font-family: var(--display); font-style: italic; font-size: 1.42rem; color: var(--letter-hand); }
+/* once the year has come: its number in place of the count */
+.secret__year { display: none; }
+.is-newyear .secret__units { display: none; }
+.is-newyear .secret__count-label { margin-bottom: 4px; }
+.is-newyear .secret__year {
+  display: block;
+  margin: 0;
+  font-family: var(--display);
+  font-weight: 500;
+  font-size: clamp(3.4rem, 17vw, 4.2rem);
+  line-height: 1.05;
+  letter-spacing: .06em;
+  color: var(--burgundy);
+  font-variant-numeric: lining-nums;
+  animation: yearIn 1.2s cubic-bezier(.2, .7, .3, 1) both;
+}
+@keyframes yearIn { from { opacity: 0; transform: translateY(8px) scale(.96); } }
 /* a soft warm light the watch hangs in */
 .secret__card { isolation: isolate; }
 .secret__card::before {
@@ -1511,8 +1563,11 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   .tree { width: min(calc((100svh - 110px) * .6667), 600px); }
 }
 
+/* a phone held sideways: the whole tree fits on the screen, so every
+   letter can be reached without scrolling */
 @media (max-height: 640px) and (orientation: landscape) {
-  .tree { width: min(70vw, 420px); }
+  .scene { padding: max(8px, env(safe-area-inset-top)) 14px max(8px, env(safe-area-inset-bottom)); }
+  .tree { width: min(calc((100svh - 16px) * .6667), 600px); min-width: 0; }
 }
 
 /* ═══════════════ REDUCED MOTION ═══════════════ */
