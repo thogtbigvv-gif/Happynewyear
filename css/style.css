@@ -1735,18 +1735,38 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* The photo letter has no sheet of paper: the photographs themselves come
    out of the envelope and are held up over the dimmed room. */
 .paper.paper--photos {
-  min-height: 0;                   /* only as tall as its photos */
+  /* The photos have no sheet: the letter is the whole screen, so a photo
+     swept aside, lifted or turned is never cut off at an invisible edge.
+     (A sheet-sized box clipped it with a hard straight line: at the sides
+     on a tablet, above and below while turning, 12 px short of a phone's
+     edge.) The photos sit in the middle; a short screen scrolls. */
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
   background: none;
   box-shadow: none;
   color: #E9D8C8;
   pointer-events: none;            /* a tap beside the photos closes the letter */
 }
 .paper--photos::before, .paper--photos::after { display: none; }
-.paper--photos .paper__scroll { -webkit-mask-image: none; mask-image: none; padding-left: 12px; padding-right: 12px; }
+.reader:has(.paper--photos) { padding: 0; }
+.paper--photos .paper__scroll {
+  display: flex;
+  flex-direction: column;
+  padding: max(14px, env(safe-area-inset-top)) 12px max(14px, env(safe-area-inset-bottom));
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+/* centred while it fits, and still scrolls from the top when it doesn't */
+.paper--photos .paper__scroll::before, .paper--photos .paper__scroll::after { content: ""; flex: 1 0 0; }
 .paper--photos .paper__close, .paper--photos .polas__stack, .paper--photos .polas__btn { pointer-events: auto; }
 /* over the dim room the close is a small glass button, like the arrows,
    so it reads as a control and not a stray mark */
 .paper--photos .paper__close {
+  /* in the screen's corner, where the enlarged photo's close also sits */
+  top: max(14px, env(safe-area-inset-top));
+  right: 14px;
   width: 44px;
   height: 44px;
   padding: 13px;
