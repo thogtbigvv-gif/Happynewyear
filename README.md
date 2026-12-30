@@ -92,6 +92,7 @@ The owner decided these are unnecessary. Do not bring them back in later changes
 - Шат бүрт дарж үргэлжлүүлэх шаардлагагүй · No clicking to advance each stage.
 
 **Чимэглэл ба хэсгүүд · Decoration and sections**
+- Захидлын доорх "нугалаад хадгалах" товч (дээд буланд байгаа × хангалттай) · No "нугалаад хадгалах" (fold and keep) button under a letter; the × in its corner closes it.
 - Захидлын цаасан дээрх хоёр нугалаасны зураас (бичвэрийг хэрчих мэт харагдсан) · No fold lines across the letter paper (they read as cuts through the words).
 - Зүрх хэлбэртэй чимэглэл, хэт олон зүрх, сарнай · No heart ornament, no excess hearts or roses.
 - Модны доорх хэсгүүд: хуучин хэвлэсэн зургууд (Дурсамж), "Шинэ оны ерөөл" ба тоолуур, төгсгөлийн "Шинэ оны мэнд хүргэе / [Нэр]", "дугтуйг дахин нээх", доош гүйлгэх тэмдэг · Nothing below the tree: no old prints (memories), no New Year wish or countdown below the tree (the only countdown is inside the pocket watch's note, at the owner's request), no closing line or signature, no replay link, no scroll cue.
