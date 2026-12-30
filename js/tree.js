@@ -1,5 +1,5 @@
 /*
- * The Christmas tree — generated as SVG so it stays crisp at any size.
+ * The New Year tree — generated as SVG so it stays crisp at any size.
  * Envelopes and the secret ornament are real <button>s laid over it.
  * Coordinates use the SVG's 400 × 600 viewBox.
  */

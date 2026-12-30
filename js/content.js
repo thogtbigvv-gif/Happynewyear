@@ -24,7 +24,7 @@ window.GIFT_CONTENT = {
       greeting: "Үзэсгэлэнт Номинд",
       body: [
         "Чамд шинэ жилийн баярын мэнд хүргэе! ;)",
-        "Чи минь сайн уу? Одоо 2026 он солигдож, бүх зүйлсийн шинэ эхлэл тавигдах гэж байна. Энэ жил хамгийн сайнаараа хичээж, хамгийн мундаг нь байж, хийхийг хүссэн зүйлсээ хийж, амжилтад хүрч, огт харамсах зүйлгүйгээр өнгөрүүлснийг чинь өөрт чинь дахин сануулахыг хүссэн юм.",
+        "Чи минь сайн уу? Одоо 2026 он солигдож, бүх зүйлсийн шинэ эхлэл тавигдах гэж байна. Энэ жил хамгийн сайнаараа хичээж, хамгийн мундаг нь байж, хийхийг хүссэн зүйлсээ хийж, амжилтад хүрч, огт харамсах зүйлгүйгээр өнгөрүүлснийг чинь өөрт тань дахин сануулахыг хүссэн юм.",
         "Хамгийн хайртай зүйлээ хийхдээ гаргадаг тэр харцанд чинь хайртай. Үргэлж гэрэлтдэг тэр нүд дотоод амар амгаланд минь одоо ч оршсоор л байна. Ирэх жил ч гэсэн чи минь шинэ зүйлсийг туршиж, түүндээ дурлаж, улам тод гэрэлтээсэй гэж хүсэж байна. Тэнгэрт гялалзах оддын тоогоор жаргалтай бүх зүйл чам дээр минь буугаасай...",
         "Хэзээ ч битгий шантраарай. Хэзээ ч битгий бууж өгөөрэй, хөөрхөн өө. 💖🌌"
       ],
@@ -32,16 +32,18 @@ window.GIFT_CONTENT = {
       signature: ""
     },
     {
-      label: "[Захидлын гарчиг]",
+      label: "",
       password: "",
       date: "",
-      greeting: "[Мэндчилгээ],",
+      greeting: "You are so special to me.",
       body: [
-        "[Захидлынхаа эхний догол мөрийг энд бичнэ үү.]",
-        "[Дараагийн догол мөр.]"
+        "I still find myself wondering how I was ever lucky enough to meet someone like you. You are truly one of a kind, and I feel incredibly lucky to have had the chance to see and appreciate just how special you are…",
+        "Do you remember? The little pinky promise you made to me? The promise you made while we were walking together. I hope that in the coming year, you will fulfill that promise and come to see me. I want to see you there… and I’ll be waiting for you in Osaka.",
+        "There is one thing I have come to realize: I could never stop loving you. My love for you will never fade or grow old. Even now, I still hold you close in my heart with a love that is just as precious as ever, and I still find myself missing you.",
+        "Happy New Year, my destiny. 💗"
       ],
-      signoff: "[Төгсгөлийн үг],",
-      signature: "[Нэр]"
+      signoff: "",
+      signature: ""
     },
     {
       // 3-р захидал: текстийн оронд гэрэл зургийн жижиг овоо.
