@@ -34,21 +34,69 @@
     return "polygon(" + pts.join(",") + ")";
   }
 
-  function photoHtml(p, k, esc) {
-    const img = p.src
-      ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || "") + '" draggable="false" decoding="async">'
-      : '<span class="pola__empty">[Зураг ' + (k + 1) + "]</span>";
-    return '<span class="pola__shade"></span>' +
-      '<span class="pola__paper' + (p.caption ? " has-caption" : "") + '" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '">' +
-      '<span class="pola__photo">' + img + '<span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
-      '<span class="pola__mark"></span>' +
-      '<span class="pola__caption">' + esc(p.caption || "") + "</span>" +
-      "</span>" +
-      // a strip of old paper tape holding it to the next page
-      '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span>';
+  // Every photo is fetched and decoded before it is needed (once the room is
+  // quiet), so nothing has to be unpacked while a card is moving. Each also
+  // leaves a tiny, soft copy of itself: stretched over the print it looks out
+  // of focus, and fading it away brings the photo into focus. Only opacity
+  // changes, never a blur filter, so it stays smooth on a phone.
+  const prints = {};
+  function print(src) {
+    if (prints[src]) return prints[src];
+    const img = new Image();
+    img.src = src;
+    const loaded = img.decode ? img.decode() : new Promise(function (ok, no) { img.onload = ok; img.onerror = no; });
+    prints[src] = loaded.then(function () {
+      const side = Math.min(img.naturalWidth, img.naturalHeight);
+      const sx = (img.naturalWidth - side) / 2, sy = (img.naturalHeight - side) / 2;
+      // halve it step by step: one big jump would leave hard, blocky colours
+      let from = img, fx = sx, fy = sy, fs = side, c = null;
+      for (let s = 320; s >= 20; s /= 2) {
+        c = document.createElement("canvas");
+        c.width = c.height = s;
+        c.getContext("2d").drawImage(from, fx, fy, fs, fs, 0, 0, s, s);
+        from = c; fx = fy = 0; fs = s;
+      }
+      // the same old-print colours the photo has in css/style.css (sepia .22,
+      // saturate .86, contrast .94, brightness 1.02), worked out once here
+      const g = c.getContext("2d");
+      try {
+        const px = g.getImageData(0, 0, c.width, c.height), d = px.data;
+        for (let q = 0; q < d.length; q += 4) {
+          const R = d[q], G = d[q + 1], B = d[q + 2], m = 0.22;
+          let a = [
+            R + m * (0.393 * R + 0.769 * G + 0.189 * B - R),
+            G + m * (0.349 * R + 0.686 * G + 0.168 * B - G),
+            B + m * (0.272 * R + 0.534 * G + 0.131 * B - B)
+          ];
+          const l = 0.213 * a[0] + 0.715 * a[1] + 0.072 * a[2];
+          a = a.map(function (v) { return ((l + (v - l) * 0.86 - 127.5) * 0.94 + 127.5) * 1.02; });
+          d[q] = a[0]; d[q + 1] = a[1]; d[q + 2] = a[2];
+        }
+        g.putImageData(px, 0, 0);
+      } catch (e) { /* opened straight from a folder: the plain colours will do */ }
+      return { img: img, soft: c };     // holding the image keeps it decoded
+    }).catch(function () { delete prints[src]; return null; });
+    return prints[src];
+  }
+  async function preload(list) {
+    for (const p of list || []) if (p && p.src) await print(p.src);
   }
 
-  let hinted = false;      // the turning hint plays once per visit
+  function photoHtml(p, k, esc, big) {
+    const img = p.src
+      ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || "") + '" draggable="false" decoding="' + (big ? "sync" : "async") + '">'
+      : '<span class="pola__empty">[Зураг ' + (k + 1) + "]</span>";
+    // the ragged edge is cut from the card alone: the photo lies on top of it,
+    // so nothing that moves or fades has to be cut out again on every frame
+    return '<span class="pola__hold' + (p.caption ? " has-caption" : "") + '"><span class="pola__shade"></span>' +
+      '<span class="pola__paper" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '"></span>' +
+      '<span class="pola__photo">' + img + '<span class="pola__soft"></span><span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
+      '<span class="pola__mark"></span>' +
+      '<span class="pola__caption">' + esc(p.caption || "") + "</span>" +
+      // a strip of old paper tape holding it to the next page
+      '<span class="pola__tape" style="--tr:' + TAPE[k % TAPE.length] + 'deg;--tx:' + (k % 2 ? 8 : -6) + '%"></span></span>';
+  }
+
   function mount(host, photos, overlayHost) {
     const esc = window.Tree.escapeHtml;
     const list = (photos || []).filter(Boolean).slice(0, 8);
@@ -74,54 +122,78 @@
       const c = document.createElement("div");
       c.className = "pola";
       c.innerHTML = photoHtml(p, k, esc);
+      // a print that hasn't been looked at yet is still undeveloped
+      if (p.src && !reduceMotion) {
+        c.classList.add("is-raw");
+        print(p.src).then(function (pr) {
+          if (pr && c.classList.contains("is-raw")) {
+            const soft = document.createElement("canvas");
+            soft.width = soft.height = pr.soft.width;
+            soft.getContext("2d").drawImage(pr.soft, 0, 0);
+            c.querySelector(".pola__soft").appendChild(soft);
+          }
+        });
+      }
       stack.appendChild(c);
       return c;
     });
 
-    let i = 0, busy = false, zoom = null;
-    // a small random lie for each photo, drawn again whenever it is put back,
-    // so the stack never settles into the same neat fan twice
-    const jit = cards.map(function () { return lie(); });
-    function lie() { return { x: (Math.random() - 0.5) * 9, y: (Math.random() - 0.5) * 6, r: (Math.random() - 0.5) * 5, f: (Math.random() - 0.5) * 1.4 }; }
+    let i = 0, busy = false, zoom = null, queued = null, gone = false;
+
+    // the first time a photo reaches the front it develops, like an instant
+    // print; it waits for the picture itself if that is still on its way
+    function develop(k) {
+      const c = cards[k];
+      if (!c.classList.contains("is-raw") || c.dataset.seen) return;
+      c.dataset.seen = "1";
+      print(list[k].src).then(function () {
+        if (gone) return;
+        c.classList.add("is-developing");
+        c.querySelector(".pola__develop").addEventListener("animationend", function () {
+          // done: the two veils are taken off, leaving just the photo
+          c.classList.remove("is-raw", "is-developing");
+        }, { once: true });
+      });
+    }
+    // one tap made while a photo is still moving is kept, not lost
+    function rest() {
+      busy = false;
+      const next = queued;
+      queued = null;
+      if (next && !gone && !zoom) next();
+    }
 
     // where a photo lies when it is `slot` places from the front
     function slotTransform(k, slot, extra) {
-      const s = SCATTER[k % SCATTER.length], j = jit[k];
+      const s = SCATTER[k % SCATTER.length];
       const d = Math.min(slot, 4);
       if (d === 0) {
         const x = extra ? extra.x : 0, lift = extra ? extra.lift : 0, rot = extra ? extra.rot : 0;
-        // `turn` tips the photo away in depth, as a hand turns it aside
-        const turn = extra && extra.turn ? " rotateY(" + extra.turn.toFixed(1) + "deg)" : "";
-        const sc = extra && extra.scale ? " scale(" + extra.scale.toFixed(3) + ")" : "";
-        return "perspective(1100px) translate(" + x.toFixed(1) + "px," + (-lift).toFixed(1) + "px) rotate(" + (s.r * 0.35 + j.f + rot).toFixed(2) + "deg)" + turn + sc;
+        return "translate(" + x.toFixed(1) + "px," + (-lift).toFixed(1) + "px) rotate(" + (s.r * 0.35 + rot).toFixed(2) + "deg)";
       }
       // further back: a little smaller, and fanned out more, so the edges show
-      return "perspective(1100px) translate(" + (s.x * (1 + d * 0.45) + j.x).toFixed(1) + "px," + (s.y * 0.4 + d * 3 + j.y).toFixed(1) + "px) rotate(" + (s.r * (1.15 + d * 0.2) + j.r).toFixed(2) + "deg) scale(" + (1 - d * 0.04).toFixed(3) + ")";
+      return "translate(" + (s.x * (1 + d * 0.45)).toFixed(1) + "px," + (s.y * 0.4 + d * 3).toFixed(1) + "px) rotate(" + (s.r * (1.15 + d * 0.2)).toFixed(2) + "deg) scale(" + (1 - d * 0.04).toFixed(3) + ")";
     }
     function slotOf(k) { return (k - i + n) % n; }
 
     // move to a new place from wherever it is now, even mid-way
-    function glide(el, to, dur, easing, delay) {
+    function glide(el, to, dur, easing) {
       const from = getComputedStyle(el).transform;
       el.getAnimations().forEach(function (a) { a.cancel(); });
       el.style.transform = to;
       if (reduceMotion || !dur) return Promise.resolve();
-      return el.animate([{ transform: from }, { transform: to }], { duration: dur, easing: easing, delay: delay || 0, fill: "backwards" })
+      return el.animate([{ transform: from }, { transform: to }], { duration: dur, easing: easing })
         .finished.catch(function () {});
     }
 
-    function develop(c) { if (!c.dataset.seen) { c.dataset.seen = "1"; c.classList.add("is-developing"); } }
-    // which photo is in front (for taps, the keyboard and screen readers)
-    // changes at once, not when the motion ends
-    function roles() {
+    function arrange(skip, dur) {
       cards.forEach(function (c, k) {
         const slot = slotOf(k);
-        c.style.setProperty("--depth", String(Math.min(slot, 4)));
+        c.style.zIndex = String(n - slot);
         c.classList.toggle("is-front", slot === 0);
         c.setAttribute("aria-hidden", slot === 0 ? "false" : "true");
         if (slot === 0) {
-          // the first time a photo reaches the front it develops, like an instant print
-          develop(c);
+          develop(k);
           c.tabIndex = 0;
           c.setAttribute("role", "button");
           c.setAttribute("aria-label", "Зураг " + (k + 1) + ", томруулж харах");
@@ -130,13 +202,6 @@
           c.removeAttribute("role");
           c.removeAttribute("aria-label");
         }
-      });
-    }
-    function arrange(skip, dur) {
-      roles();
-      cards.forEach(function (c, k) {
-        const slot = slotOf(k);
-        c.style.zIndex = String(n - slot);
         if (c !== skip) glide(c, slotTransform(k, slot), dur, EASE_SETTLE);
       });
       ui();
@@ -144,82 +209,64 @@
     // the counter and the arrows follow at once, not after the motion
     function ui() {
       count.textContent = "Зураг " + (i + 1) + " / " + n;
+      const a = document.activeElement;
       prevBtn.disabled = i === 0;
       nextBtn.disabled = i === n - 1;
+      // an arrow that goes to rest hands the focus to the photo, so the
+      // keyboard keeps working
+      if ((a === prevBtn && prevBtn.disabled) || (a === nextBtn && nextBtn.disabled)) {
+        cards[i].tabIndex = 0;
+        cards[i].focus({ preventScroll: true });
+      }
+      root.classList.toggle("is-last", i === n - 1);
     }
 
     // the front photo swings out to one side, then tucks in at the back
-    async function forward(dir, fromX, vel) {
-      if (busy || i >= n - 1) return;
+    async function forward(dir, fromX) {
+      if (busy) { queued = function () { forward(1, 0); }; return; }
+      if (i >= n - 1) return;
       busy = true;
       const card = cards[i], k = i, W = stack.offsetWidth;
-      const speed = Math.min(2.2, Math.abs(vel || 0));   // px per ms at release
       i++;
       ui();
-      const focused = card.contains(document.activeElement);
-      roles();
-      card.classList.remove("is-front");
-      if (focused) cards[i].focus({ preventScroll: true });
       if (reduceMotion) {
         arrange(null, 0);
         card.animate([{ opacity: 0.4 }, { opacity: 1 }], { duration: 220 });
-        busy = false;
+        rest();
         return;
       }
-      // a harder flick carries it further and faster, then it slows by itself
-      const reach = W * (0.88 + speed * 0.12);
-      const out = slotTransform(k, 0, { x: dir * reach, lift: 20 + speed * 6, rot: dir * (13 + speed * 3), turn: -dir * 24, scale: 1.03 });
+      const out = slotTransform(k, 0, { x: dir * W * 0.92, lift: 18, rot: dir * 15 });
       card.style.zIndex = String(n + 1);   // stays on top while it swings out
+      // let go of the float from where it is, so the card doesn't twitch
+      const hold = card.querySelector(".pola__hold"), at = getComputedStyle(hold).transform;
       card.classList.remove("is-front");
-      card.classList.add("is-flying");
-      // the next photo is lifted a little toward the viewer and set down in
-      // front; the rest shuffle up one after another, not all at once
-      cards.forEach(function (c, j) {
-        if (c === card) return;
-        const sl = slotOf(j);
-        c.style.zIndex = String(n - sl);
-        if (sl === 0) {
-          const from = getComputedStyle(c).transform;
-          c.getAnimations().forEach(function (a) { a.cancel(); });
-          c.style.transform = slotTransform(j, 0);
-          c.animate([
-            { transform: from },
-            { transform: slotTransform(j, 0, { x: -dir * 4, lift: 10, rot: -dir * 1.5, turn: dir * 6, scale: 1.035 }), offset: 0.45 },
-            { transform: slotTransform(j, 0) }
-          ], { duration: 760, easing: "cubic-bezier(.3, .6, .3, 1)" });
-        } else {
-          glide(c, slotTransform(j, sl), 640, EASE_SETTLE, sl * 45);
-        }
-      });
-      const far = Math.abs(fromX || 0) / reach;
-      await glide(card, out, Math.max(190, (340 - speed * 70) * (1 - far * 0.45)), "cubic-bezier(.15, .7, .3, 1)");
+      if (at !== "none") hold.animate([{ transform: at }, { transform: "none" }], { duration: 400, easing: "ease-out" });
+      develop(i);
+      // the others move up while it is out
+      cards.forEach(function (c, j) { if (c !== card) { c.style.zIndex = String(n - slotOf(j)); glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); } });
+      const far = Math.abs(fromX || 0) / (W * 0.92);
+      await glide(card, out, 300 * (1 - far * 0.5), "cubic-bezier(.25, .6, .35, 1)");
       card.style.zIndex = "0";
-      jit[k] = lie();                       // it lands a little differently each time
-      await glide(card, slotTransform(k, slotOf(k)), 560, EASE_TUCK);
-      card.classList.remove("is-flying");
+      await glide(card, slotTransform(k, slotOf(k)), 520, EASE_TUCK);
       arrange(null, 0);
-      busy = false;
+      rest();
     }
 
     // the last photo put away comes out from the back and lands in front
     async function back() {
-      if (busy || i <= 0) return;
+      if (busy) { queued = back; return; }
+      if (i <= 0) return;
       busy = true;
       i--;
       ui();
       const card = cards[i], W = stack.offsetWidth;
-      const focused = cards[i + 1].contains(document.activeElement);
-      roles();
-      if (focused) card.focus({ preventScroll: true });
-      if (reduceMotion) { arrange(null, 0); busy = false; return; }
-      cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 640, EASE_SETTLE, (slotOf(j) - 1) * 40); });
-      card.classList.add("is-flying");
-      await glide(card, slotTransform(i, 0, { x: -W * 0.9, lift: 20, rot: -14, turn: 24, scale: 1.03 }), 340, EASE_TUCK);
+      if (reduceMotion) { arrange(null, 0); rest(); return; }
+      cards.forEach(function (c, j) { if (c !== card) glide(c, slotTransform(j, slotOf(j)), 620, EASE_SETTLE); });
+      await glide(card, slotTransform(i, 0, { x: -W * 0.92, lift: 18, rot: -15 }), 320, EASE_TUCK);
       card.style.zIndex = String(n + 1);
-      await glide(card, slotTransform(i, 0), 600, EASE_SETTLE);
-      card.classList.remove("is-flying");
+      await glide(card, slotTransform(i, 0), 520, EASE_SETTLE);
       arrange(null, 0);
-      busy = false;
+      rest();
     }
 
     // ── dragging the front photo ──
@@ -231,7 +278,7 @@
       const atEnd = i === n - 1;
       const dx = atEnd ? x * 0.3 : x;
       const rot = Math.max(-14, Math.min(14, dx * 0.07));
-      card.style.transform = slotTransform(i, 0, { x: dx, lift: 4 + Math.min(14, Math.abs(dx) * 0.05), rot: rot, turn: Math.max(-16, Math.min(16, -dx * 0.06)), scale: 1.02 });
+      card.style.transform = slotTransform(i, 0, { x: dx, lift: Math.min(14, Math.abs(dx) * 0.05), rot: rot });
       // the next photo rises a little as the front one moves away
       if (!atEnd) {
         const p = Math.min(1, Math.abs(dx) / (W * 0.6));
@@ -243,9 +290,10 @@
     }
     stack.addEventListener("pointerdown", function (e) {
       const card = e.target.closest(".pola");
-      if (!card || card !== cards[i] || busy || zoom || drag || (e.button && e.button !== 0)) return;
+      if (!card || card !== cards[i] || busy || zoom || (e.button && e.button !== 0)) return;
       card.getAnimations().forEach(function (a) { a.cancel(); });
       if (cards[i + 1]) cards[i + 1].getAnimations().forEach(function (a) { a.cancel(); });
+      queued = null;
       drag = { id: e.pointerId, x0: e.clientX, y0: e.clientY, t0: performance.now(), x: 0, moved: false, hist: [[performance.now(), e.clientX]], card: card };
       card.setPointerCapture(e.pointerId);
       card.classList.add("is-held");
@@ -277,19 +325,10 @@
       const far = Math.abs(d.x) > Math.min(110, W * 0.32);
       const flung = Math.abs(v) > 0.5 && Math.sign(v) === Math.sign(d.x) && Math.abs(d.x) > 24;
       if (!cancelled && i < n - 1 && (far || flung)) {
-        forward(Math.sign(d.x) || 1, d.shown || d.x, v);
+        forward(Math.sign(d.x) || 1, d.shown || d.x);
       } else {
         // not far enough: it settles back where it was
-        // a soft spring back: a touch past centre, then at rest
-        const kick = -Math.sign(d.x) * Math.min(6, Math.abs(d.x) * 0.06);
-        d.card.getAnimations().forEach(function (a) { a.cancel(); });
-        const from = getComputedStyle(d.card).transform;
-        d.card.style.transform = slotTransform(i, 0);
-        if (!reduceMotion) d.card.animate([
-          { transform: from },
-          { transform: slotTransform(i, 0, { x: kick, lift: 1, rot: kick * 0.15 }), offset: 0.6 },
-          { transform: slotTransform(i, 0) }
-        ], { duration: 640, easing: "cubic-bezier(.25, .8, .35, 1)" });
+        glide(d.card, slotTransform(i, 0), 520, EASE_SETTLE);
         if (cards[i + 1]) glide(cards[i + 1], slotTransform(i + 1, 1), 520, EASE_SETTLE);
       }
     }
@@ -316,7 +355,7 @@
       el.className = "pola-zoom";
       el.innerHTML =
         '<div class="pola-zoom__backdrop" data-zoom-close></div>' +
-        '<div class="pola pola--big">' + photoHtml(list[i], i, esc) + "</div>" +
+        '<div class="pola pola--big">' + photoHtml(list[i], i, esc, true) + "</div>" +
         '<button class="pola-zoom__close" type="button" data-zoom-close aria-label="Хаах">' +
           '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg></button>';
       el.setAttribute("role", "dialog");
@@ -324,59 +363,38 @@
       el.setAttribute("aria-label", "Зураг " + (i + 1));
       overlayHost.appendChild(el);
       const big = el.querySelector(".pola--big");
-      // Enlarged, the photo is shown whole, in its own shape, as a print
-      // with a narrow border: the stack crops every photo to a square.
-      const img = card.querySelector("img");
-      if (img && img.naturalWidth) {
-        const ar = img.naturalWidth / img.naturalHeight;
-        const capH = list[i].caption ? 0.16 : 0.1;     // the border under the photo
-        // the overlay keeps 24 px on each side: wider, the grid would push it right
-        const w = Math.min(window.innerWidth - 48, 620, (window.innerHeight - 150) / (0.92 / ar + 0.04 + capH));
-        big.classList.add("pola--print");
-        big.style.setProperty("--ar", ar.toFixed(4));
-        big.style.setProperty("--cap", capH);
-        big.style.width = w.toFixed(0) + "px";
-      }
       zoom = { el: el, big: big, card: card, k: i, closing: false };
       const from = flight(card, big);
       card.style.visibility = "hidden";
       el.querySelector(".pola-zoom__close").focus({ preventScroll: true });
       el.addEventListener("click", function (e) { if (e.target.closest("[data-zoom-close]")) closeZoom(); });
       if (reduceMotion) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 200 }); return; }
-      // the photo is drawn up toward the viewer: it lifts, grows past its
-      // place by a hair and settles, while the room dims behind it
-      el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 620, easing: "cubic-bezier(.3, 0, .3, 1)" });
-      el.querySelector(".pola-zoom__close").animate([{ opacity: 0 }, { opacity: 0, offset: 0.6 }, { opacity: 1 }], { duration: 760 });
-      big.animate([
-        { transform: from },
-        { transform: "translateY(-6px) scale(1.012)", offset: 0.72 },
-        { transform: "none" }
-      ], { duration: 780, easing: "cubic-bezier(.2, .75, .3, 1)" });
+      el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: "ease-out" });
+      el.querySelector(".pola-zoom__close").animate([{ opacity: 0 }, { opacity: 0, offset: 0.5 }, { opacity: 1 }], { duration: 560 });
+      big.animate([{ transform: from }, { transform: "none" }], { duration: 560, easing: EASE_SETTLE });
     }
     // the transform that puts the big photo exactly over the small one
     function flight(card, big) {
       const a = card.getBoundingClientRect(), b = big.getBoundingClientRect();
       const s = card.offsetWidth / big.offsetWidth;
-      const r = SCATTER[zoom.k % SCATTER.length].r * 0.35 + jit[zoom.k].f;
+      const r = SCATTER[zoom.k % SCATTER.length].r * 0.35;
       return "translate(" + ((a.left + a.width / 2) - (b.left + b.width / 2)).toFixed(1) + "px," +
         ((a.top + a.height / 2) - (b.top + b.height / 2)).toFixed(1) + "px) rotate(" + r + "deg) scale(" + s.toFixed(4) + ")";
     }
     async function closeZoom(instant) {
-      if (!zoom || zoom.closing) return;
+      if (!zoom) return;
       const z = zoom;
+      if (z.closing) { if (instant) { z.el.remove(); zoom = null; } return; }
       z.closing = true;
       if (!instant && !reduceMotion) {
         const to = flight(z.card, z.big);
         z.el.querySelector(".pola-zoom__close").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 160, fill: "forwards" });
-        z.el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 560, easing: "cubic-bezier(.4, 0, .6, 1)", fill: "forwards" });
-        await z.big.animate([
-          { transform: "none" },
-          { transform: "translateY(-4px) scale(1.008)", offset: 0.18 },
-          { transform: to }
-        ], { duration: 600, easing: "cubic-bezier(.5, 0, .25, 1)", fill: "forwards" }).finished.catch(function () {});
+        z.el.querySelector(".pola-zoom__backdrop").animate([{ opacity: 1 }, { opacity: 0 }], { duration: 420, easing: "ease-in", fill: "forwards" });
+        await z.big.animate([{ transform: "none" }, { transform: to }], { duration: 440, easing: "cubic-bezier(.4, 0, .2, 1)", fill: "forwards" }).finished.catch(function () {});
       } else if (!instant) {
         await z.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 180, fill: "forwards" }).finished.catch(function () {});
       }
+      if (zoom !== z) return;           // the letter was put away meanwhile
       z.card.style.visibility = "";
       z.el.remove();
       zoom = null;
@@ -384,28 +402,6 @@
     }
 
     arrange(null, 0);
-    // Once, a little after the first photo has developed, it is lifted aside
-    // a touch and set back, showing the one beneath: the photos can be turned.
-    let hintTimer = 0;
-    if (!reduceMotion && n > 1 && !hinted) {
-      hintTimer = setTimeout(function () {
-        if (busy || drag || zoom || i !== 0 || !document.body.contains(stack)) return;
-        hinted = true;
-        const c = cards[0], nx = cards[1];
-        c.animate([
-          { transform: slotTransform(0, 0) },
-          { transform: slotTransform(0, 0, { x: -34, lift: 8, rot: -4, turn: 6, scale: 1.015 }), offset: 0.42 },
-          { transform: slotTransform(0, 0, { x: 3, lift: 0, rot: 0.4 }), offset: 0.8 },
-          { transform: slotTransform(0, 0) }
-        ], { duration: 1500, easing: "cubic-bezier(.45, 0, .3, 1)" });
-        nx.animate([
-          { transform: slotTransform(1, 1) },
-          { transform: slotTransform(1, 1) + " translateY(-3px) scale(1.02)", offset: 0.42 },
-          { transform: slotTransform(1, 1) }
-        ], { duration: 1500, easing: "cubic-bezier(.45, 0, .3, 1)" });
-      }, 3600);
-    }
-    stack.addEventListener("pointerdown", function () { clearTimeout(hintTimer); }, true);
     // the first photo develops once the letter has come out of its envelope
     if (cards[0]) { cards[0].style.setProperty("--dd", "1.45s"); cards[0].style.setProperty("--gd", "1.3s"); }
     if (!reduceMotion) {
@@ -419,15 +415,14 @@
     return {
       // the letter's own keys: Esc and Tab belong to the enlarged photo while it is open
       key: function (e) {
-        // once the photo is already going back, a second Esc closes the letter
-        if (!zoom || zoom.closing) return false;
+        if (!zoom) return false;
         if (e.key === "Escape") { e.preventDefault(); closeZoom(); return true; }
         if (e.key === "Tab") { e.preventDefault(); zoom.el.querySelector(".pola-zoom__close").focus(); return true; }
         return false;
       },
-      destroy: function () { clearTimeout(hintTimer); closeZoom(true); }
+      destroy: function () { gone = true; queued = null; drag = null; closeZoom(true); }
     };
   }
 
-  window.Polaroids = { mount: mount };
+  window.Polaroids = { mount: mount, preload: preload };
 })();
