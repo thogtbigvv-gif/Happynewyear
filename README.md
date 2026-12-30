@@ -1,4 +1,4 @@
-# A Christmas Letter
+# A New Year Letter
 
 A small, quiet New Year greeting in a cozy, romantic vintage style, written in Mongolian (`lang="mn"`). The opening plays by itself from start to finish in about seven seconds: a sealed envelope is set down with a little weight and opens, a flower blooms out of it and fills the screen. Then the flowers grow into a full bouquet and fall away like a curtain, revealing a tree by a winter window with letters hanging from its branches. The whole greeting is that one screen: there is nothing to scroll to below the tree.
 
