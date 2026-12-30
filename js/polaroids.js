@@ -26,7 +26,7 @@
     let s = seed * 9301 + 49297;
     const rnd = function () { s = (s * 9301 + 49297) % 233280; return s / 233280; };
     const pts = [], N = 9;
-    const j = function () { return (rnd() * 0.55).toFixed(2); };
+    const j = function () { return (rnd() * 0.2).toFixed(2); };
     for (let k = 0; k < N; k++) pts.push((k * 100 / N).toFixed(1) + "% " + j() + "%");
     for (let k = 0; k < N; k++) pts.push((100 - j()) + "% " + (k * 100 / N).toFixed(1) + "%");
     for (let k = N; k > 0; k--) pts.push((k * 100 / N).toFixed(1) + "% " + (100 - j()) + "%");
@@ -39,8 +39,9 @@
       ? '<img src="' + esc(p.src) + '" alt="' + esc(p.alt || "") + '" draggable="false" decoding="async">'
       : '<span class="pola__empty">[Зураг ' + (k + 1) + "]</span>";
     return '<span class="pola__shade"></span>' +
-      '<span class="pola__paper" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '">' +
+      '<span class="pola__paper' + (p.caption ? " has-caption" : "") + '" style="background-color:' + TINTS[k % TINTS.length] + ";clip-path:" + roughEdge(k + 3) + '">' +
       '<span class="pola__photo">' + img + '<span class="pola__develop"></span><span class="pola__gloss"></span></span>' +
+      '<span class="pola__mark"></span>' +
       '<span class="pola__caption">' + esc(p.caption || "") + "</span>" +
       "</span>" +
       // a strip of old paper tape holding it to the next page

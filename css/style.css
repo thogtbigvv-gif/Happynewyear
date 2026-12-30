@@ -2004,3 +2004,159 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 /* lifted off the pile: the shadow falls further away and softer */
 .pola.is-held .pola__shade, .pola.is-flying .pola__shade { transform: translate(5px, 12px) scale(1.04); opacity: .72; }
+
+/* ═══════════════ LETTER 4 · the photo postcard ═══════════════ */
+/* One card with two faces, turned in space (js/postcard.js). */
+.pc { --w: 320px; --h: 240px; display: flex; flex-direction: column; align-items: center; user-select: none; -webkit-user-select: none; }
+.pc__stage {
+  position: relative;
+  width: var(--w);
+  height: var(--h);
+  perspective: 1400px;
+  cursor: grab;
+  touch-action: none;                /* a drag on the card turns it, never scrolls */
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  outline: none;
+}
+.pc__stage.is-held { cursor: grabbing; }
+.pc__stage:focus-visible { outline: 1px dashed rgba(233, 216, 200, .55); outline-offset: 12px; }
+/* long writing: up and down scrolls it, sideways still turns the card */
+.pc__stage.is-reading-back:has(.pc__write.is-long), .pc__stage.is-reading-back .pc__write.is-long { touch-action: pan-y; }
+.pc__shadow {
+  position: absolute;
+  left: 7%;
+  right: 7%;
+  bottom: -34px;
+  height: 30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(8, 2, 4, .7), transparent);
+  pointer-events: none;
+}
+.pc__float, .pc__card { position: absolute; inset: 0; transform-style: preserve-3d; }
+.pc__float { animation: pcFloat 7s ease-in-out infinite; }
+.pc__stage.is-held .pc__float { animation-play-state: paused; }
+@keyframes pcFloat { 0%, 100% { transform: translateY(-3px); } 50% { transform: translateY(4px); } }
+.pc__face {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background-color: #F6EEE0;
+  background-image: var(--letter-grain);
+  background-size: 200px 200px;
+  box-shadow: inset 0 0 0 .5px rgba(130, 92, 56, .28);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.pc__front { transform: translateZ(1.6px); }
+.pc__back { transform: rotateY(180deg) translateZ(1.6px); }
+/* the thickness of the card */
+.pc__edge { position: absolute; background: #D9C8AE; }
+.pc__edge--t, .pc__edge--b { left: 6px; right: 6px; height: 3.2px; }
+.pc__edge--l, .pc__edge--r { top: 6px; bottom: 6px; width: 3.2px; }
+.pc__edge--t { top: -1.6px; transform: rotateX(90deg); }
+.pc__edge--b { bottom: -1.6px; transform: rotateX(90deg); }
+.pc__edge--l { left: -1.6px; transform: rotateY(90deg); }
+.pc__edge--r { right: -1.6px; transform: rotateY(90deg); }
+/* the light moving over the card's surface */
+.pc__shine {
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  opacity: .18;
+  background: linear-gradient(112deg, transparent 38%, rgba(255, 248, 236, .26) 50%, transparent 62%);
+}
+
+/* — the front: the photograph in a narrow white mount — */
+.pc__photo { position: absolute; inset: 3.4%; overflow: hidden; border-radius: 2px; background: #3A2A28; }
+.pc__photo img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-touch-callout: none; }
+.pc__photo::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 0 .5px rgba(30, 12, 8, .35), inset 0 0 34px rgba(30, 10, 8, .16); pointer-events: none; }
+.pc__empty { position: absolute; inset: 0; display: grid; place-content: center; gap: 6px; padding: 8px; text-align: center; font-family: var(--book); font-style: italic; color: rgba(233, 216, 200, .7); background: radial-gradient(ellipse at 40% 35%, #8C6157, #5A3A38 70%, #432C2B); }
+.pc__empty small { font-size: .72em; opacity: .75; overflow-wrap: anywhere; }
+
+/* — the back: the writing on the left, the small details beside it — */
+.pc__back { display: grid; grid-template-columns: 1fr auto; padding: 5.5% 5%; color: var(--letter-ink); }
+.pc__write { min-width: 0; min-height: 0; overflow: hidden; display: flex; flex-direction: column; padding-right: 5%; border-right: 1px solid rgba(169, 135, 79, .45); }
+.pc__write.is-long { -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: rgba(103, 49, 59, .25) transparent; }
+.pc__text { margin: auto 0; font-family: var(--hand); line-height: 1.55; overflow-wrap: break-word; }
+/* (the letter's own paragraph style is set aside: the card has its own) */
+.pc .pc__text p { margin: 0 0 .5em; text-indent: 0; font: inherit; line-height: inherit; color: inherit; }
+.pc .pc__text .pc__greeting { font-size: 1.3em; line-height: 1.35; color: var(--letter-hand); }
+.pc .pc__text .pc__sign { margin: .8em 0 0; text-align: right; color: var(--letter-hand); }
+.pc__name { display: block; font-size: 1.25em; }
+.pc__side { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 10px; width: calc(var(--w) * .2); padding-left: 16px; }
+.pc__stamp { display: grid; place-items: center; width: 100%; max-width: 56px; aspect-ratio: 5 / 6; border: 1px solid rgba(103, 49, 59, .3); border-radius: 2px; outline: 1px solid rgba(169, 135, 79, .35); outline-offset: -5px; }
+.pc__stamp svg { width: 46%; fill: #A9874F; opacity: .8; }
+.pc__date { font-family: var(--book); font-style: italic; font-size: .86rem; color: #8C6E62; writing-mode: vertical-rl; letter-spacing: .08em; }
+/* on a small card the details move to a slim line along the top */
+.pc.is-narrow .pc__back { display: flex; flex-direction: column; padding: 4.5% 5.5% 5.5%; }
+.pc.is-narrow .pc__side { order: -1; flex-direction: row-reverse; justify-content: space-between; width: auto; padding: 0 0 6px; margin-bottom: 7px; border-bottom: 1px solid rgba(169, 135, 79, .45); }
+.pc.is-narrow .pc__stamp { width: 22px; outline-offset: -3px; }
+.pc.is-narrow .pc__date { writing-mode: horizontal-tb; }
+.pc.is-narrow .pc__write { flex: 1; padding: 0; border: 0; }
+
+/* — under the card — */
+.pc .pc__hint { text-indent: 0; line-height: 1.4; margin: 52px 0 12px; font-family: var(--book); font-style: italic; font-size: 1.02rem; letter-spacing: .02em; color: rgba(233, 216, 200, .78); transition: opacity .6s ease; }
+.pc.is-turned .pc__hint { opacity: 0; }
+.pc__reset { width: 44px; height: 44px; padding: 11px; border: 1px solid rgba(233, 216, 200, .42); border-radius: 50%; background: rgba(46, 20, 27, .45); color: #F3E7D0; cursor: pointer; pointer-events: auto; transition: background-color .3s, transform .3s var(--ease-out); }
+.pc__reset:hover { background: rgba(233, 216, 200, .14); }
+.pc__reset:active { transform: scale(.92); }
+.pc__reset:focus-visible { outline: 1px dashed rgba(233, 216, 200, .6); outline-offset: 2px; }
+.pc__reset svg { display: block; width: 100%; height: 100%; }
+@media (max-height: 499px) { .pc .pc__hint { display: none; } .pc__reset { margin-top: 30px; } }
+@media (prefers-reduced-motion: reduce) { .pc__float { animation: none; } }
+
+/* ═══════════════ LETTER 3 · the finer print ═══════════════ */
+/* a pool of warm light where the photographs are held up */
+.paper--photos .polas__stack::before {
+  content: "";
+  position: absolute;
+  inset: -26% -36%;
+  background: radial-gradient(closest-side, rgba(240, 200, 160, .17), rgba(167, 123, 112, .07) 55%, transparent);
+  pointer-events: none;
+}
+/* the card: a brighter, smoother stock, lit from above, with a fine line
+   pressed in near the edge */
+.pola__paper {
+  border-radius: 4px;
+  background-image:
+    linear-gradient(165deg, rgba(255, 254, 250, .8), rgba(255, 252, 244, .12) 34%, transparent 62%, rgba(150, 105, 70, .1)),
+    var(--letter-grain);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .75), inset 0 -1.5px 0 rgba(150, 110, 75, .26), inset 0 0 14px rgba(170, 125, 70, .09), inset 0 0 0 .5px rgba(130, 92, 56, .22);
+}
+.pola__paper::before {
+  content: "";
+  position: absolute;
+  inset: 2.4%;
+  border: 1px solid rgba(169, 135, 79, .34);
+  border-radius: 2px;
+  pointer-events: none;
+}
+/* the photograph sits a little way down inside a cut mount */
+.pola__photo { border-radius: 1px; box-shadow: 0 0 0 1px rgba(255, 253, 247, .9), 0 0 0 2px rgba(169, 135, 79, .55); }
+.pola__photo::after { box-shadow: inset 0 2px 5px rgba(30, 10, 6, .34), inset 0 0 0 .5px rgba(30, 10, 6, .35); }
+/* under it, a small star between two hair lines; a caption, if there is
+   one, is written below */
+.pola__paper .pola__mark {
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  bottom: 9.5%;
+  height: 11px;
+  opacity: .85;
+  pointer-events: none;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 12 12'%3E%3Cpath d='M0-6C.6-1.6 1.6-.6 6 0 1.6.6.6 1.6 0 6-.6 1.6-1.6.6-6 0-1.6-.6-.6-1.6 0-6Z' fill='%23A9874F'/%3E%3C/svg%3E") center / 11px 11px no-repeat,
+    linear-gradient(90deg, transparent, rgba(169, 135, 79, .8) 34%, transparent 40%, transparent 60%, rgba(169, 135, 79, .8) 66%, transparent) center / 100% 1px no-repeat;
+}
+.pola__paper.has-caption .pola__mark { bottom: 15%; }
+.pola__paper.has-caption .pola__caption { bottom: 2.5%; height: 11%; }
+.pola--print .pola__mark { bottom: calc(var(--cap) * 38%); }
+.pola__tape { width: 27%; margin-left: -13.5%; opacity: .72; }
+.pola--print .pola__tape { width: 22%; margin-left: -11%; }
+@media (hover: hover) {
+  .pola__photo img { transition: scale .9s var(--ease-out); }
+  .pola.is-front:hover .pola__photo img { scale: 1.025; }
+}
