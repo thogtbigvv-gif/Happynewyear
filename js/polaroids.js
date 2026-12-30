@@ -363,6 +363,19 @@
       el.setAttribute("aria-label", "Зураг " + (i + 1));
       overlayHost.appendChild(el);
       const big = el.querySelector(".pola--big");
+      // Enlarged, the photo is shown whole, in its own shape, as a print
+      // with a narrow border: the stack crops every photo to a square.
+      const img = card.querySelector("img");
+      if (img && img.naturalWidth) {
+        const ar = img.naturalWidth / img.naturalHeight;
+        const capH = list[i].caption ? 0.16 : 0.1;     // the border under the photo
+        // the overlay keeps 24 px on each side: wider, the grid would push it right
+        const w = Math.min(window.innerWidth - 48, 620, (window.innerHeight - 150) / (0.92 / ar + 0.04 + capH));
+        big.classList.add("pola--print");
+        big.style.setProperty("--ar", ar.toFixed(4));
+        big.style.setProperty("--cap", capH);
+        big.style.width = w.toFixed(0) + "px";
+      }
       zoom = { el: el, big: big, card: card, k: i, closing: false };
       const from = flight(card, big);
       card.style.visibility = "hidden";
