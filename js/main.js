@@ -61,7 +61,7 @@
       { n: 20, r: [0.9, 1.5], a: [0.22, 0.34], speed: 22, sway: 10, swayT: 6.1 },
       { n: 12, r: [1.4, 2.2], a: [0.3, 0.42], speed: 33, sway: 13, swayT: 5.2 }
     ];
-    let on = false, built = "";
+    let on = false, built = "", urls = [];
     function tile(L, W, T) {
       const c = document.createElement("canvas");
       c.width = W; c.height = T;
@@ -88,6 +88,8 @@
       if (key.split("x")[0] === built.split("x")[0]) return;
       built = key;
       host.textContent = "";
+      urls.forEach(function (u) { URL.revokeObjectURL(u); });
+      urls = [];
       LAYERS.forEach(function (L) {
         const sway = document.createElement("div");
         sway.className = "snow__sway";
@@ -95,11 +97,18 @@
         sway.style.setProperty("--sway", L.sway + "px");
         const fall = document.createElement("div");
         fall.className = "snow__fall";
-        // the tile twice, one above the other: as it slides down by one tile
-        // height the picture is the same again, so the fall loops seamlessly
-        const a = tile(L, W, T), b = a.cloneNode();
-        b.getContext("2d").drawImage(a, 0, 0);
-        fall.append(a, b);
+        // The tile is handed to the page as a plain picture, repeated twice
+        // one above the other: as it slides down by one tile height the
+        // picture is the same again, so the fall loops seamlessly. A picture
+        // is decoded once and then only moved; a live canvas would be sent
+        // to the screen again on every frame of the fall.
+        tile(L, W, T).toBlob(function (blob) {
+          if (!blob || built !== key) return;
+          const url = URL.createObjectURL(blob);
+          urls.push(url);
+          fall.style.backgroundImage = "url(" + url + ")";
+        });
+        fall.style.backgroundSize = W + "px " + T + "px";
         fall.style.height = 2 * T + "px";
         fall.style.top = -T + "px";
         fall.style.setProperty("--tile", T + "px");
@@ -221,6 +230,33 @@
   document.addEventListener("keydown", function (e) {
     if (e.key !== "Escape" || !panel.classList.contains("is-open")) return;
     closePlayer(panel.contains(document.activeElement));
+  });
+
+  // ───────── a snowflake where the room is touched ─────────
+  // A touch on the room itself (not on a letter, the star, the watch, a
+  // gift or a button) lets a little snowflake float up from that spot. Only
+  // a few at a time, and none with reduced motion.
+  let flakes = 0;
+  home.addEventListener("pointerdown", function (e) {
+    if (reduceMotion || flakes >= 6 || !e.isPrimary || !home.classList.contains("is-lit") || busy()) return;
+    if (fireworks && fireworks.running) return;
+    if (e.target.closest && e.target.closest("button, a, input, .hanger, .gift-hit, .star-btn, .music, .player")) return;
+    const h = document.createElement("span");
+    h.className = "tap-flake";
+    h.setAttribute("aria-hidden", "true");
+    body.appendChild(h);
+    flakes++;
+    const dx = (Math.random() - 0.5) * 34, s = 0.8 + Math.random() * 0.45, r = (Math.random() < 0.5 ? -1 : 1) * (70 + Math.random() * 60);
+    const at = "translate(" + e.clientX.toFixed(0) + "px," + e.clientY.toFixed(0) + "px) ";
+    const a = h.animate([
+      { transform: at + "scale(.2)", opacity: 0 },
+      { transform: at + "translate(0,-8px) scale(" + (s * 1.15).toFixed(2) + ")", opacity: 1, offset: 0.16 },
+      { transform: at + "translate(" + (dx * 0.6).toFixed(0) + "px,-46px) rotate(" + (r / 2).toFixed(0) + "deg) scale(" + s.toFixed(2) + ")", opacity: 0.85, offset: 0.55 },
+      { transform: at + "translate(" + dx.toFixed(0) + "px,-84px) rotate(" + r.toFixed(0) + "deg) scale(" + (s * 0.8).toFixed(2) + ")", opacity: 0 }
+    ], { duration: 1500, easing: "cubic-bezier(.25,.6,.35,1)" });
+    const done = function () { if (h.isConnected) { h.remove(); flakes--; } };
+    a.onfinish = done;
+    a.oncancel = done;
   });
 
   // ───────── fireworks from the star ─────────
