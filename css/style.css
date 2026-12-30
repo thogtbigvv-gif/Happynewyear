@@ -1616,6 +1616,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   box-shadow: 0 1px 1.5px rgba(40, 18, 14, .22), 0 6px 14px -5px rgba(40, 18, 14, .3), 0 16px 26px -16px rgba(30, 10, 10, .26);
   transition: transform .45s cubic-bezier(.3, .7, .3, 1), opacity .45s ease;
 }
+.pola__hold { position: absolute; inset: 0; display: block; }
 .pola__paper {
   position: absolute;
   inset: 0;
@@ -1715,7 +1716,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 /* enlarged: the whole photo in its own shape, on a print with a narrow border */
 .pola--big.pola--print { aspect-ratio: auto; height: auto; }
 .pola--print .pola__shade { inset: .6% .4%; }
-.pola--print .pola__paper { position: relative; padding: 4% 4% calc(var(--cap) * 100%); }
+.pola--print .pola__hold { position: relative; display: block; padding: 4% 4% calc(var(--cap) * 100%); }
 .pola--print .pola__photo { position: relative; left: auto; right: auto; top: auto; aspect-ratio: var(--ar); }
 .pola--print .pola__photo img { filter: sepia(.1) saturate(.95) contrast(.97) brightness(1.01); }
 .pola--print .pola__caption { left: 0; right: 0; bottom: 0; height: auto; aspect-ratio: calc(1 / var(--cap)); padding: 0 8%; }
@@ -1908,22 +1909,29 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .pola:nth-child(3n + 2) .pola__tape { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .08) 0 2px, transparent 2px 5px), linear-gradient(rgba(198, 155, 130, .62), rgba(167, 123, 112, .58)); }
 .pola__develop, .pola__gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .pola__develop { background: radial-gradient(ellipse at 50% 45%, #EDE3D2, #CFC2AE); }
+/* the out-of-focus copy of the photo (a tiny canvas, stretched) */
+.pola__soft { position: absolute; inset: -4%; pointer-events: none; display: none; }
+.pola__soft canvas { display: block; width: 100%; height: 100%; }
+/* undeveloped: a milky veil over an out-of-focus picture. Both lie on layers
+   of their own and only fade, in one unbroken curve, the veil first. Only
+   the photo in front gets those layers; the ones waiting are plain pictures */
+.pola.is-raw .pola__soft { display: block; }
+.pola.is-raw .pola__develop { opacity: .94; }
+.pola.is-developing .pola__soft { animation: develop 2.1s var(--dd, .3s) cubic-bezier(.45, .05, .4, 1) both; }
 .pola__gloss { background: linear-gradient(105deg, transparent 30%, rgba(255, 250, 238, .4) 48%, transparent 64%); }
-/* The print clears in one unbroken motion: slow at first, then steadily,
-   easing out at the end. (It used to go in two eased steps, which made it
-   stop halfway, as if it had caught, before clearing the rest.) */
-.pola.is-developing .pola__develop { will-change: opacity; animation: develop 2.4s var(--dd, .35s) cubic-bezier(.42, 0, .3, 1) backwards; }
-.pola.is-developing .pola__gloss { will-change: transform, opacity; animation: gloss 1.6s var(--gd, .2s) cubic-bezier(.45, 0, .4, 1) backwards; }
-@keyframes develop { from { opacity: .96; } to { opacity: 0; } }
-@keyframes gloss { from { opacity: 0; transform: translateX(-80%); } 20% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translateX(80%); } }
+.pola.is-developing .pola__develop { animation: veil 2.5s var(--dd, .3s) cubic-bezier(.35, .05, .3, 1) both; }
+.pola.is-developing .pola__gloss { animation: gloss 1.4s var(--gd, .2s) ease-in-out backwards; }
+@keyframes develop { from { opacity: 1; } to { opacity: 0; } }
+@keyframes veil { from { opacity: .94; } to { opacity: 0; } }
+@keyframes gloss { from { opacity: 1; transform: translateX(-80%); } to { opacity: 1; transform: translateX(80%); } }
 /* the front photo floats a little, as if held in a hand */
-.paper--photos .pola.is-front:not(.is-held) .pola__shade,
-.paper--photos .pola.is-front:not(.is-held) .pola__paper,
-.paper--photos .pola.is-front:not(.is-held) .pola__tape { animation: held 5.5s 1.2s ease-in-out infinite; }
+/* (one layer for the whole card; it pauses rather than stops, so picking the
+   photo up or sending it back never makes it jump) */
+.paper--photos .pola.is-front:not(.is-raw) .pola__hold { animation: held 5.5s .3s ease-in-out infinite; }
+.paper--photos .pola.is-front.is-held .pola__hold { animation-play-state: paused; }
 @keyframes held { 0%, 100% { transform: none; } 50% { transform: translateY(-3px) rotate(.5deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .pola.is-developing .pola__develop, .pola.is-developing .pola__gloss,
-  .paper--photos .pola.is-front .pola__shade, .paper--photos .pola.is-front .pola__paper, .paper--photos .pola.is-front .pola__tape { animation: none; }
+  .paper--photos .pola.is-front:not(.is-raw) .pola__hold { animation: none; }
 }
 
 /* ───────── small touches on the tree ───────── */
@@ -1984,15 +1992,6 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 
 /* ───────── photographs: depth, a lifted shadow, aged paper ───────── */
 /* photos further down the pile lie in a little shadow of the ones above */
-.pola__paper::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: rgba(36, 14, 12, .07);
-  opacity: calc(var(--depth, 0) * 1);
-  transition: opacity .6s ease;
-}
 /* the print's faint glossy surface */
 .pola__photo::before {
   content: "";
@@ -2139,7 +2138,7 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .pola__photo::after { box-shadow: inset 0 2px 5px rgba(30, 10, 6, .34), inset 0 0 0 .5px rgba(30, 10, 6, .35); }
 /* under it, a small star between two hair lines; a caption, if there is
    one, is written below */
-.pola__paper .pola__mark {
+.pola__mark {
   position: absolute;
   left: 27%;
   right: 27%;
@@ -2151,8 +2150,8 @@ main { position: relative; z-index: 2; overflow-x: clip; }
     url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-6 -6 12 12'%3E%3Cpath d='M0-6C.6-1.6 1.6-.6 6 0 1.6.6.6 1.6 0 6-.6 1.6-1.6.6-6 0-1.6-.6-.6-1.6 0-6Z' fill='%23A9874F'/%3E%3C/svg%3E") center / 11px 11px no-repeat,
     linear-gradient(90deg, transparent, rgba(169, 135, 79, .8) 34%, transparent 40%, transparent 60%, rgba(169, 135, 79, .8) 66%, transparent) center / 100% 1px no-repeat;
 }
-.pola__paper.has-caption .pola__mark { bottom: 15%; }
-.pola__paper.has-caption .pola__caption { bottom: 2.5%; height: 11%; }
+.has-caption .pola__mark { bottom: 15%; }
+.has-caption .pola__caption { bottom: 2.5%; height: 11%; }
 .pola--print .pola__mark { bottom: calc(var(--cap) * 38%); }
 .pola__tape { width: 27%; margin-left: -13.5%; opacity: .72; }
 .pola--print .pola__tape { width: 22%; margin-left: -11%; }

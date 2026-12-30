@@ -333,6 +333,12 @@
     document.addEventListener("visibilitychange", function () { if (!document.hidden && !done) check(); });
   })();
 
+  // the photo letter's pictures are unpacked while nothing is moving much, so
+  // none has to be while a card is in flight
+  function warm() {
+    window.GIFT_CONTENT.letters.forEach(function (L) { if (L.photos && window.Polaroids) window.Polaroids.preload(L.photos.slice(0, 8)); });
+  }
+
   // ───────── opening → home ─────────
   window.Opening({
     onReveal: function () {
@@ -347,6 +353,7 @@
     },
     onDone: function () {
       snow.start();
+      setTimeout(warm, 1200);
       // only move focus if it was left inside the (now hidden) opening
       const a = document.activeElement;
       if (a && a.closest && a.closest("#opening")) {
