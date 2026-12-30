@@ -148,7 +148,9 @@
       card.style.transform = "matrix3d(" + [m[0], m[3], m[6], 0, m[1], m[4], m[7], 0, m[2], m[5], m[8], 0, 0, 0, 0, 1]
         .map(function (v) { return v.toFixed(5); }).join(",") + ")";
       const front = m[8] >= 0;
-      stage.classList.toggle("is-back", !front);
+      // only when the writing faces the reader squarely does up-and-down
+      // belong to scrolling; at any other angle every drag turns the card
+      stage.classList.toggle("is-reading-back", m[8] < -0.85);
       // the shadow is as wide as the card is seen, and the light slides over it
       const w = stage.offsetWidth || 1, h = stage.offsetHeight || 1;
       const seen = Math.min(1.15, Math.abs(m[0]) + Math.abs(m[1]) * (h / w));
