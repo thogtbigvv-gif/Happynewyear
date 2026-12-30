@@ -68,7 +68,11 @@ window.GIFT_CONTENT = {
       signature: ""
     },
     {
-      label: "[Захидлын гарчиг]",
+      // 4-р захидал: зурагтай открытка. Нүүрэнд нь зураг, ар талд нь доорх үгс.
+      // Зургаа солих: assets/photos/postcard.jpg файлыг өөр зургаар дарж
+      // бичих, эсвэл `src`-ийн замыг өөрчилнө.
+      postcard: { src: "assets/photos/postcard.jpg", alt: "Открытканы зураг" },
+      label: "",
       password: "060813",
       date: "",
       greeting: "[Мэндчилгээ],",

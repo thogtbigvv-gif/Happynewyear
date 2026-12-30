@@ -70,22 +70,27 @@
       const L = content.letters[i];
       const esc = window.Tree.escapeHtml;
       document.getElementById("paperNo").textContent = (ROMAN[i] || String(i + 1));
-      document.getElementById("paperLabel").textContent = L.label;
+      // a letter with a `postcard` writes its words on the card itself
+      const card = !!(L.postcard && window.Postcard);
+      document.getElementById("paperLabel").textContent = card ? "" : L.label;
       document.getElementById("paperDate").textContent = L.date || "";
-      document.getElementById("paperDate").hidden = !L.date;
-      document.getElementById("paperGreeting").textContent = L.greeting || "";
+      document.getElementById("paperDate").hidden = !L.date || card;
+      document.getElementById("paperGreeting").textContent = card ? "" : L.greeting || "";
       const bodyEl = document.getElementById("paperBody");
       if (gallery) { gallery.destroy(); gallery = null; }
       // a letter with `photos` holds a small stack of photographs instead of text
       const photos = L.photos && L.photos.length && window.Polaroids;
-      paper.classList.toggle("paper--photos", !!photos);
+      // both kinds are held up with no sheet of paper behind them
+      paper.classList.toggle("paper--photos", !!photos || card);
+      paper.classList.toggle("paper--postcard", card);
       // the dialog is named by the greeting, else the letter's name, else "Зургууд"
-      if (L.greeting || L.label) { paper.removeAttribute("aria-label"); paper.setAttribute("aria-labelledby", L.greeting ? "paperGreeting" : "paperLabel"); }
-      else { paper.removeAttribute("aria-labelledby"); paper.setAttribute("aria-label", photos ? "Зургууд" : "Захидал"); }
-      if (photos) gallery = window.Polaroids.mount(bodyEl, L.photos, root);
+      if (!card && (L.greeting || L.label)) { paper.removeAttribute("aria-label"); paper.setAttribute("aria-labelledby", L.greeting ? "paperGreeting" : "paperLabel"); }
+      else { paper.removeAttribute("aria-labelledby"); paper.setAttribute("aria-label", card ? "Открытка" : photos ? "Зургууд" : "Захидал"); }
+      if (card) gallery = window.Postcard.mount(bodyEl, L, root);
+      else if (photos) gallery = window.Polaroids.mount(bodyEl, L.photos, root);
       else bodyEl.innerHTML = (L.body || []).map((p) => "<p>" + esc(p) + "</p>").join("");
-      document.getElementById("paperSignoff").textContent = L.signoff || "";
-      document.getElementById("paperSignature").textContent = L.signature || "";
+      document.getElementById("paperSignoff").textContent = card ? "" : L.signoff || "";
+      document.getElementById("paperSignature").textContent = card ? "" : L.signature || "";
       // each line gets its turn to appear as the letter opens
       paper.querySelectorAll(".paper__greeting, .paper__body > p, .paper__closing").forEach(function (n, k) { n.style.setProperty("--n", k); });
       paper.classList.remove("is-writing");
