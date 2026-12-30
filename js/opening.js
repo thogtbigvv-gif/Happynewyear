@@ -139,7 +139,10 @@
     function resize() {
       W = window.innerWidth;
       H = window.innerHeight;
-      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.5 : 2);
+      // the flowers are soft and keep growing toward the viewer: a little
+      // under the screen's full sharpness costs nothing to the eye and cuts
+      // the drawing by a third to a half
+      dpr = Math.min(window.devicePixelRatio || 1, W < 700 ? 1.25 : 1.5);
     }
 
     // While zoomed out the camera sees past the screen edges, so the

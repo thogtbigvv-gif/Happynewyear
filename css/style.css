@@ -346,9 +346,14 @@ button:focus-visible { outline: 1.5px dashed var(--champagne); outline-offset: 4
 .snow.is-on { opacity: 1; }
 /* each layer sways slowly from side to side while its tile slides down */
 .snow__sway { position: absolute; inset: 0 -20px; animation: snowSway 6s ease-in-out infinite alternate; }
-.snow__fall { position: absolute; left: 20px; right: 20px; will-change: transform; animation: snowFall 30s linear infinite; }
-.snow__fall canvas { display: block; width: 100%; }
+.snow__fall { position: absolute; left: 20px; right: 20px; background-repeat: repeat-y; will-change: transform; animation: snowFall 30s linear infinite; }
 .snow.is-held .snow__sway, .snow.is-held .snow__fall { animation-play-state: paused; }
+/* While a letter, the passcode, the note or the sky covers the room, the
+   room's small endless motions rest where they are and go on when it is
+   uncovered: nothing is spent on what is hidden, and all of it goes to the
+   letter's own opening. */
+:is(.is-reading, .is-fireworks) :is(.hanger, .tree-sparkle, .tree-glint, .tree-mote, .tree__glow, .tree__starglow, .tree__halo,
+  .secret-clock__glint, .secret-clock__halo, .atmos__bokeh i, .snow__sway, .snow__fall) { animation-play-state: paused; }
 @keyframes snowSway { from { transform: translateX(calc(var(--sway) * -1)); } to { transform: translateX(var(--sway)); } }
 @keyframes snowFall { to { transform: translateY(var(--tile)); } }
 
@@ -1199,11 +1204,11 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .paper__close {
   position: absolute;
   z-index: 3;
-  top: 18px;
-  right: 18px;
-  width: 40px;
-  height: 40px;
-  padding: 11px;
+  top: 16px;
+  right: 16px;
+  width: 44px;
+  height: 44px;
+  padding: 13px;
   border: 0;
   background: none;
   color: #7A5A50;
@@ -1285,6 +1290,23 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 }
 .paper__fold:hover { color: var(--letter-hand); border-color: rgba(103, 49, 59, .5); background: rgba(255, 251, 242, .85); }
 .paper__fold:focus-visible { outline: 1px dashed rgba(103, 49, 59, .5); outline-offset: 3px; }
+/* On a tablet or a computer the sheet is drawn larger, with the words a
+   size up, so it reads like a letter held in the hands and not a note in
+   the middle of a big screen. */
+@media (min-width: 700px) and (min-height: 800px) {
+  .paper {
+    width: min(100%, 620px);
+    min-height: min(calc(100svh - 28px), calc(620px * 1.32), 900px);
+    max-height: min(calc(100svh - 28px), 940px);
+  }
+  .paper__scroll { padding: 84px 76px 62px; }
+  .paper__meta { font-size: 1.05rem; }
+  .paper__greeting { font-size: 2.3rem; margin-top: 26px; }
+  .paper__body p { font-size: 1.32rem; line-height: 1.72; }
+  .paper__signoff { font-size: 1.3rem; }
+  .paper__signature { font-size: 2.45rem; }
+  .paper__pressed { width: 40px; left: 30px; bottom: 34px; }
+}
 
 /* ═══════════════ SECRET ═══════════════ */
 
@@ -1869,9 +1891,11 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   animation: inkIn .9s calc(380ms + var(--n, 0) * 120ms) cubic-bezier(.22, .8, .24, 1) both;
 }
 .paper.is-writing .paper__seal { animation: sealDrop .6s .25s cubic-bezier(.3, .7, .4, 1.15) both; }
+/* only opacity and a small rise: a blur here would make the browser draw
+   every line again on each frame, and the words would arrive in steps */
 @keyframes inkIn {
-  from { opacity: 0; transform: translateY(6px); filter: blur(1.2px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
 }
 @keyframes sealDrop {
   from { opacity: 0; transform: translateY(-10px) scale(1.15); }
@@ -1904,10 +1928,13 @@ main { position: relative; z-index: 2; overflow-x: clip; }
 .pola__develop, .pola__gloss { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
 .pola__develop { background: radial-gradient(ellipse at 50% 45%, #EDE3D2, #CFC2AE); }
 .pola__gloss { background: linear-gradient(105deg, transparent 30%, rgba(255, 250, 238, .4) 48%, transparent 64%); }
-.pola.is-developing .pola__develop { animation: develop 2.2s var(--dd, .35s) cubic-bezier(.4, 0, .3, 1) backwards; }
-.pola.is-developing .pola__gloss { animation: gloss 1.4s var(--gd, .2s) ease-in-out backwards; }
-@keyframes develop { from { opacity: .96; } 40% { opacity: .55; } to { opacity: 0; } }
-@keyframes gloss { from { opacity: 1; transform: translateX(-80%); } to { opacity: 1; transform: translateX(80%); } }
+/* The print clears in one unbroken motion: slow at first, then steadily,
+   easing out at the end. (It used to go in two eased steps, which made it
+   stop halfway, as if it had caught, before clearing the rest.) */
+.pola.is-developing .pola__develop { will-change: opacity; animation: develop 2.4s var(--dd, .35s) cubic-bezier(.42, 0, .3, 1) backwards; }
+.pola.is-developing .pola__gloss { will-change: transform, opacity; animation: gloss 1.6s var(--gd, .2s) cubic-bezier(.45, 0, .4, 1) backwards; }
+@keyframes develop { from { opacity: .96; } to { opacity: 0; } }
+@keyframes gloss { from { opacity: 0; transform: translateX(-80%); } 20% { opacity: 1; } 80% { opacity: 1; } to { opacity: 0; transform: translateX(80%); } }
 /* the front photo floats a little, as if held in a hand */
 .paper--photos .pola.is-front:not(.is-held) .pola__shade,
 .paper--photos .pola.is-front:not(.is-held) .pola__paper,
@@ -1951,6 +1978,21 @@ main { position: relative; z-index: 2; overflow-x: clip; }
   50% { transform: translate(var(--x, 2cqw), -22cqw); }
   85% { opacity: .5; }
   100% { opacity: 0; transform: translate(0, -44cqw); }
+}
+/* a little snowflake where the room is touched: it pops up, turns,
+   drifts and fades */
+.tap-flake {
+  position: fixed;
+  z-index: 4;
+  left: 0;
+  top: 0;
+  width: 18px;
+  height: 18px;
+  margin: -9px 0 0 -9px;
+  pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3E%3Cg stroke='%23FFF4E6' stroke-width='1.3' stroke-linecap='round' fill='none'%3E%3Cpath id='a' d='M0-8.5V8.5M-2.4-6.4 0-4.2 2.4-6.4M-2.4 6.4 0 4.2 2.4 6.4'/%3E%3Cuse href='%23a' transform='rotate(60)'/%3E%3Cuse href='%23a' transform='rotate(120)'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat;
+  filter: drop-shadow(0 0 3px rgba(255, 236, 210, .7));
+  will-change: transform, opacity;
 }
 /* the tree's warm light breathes very slightly, like candlelight */
 .is-lit .tree__halo { animation: candle 7.5s 3s ease-in-out infinite; }
